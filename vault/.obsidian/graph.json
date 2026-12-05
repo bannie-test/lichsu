@@ -1,0 +1,93 @@
+{
+  "collapse-filter": false,
+  "search": "",
+  "showTags": false,
+  "showAttachments": false,
+  "hideUnresolved": false,
+  "showOrphans": true,
+  "collapse-color-groups": false,
+  "colorGroups": [
+    {
+      "query": "file:\"Lịch sử Việt Nam\"",
+      "color": {
+        "a": 1,
+        "rgb": 4860960
+      }
+    },
+    {
+      "query": "path:\"Thời kỳ\"",
+      "color": {
+        "a": 1,
+        "rgb": 11027246
+      }
+    },
+    {
+      "query": "path:\"Triều đại\"",
+      "color": {
+        "a": 1,
+        "rgb": 12880430
+      }
+    },
+    {
+      "query": "path:\"Vua chúa\"",
+      "color": {
+        "a": 1,
+        "rgb": 14923082
+      }
+    },
+    {
+      "query": "path:\"Danh nhân\"",
+      "color": {
+        "a": 1,
+        "rgb": 4153222
+      }
+    },
+    {
+      "query": "path:\"Sự kiện\"",
+      "color": {
+        "a": 1,
+        "rgb": 4094584
+      }
+    },
+    {
+      "query": "path:\"Trận đánh\"",
+      "color": {
+        "a": 1,
+        "rgb": 7219743
+      }
+    },
+    {
+      "query": "path:\"Văn hóa\"",
+      "color": {
+        "a": 1,
+        "rgb": 6717519
+      }
+    },
+    {
+      "query": "path:\"Tác phẩm\"",
+      "color": {
+        "a": 1,
+        "rgb": 8015726
+      }
+    },
+    {
+      "query": "path:\"Địa danh\"",
+      "color": {
+        "a": 1,
+        "rgb": 12875111
+      }
+    }
+  ],
+  "collapse-display": false,
+  "showArrow": false,
+  "textFadeMultiplier": -0.6,
+  "nodeSizeMultiplier": 1.1,
+  "lineSizeMultiplier": 1,
+  "collapse-forces": false,
+  "centerStrength": 0.45,
+  "repelStrength": 12,
+  "linkStrength": 1,
+  "linkDistance": 120,
+  "scale": 0.6,
+  "close": false
+}

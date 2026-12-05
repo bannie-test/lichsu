@@ -1,5 +1,44 @@
 #!/usr/bin/env node
-// (Bước 1 — tạm thời) Bước 2 sẽ thay bằng trình dựng dữ liệu từ vault Obsidian.
+/**
+ * Dựng dữ liệu: vault/ (Obsidian) → public/data/graph.json
+ *   node scripts/build-data.mjs [--quiet] [--allow-errors]
+ * Thất bại (exit 1) nếu vault có lỗi cấu trúc: liên kết hỏng, thiếu cha, kiểu sai...
+ */
 import { mkdir, writeFile } from 'node:fs/promises';
+import { readVault, buildGraph } from './lib/vault.mjs';
+import { TYPES, TYPE_ORDER, MAX_YEAR } from '../src/lib/types.js';
+
+const args = new Set(process.argv.slice(2));
+const quiet = args.has('--quiet');
+
+const notes = await readVault('vault');
+const { nodes, links, errors, warnings } = buildGraph(notes);
+
+if (errors.length) {
+  console.error(`✗ Vault có ${errors.length} lỗi:\n  - ` + errors.join('\n  - '));
+  if (!args.has('--allow-errors')) process.exit(1);
+}
+if (warnings.length && !quiet) console.warn(`! ${warnings.length} cảnh báo niên đại:\n  - ` + warnings.join('\n  - '));
+
+const years = nodes.map((n) => n.year).filter((y) => y != null);
+const graph = {
+  meta: {
+    title: 'Sơ đồ Lịch sử Việt Nam',
+    built: new Date().toISOString(),
+    nodes: nodes.length,
+    links: links.length,
+    range: [Math.min(...years), Math.max(...years, MAX_YEAR)],
+  },
+  nodes,
+  links,
+};
+
 await mkdir('public/data', { recursive: true });
-await writeFile('public/data/graph.json', JSON.stringify({ nodes: [], links: [] }));
+await writeFile('public/data/graph.json', JSON.stringify(graph));
+
+if (!quiet) {
+  const count = Object.fromEntries(TYPE_ORDER.map((t) => [TYPES[t].label, nodes.filter((n) => n.type === t).length]));
+  const kinds = links.reduce((a, l) => ((a[l.kind] = (a[l.kind] || 0) + 1), a), {});
+  console.log(`✓ public/data/graph.json — ${nodes.length} node, ${links.length} cạnh`, kinds);
+  console.table(count);
+}

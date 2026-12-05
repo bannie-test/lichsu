@@ -3,14 +3,42 @@ import './styles/tokens.css';
 import './styles/base.css';
 import './styles/layout.css';
 import './styles/components.css';
+import './styles/sidebar.css';
 import './styles/timeline.css';
 import { applyPaper } from './paper/fibre.js';
 import { deckleAll } from './paper/deckle.js';
 import { mountPlateFrame } from './ui/plate-frame.js';
+import { loadGraph } from './data/store.js';
+import { mountTree } from './ui/tree.js';
+import { mountLegend } from './ui/legend.js';
+import { mountDrawer } from './ui/drawer.js';
+
+const $ = (id) => document.getElementById(id);
 
 // Bước 1: dựng khung giấy — vân giấy, mép xé, khung bản đồ.
 applyPaper();
 deckleAll();
-mountPlateFrame(document.getElementById('plate'), document.getElementById('plate-frame'));
+mountPlateFrame($('plate'), $('plate-frame'));
+const drawer = mountDrawer($('btn-menu'), $('sidebar'));
 
-window.__lichsu = { ready: true };
+window.__lichsu = { ready: false };
+
+// Bước 2: nạp dữ liệu node (dựng từ vault Obsidian) → mục lục + chú giải.
+async function init() {
+  const store = await loadGraph();
+  mountLegend($('legend'), store);
+  const tree = mountTree($('tree'), store, {
+    onSelect: (id) => {
+      document.dispatchEvent(new CustomEvent('lichsu:select', { detail: { id, source: 'tree' } }));
+      if (matchMedia('(max-width: 860px)').matches) drawer.close();
+    },
+  });
+  Object.assign(window.__lichsu, { store, tree, drawer, ready: true });
+}
+
+init().catch((err) => {
+  console.error(err);
+  $('tree').innerHTML = '<p class="tree__empty is-error" role="alert">Không mở được dữ liệu lịch sử. Hãy chạy <kbd>npm run data</kbd> rồi tải lại trang.</p>';
+  window.__lichsu.ready = true;
+  window.__lichsu.error = String(err);
+});

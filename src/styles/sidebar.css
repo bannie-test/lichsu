@@ -1,0 +1,170 @@
+/* ——— Mục lục dạng cây ——— */
+/* mép trên/dưới vùng cuộn mờ dần, để dòng bị cắt không lộ thành vệt mực */
+#tree.sidebar__scroll {
+  padding-block: 6px;
+  mask-image: linear-gradient(to bottom, transparent, var(--ink) 10px, var(--ink) calc(100% - 10px), transparent);
+}
+
+.tree,
+.tree ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* đường dẫn hướng kẻ chấm bằng mực, như lề sổ tay */
+.tree ul {
+  margin-left: 9px;
+  padding-left: 9px;
+  border-left: 1px dotted rgb(var(--ink-rgb) / 0.35);
+}
+
+.tree__item {
+  outline: none;
+}
+
+.tree__row {
+  display: grid;
+  grid-template-columns: 14px 19px minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 6px;
+  padding: 5px 6px 5px 2px;
+  border-radius: 3px 4px 3px 5px;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.15s;
+}
+
+.tree__row:hover {
+  background-color: rgb(var(--ink-rgb) / 0.06);
+}
+
+/* mục đang chọn: nhấn lún vào mặt giấy như một ô khay */
+.tree__item[aria-selected='true'] > .tree__row {
+  background: var(--fibre), var(--page-2);
+  background-size: var(--fibre-size), auto;
+  box-shadow: inset 1px 2px 3px rgb(var(--shadow-rgb) / 0.25), inset 0 0 0 1px rgb(var(--shadow-rgb) / 0.5);
+}
+
+.tree__item[aria-selected='true'] > .tree__row .tree__title {
+  color: var(--son-deep);
+}
+
+.tree__item:focus-visible > .tree__row {
+  outline: 2px dashed var(--ink);
+  outline-offset: -2px;
+}
+
+.tree__chevron {
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  transition: transform 0.45s var(--paper-up);
+}
+
+.tree__chevron .icon {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2;
+}
+
+.tree__item[aria-expanded='true'] > .tree__row .tree__chevron {
+  transform: rotate(90deg);
+}
+
+.type-icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  overflow: visible;
+}
+
+.tree__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.tree__title {
+  font-size: 0.97rem;
+  line-height: 1.22;
+  overflow-wrap: anywhere;
+}
+
+.tree__item--period > .tree__row .tree__title,
+.tree__item--overview > .tree__row .tree__title {
+  font-weight: 500;
+}
+
+.tree__meta,
+.tree__years {
+  font-size: 0.8rem;
+  line-height: 1.25;
+  color: rgb(var(--ink-rgb) / 0.68);
+}
+
+.tree__years {
+  white-space: nowrap;
+}
+
+/* tem số ghi chú: một mảnh giấy nhỏ in mực */
+.tree__count {
+  font: 500 0.72rem/1 var(--font-sc);
+  letter-spacing: 0.04em;
+  padding: 3px 5px 4px;
+  border-radius: 2px 3px 2px 3px;
+  color: rgb(var(--ink-rgb) / 0.75);
+  box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / 0.28);
+}
+
+/* mở/gập nhóm con: tờ giấy giãn ra theo chiều cao (grid 0fr → 1fr) */
+.tree__group {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.42s var(--sheet-ease);
+}
+
+.tree__group > ul {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.tree__item[aria-expanded='true'] > .tree__group {
+  grid-template-rows: 1fr;
+}
+
+/* gập xong mới ẩn hẳn (visibility trễ đúng bằng thời gian gập) — nhóm con thừa hưởng trạng thái ẩn */
+.tree__item[aria-expanded='false'] > .tree__group {
+  visibility: hidden;
+  transition: grid-template-rows 0.42s var(--sheet-ease), visibility 0s linear 0.42s;
+}
+
+.tree__empty {
+  margin: 8px 2px;
+  font-style: italic;
+  color: rgb(var(--ink-rgb) / 0.65);
+}
+
+.tree__empty.is-error {
+  color: var(--son-deep);
+  font-style: normal;
+}
+
+/* ——— Chú giải ——— */
+.legend__item.is-blind {
+  opacity: 0.32;
+}
+
+.legend__label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tree__group,
+  .tree__chevron {
+    transition: none;
+  }
+}

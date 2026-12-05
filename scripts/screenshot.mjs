@@ -26,6 +26,20 @@ const waitGraphStill = (page) =>
 // Kịch bản cho từng ảnh: nhận page đã tải xong.
 const SHOTS = {
   'step-01-khung-giao-dien': async () => {},
+
+  // Mục lục dựng từ vault: mở thời kỳ Lý – Trần – Hồ, chọn Nhà Trần để thấy các vua.
+  'step-02-du-lieu-node': async (page) => {
+    await page.locator('[data-id="thoi-ly-tran-ho"] > .tree__row .tree__chevron').click();
+    await settle(page, 500);
+    await page.locator('[data-id="nha-tran"] > .tree__row .tree__title').click();
+    await settle(page, 700);
+    await page.evaluate(() => {
+      const row = document.querySelector('[data-id="thoi-ly-tran-ho"] > .tree__row');
+      const box = document.getElementById('tree');
+      box.scrollTop = row.offsetTop - box.offsetTop - 8;
+    });
+    await page.locator('[data-id="tran-nhan-tong"] > .tree__row').hover();
+  },
 };
 
 async function main() {
