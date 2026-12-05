@@ -1,0 +1,108 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  font: 400 17px/1.5 var(--font-body);
+  /* sơn then phía sau tờ giấy, ấm dần vào giữa như dưới ánh đèn */
+  background: radial-gradient(120% 90% at 45% 35%, var(--surround-2), var(--surround) 72%);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: rgb(224 169 60 / 0.45);
+  color: var(--ink);
+}
+
+a {
+  color: var(--son-deep);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  line-height: 1.2;
+}
+
+/* nhãn chữ hoa nhỏ (small caps thật của Alegreya SC) */
+.label {
+  font-family: var(--font-sc);
+  font-weight: 500;
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+  color: rgb(var(--ink-rgb) / 0.8);
+  margin: 0;
+}
+
+/* số và năm: in nghiêng */
+.num {
+  font-style: italic;
+  color: rgb(var(--ink-rgb) / 0.86);
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* vòng focus bằng mực — luôn nhìn thấy */
+:focus-visible {
+  outline: 2px dashed var(--ink);
+  outline-offset: 3px;
+}
+
+kbd {
+  font: italic 500 0.78em var(--font-body);
+  padding: 0 0.4em;
+  border-radius: 3px;
+  background: var(--page-2);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / 0.35);
+}
+
+.icon {
+  width: 1.15em;
+  height: 1.15em;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}

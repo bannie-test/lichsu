@@ -1,0 +1,84 @@
+#!/usr/bin/env node
+/**
+ * Chụp ảnh màn hình cho tài liệu (docs/screenshots/).
+ *   node scripts/screenshot.mjs <tên-ảnh> [--mobile] [--scale 2] [--keep]
+ * Script tự bật máy chủ Vite, mở trang bằng Playwright, chạy kịch bản tương ứng
+ * với tên ảnh (xem SHOTS bên dưới), rồi lưu JPEG. Lỗi console sẽ làm script thất bại.
+ */
+import { createServer } from 'vite';
+import { chromium, devices } from '@playwright/test';
+import { mkdir } from 'node:fs/promises';
+import path from 'node:path';
+
+const args = process.argv.slice(2);
+const names = args.filter((a) => !a.startsWith('--'));
+const flag = (f) => args.includes(f);
+const opt = (f, d) => {
+  const i = args.indexOf(f);
+  return i >= 0 ? args[i + 1] : d;
+};
+
+const settle = (page, ms = 600) => page.waitForTimeout(ms);
+const waitReady = (page) => page.waitForFunction(() => window.__lichsu?.ready === true, null, { timeout: 20_000 });
+const waitGraphStill = (page) =>
+  page.waitForFunction(() => window.__lichsu?.graph?.isSettled?.() ?? true, null, { timeout: 30_000 });
+
+// Kịch bản cho từng ảnh: nhận page đã tải xong.
+const SHOTS = {
+  'step-01-khung-giao-dien': async () => {},
+};
+
+async function main() {
+  if (!names.length) {
+    console.log('Dùng: node scripts/screenshot.mjs <tên> …\nCó:', Object.keys(SHOTS).join(', '));
+    process.exit(1);
+  }
+  const server = await createServer({ logLevel: 'error', server: { port: 5188, strictPort: false } });
+  await server.listen();
+  const url = server.resolvedUrls.local[0];
+  const browser = await chromium.launch();
+  const outDir = path.resolve('docs/screenshots');
+  await mkdir(outDir, { recursive: true });
+  let failed = false;
+  try {
+    for (const name of names) {
+      const shot = SHOTS[name];
+      if (!shot) throw new Error(`Không có kịch bản chụp "${name}"`);
+      const mobile = flag('--mobile') || name.includes('mobile');
+      const context = await browser.newContext(
+        mobile
+          ? { ...devices['Pixel 7'] }
+          : { viewport: { width: 1440, height: 900 }, deviceScaleFactor: Number(opt('--scale', 2)) },
+      );
+      const page = await context.newPage();
+      const errors = [];
+      page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+      page.on('pageerror', (e) => errors.push(String(e)));
+      await page.goto(url + (opt('--hash', '') || ''), { waitUntil: 'networkidle' });
+      await waitReady(page);
+      await page.evaluate(() => document.fonts.ready);
+      await waitGraphStill(page);
+      await shot(page);
+      await settle(page);
+      const file = path.join(outDir, `${name}.jpg`);
+      await page.screenshot({ path: file, type: 'jpeg', quality: 86 });
+      console.log(`✓ ${path.relative(process.cwd(), file)}`);
+      if (errors.length) {
+        failed = true;
+        console.error(`✗ Lỗi console ở "${name}":\n  ` + errors.join('\n  '));
+      }
+      await context.close();
+    }
+  } finally {
+    await browser.close();
+    await server.close();
+  }
+  if (failed) process.exit(1);
+}
+
+export { SHOTS, settle, waitReady, waitGraphStill };
+
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

@@ -1,0 +1,13 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+.vite/
+*.log
+.DS_Store
+# Obsidian tự sinh khi mở vault — không cần lưu
+vault/.obsidian/workspace*.json
+vault/.obsidian/cache
+
+# sinh ra từ vault bởi scripts/build-data.mjs
+public/data/graph.json

@@ -1,0 +1,188 @@
+/* ——— Thẻ giấy nổi: mép cắt + độ dày + bóng tiếp xúc + bóng đổ ——— */
+.panel {
+  position: relative;
+  background: var(--fibre), var(--page);
+  background-size: var(--fibre-size), auto;
+  border-radius: var(--radius);
+  box-shadow: var(--cut), 1px 2px 0 var(--edge), var(--contact), var(--cast);
+}
+
+.panel .panel {
+  --cast: var(--cast-sm);
+}
+
+/* ——— Nút: lún xuống như tấm bìa khi bấm ——— */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  font: 500 0.95rem/1 var(--font-sc);
+  letter-spacing: 0.06em;
+  color: var(--ink);
+  background: var(--fibre), var(--page);
+  background-size: var(--fibre-size), auto;
+  border: 0;
+  border-radius: 3px 4px 3px 5px;
+  padding: 0.6em 0.95em 0.65em;
+  min-height: 36px;
+  cursor: pointer;
+  box-shadow: var(--cut), 1px 2px 0 var(--edge), var(--contact), var(--cast-sm);
+  transition: transform 0.08s, box-shadow 0.08s;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+}
+
+.btn:active,
+.btn[aria-pressed='true'] {
+  transform: translate(1px, 2px);
+  box-shadow: var(--cut), 0 0 0 var(--edge), 1px 1px 1px rgb(var(--shadow-rgb) / 0.45);
+  background-color: var(--page-2);
+}
+
+.btn--primary {
+  background: var(--fibre-soft), var(--son-deep);
+  background-size: var(--fibre-size), auto;
+  color: var(--core);
+}
+
+.btn--primary:active,
+.btn--primary[aria-pressed='true'] {
+  background-color: var(--then);
+}
+
+.btn--icon {
+  width: 38px;
+  height: 38px;
+  min-height: 0;
+  padding: 0;
+}
+
+.btn--icon .icon {
+  width: 20px;
+  height: 20px;
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  box-shadow: none;
+  transform: none;
+  cursor: default;
+}
+
+/* nút nằm trên dải son: thẻ kem dán lên */
+.masthead .btn {
+  min-height: 34px;
+}
+
+.masthead kbd {
+  font-size: 0.72em;
+}
+
+/* nhóm nút liền (segmented) */
+.seg {
+  display: inline-flex;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 4px 6px 5px 7px;
+  background: var(--fibre), var(--page-2);
+  background-size: var(--fibre-size), auto;
+  box-shadow: inset 1px 2px 3px rgb(var(--shadow-rgb) / 0.22), inset 0 0 0 1px rgb(var(--shadow-rgb) / 0.45);
+}
+
+/* ——— Ô nhập liệu: khoét một ô cửa sổ vào tấm giấy ——— */
+.field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  border-radius: 3px 4px 4px 3px;
+  background: var(--fibre), var(--page-2);
+  background-size: var(--fibre-size), auto;
+  box-shadow: inset 2px 2px 3px rgb(var(--shadow-rgb) / 0.28), inset 0 0 0 1px rgb(var(--shadow-rgb) / 0.6),
+    0 1px 0 rgb(251 246 234 / 0.7);
+}
+
+.field input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  padding: 9px 0;
+  font-size: 1rem;
+  outline: none;
+}
+
+.field input::placeholder {
+  color: rgb(var(--ink-rgb) / 0.55);
+  font-style: italic;
+}
+
+.field:focus-within {
+  outline: 2px dashed var(--ink);
+  outline-offset: 3px;
+}
+
+/* ——— Đường kẻ in mờ ngăn nhóm ——— */
+.rule {
+  border: 0;
+  height: 0;
+  margin: 4px 0;
+  border-top: 1px solid rgb(var(--ink-rgb) / 0.22);
+}
+
+/* ——— Chip loại (dùng trong chú giải / bộ lọc) ——— */
+.legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 10px;
+  font-size: 0.92rem;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.legend svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  overflow: visible;
+}
+
+.legend .num {
+  margin-left: auto;
+  font-size: 0.85rem;
+}
+
+/* ——— Hiệu ứng giấy: gập từ nếp, trượt tờ, bật lên ——— */
+.fold {
+  transform-origin: 50% 0;
+  transition: transform 0.9s var(--paper-up);
+}
+
+.fold.is-closed {
+  transform: perspective(900px) rotateX(-90deg);
+  transition: transform 0.7s var(--paper-down);
+}
+
+.pop {
+  animation: pop 0.22s var(--pop) both;
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0);
+  }
+}

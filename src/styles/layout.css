@@ -1,0 +1,337 @@
+/* ——— Tờ giấy lớn chứa toàn bộ ứng dụng ——— */
+.app {
+  position: fixed;
+  inset: 10px;
+  display: grid;
+  grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'head head'
+    'side atlas'
+    'time time';
+  gap: var(--gap) 18px;
+  padding: 0 20px 16px;
+  /* vân giấy + vignette ấm về các góc (ánh sáng ban ngày trên giấy) */
+  background: var(--fibre), radial-gradient(130% 110% at 46% 42%, transparent 52%, rgb(190 146 86 / 0.16) 100%),
+    var(--page);
+  background-size: var(--fibre-size), auto, auto;
+  border-radius: var(--radius);
+  box-shadow: var(--cut), 1px 2px 0 var(--edge), 0 3px 4px rgb(18 10 5 / 0.45), 0 22px 48px rgb(18 10 5 / 0.55);
+}
+
+/* ——— Dải tiêu đề: giấy son xé mép, dán lên tờ giấy ——— */
+.masthead {
+  grid-area: head;
+  position: relative;
+  height: 80px;
+  margin: 0 -20px;
+  filter: drop-shadow(1px 2px 1px rgb(var(--shadow-rgb) / 0.4)) drop-shadow(5px 8px 9px rgb(var(--shadow-rgb) / 0.16));
+  z-index: 3;
+}
+
+.masthead__fringe,
+.masthead__band {
+  position: absolute;
+  inset: 0;
+  border-radius: 3px 5px 0 0;
+}
+
+/* lõi giấy trắng ngà lộ ra ở mép xé */
+.masthead__fringe {
+  background: var(--fibre), #f6ecd8;
+  background-size: var(--fibre-size), auto;
+  clip-path: var(--tear-fringe);
+}
+
+.masthead__band {
+  clip-path: var(--tear);
+  background: var(--fibre-soft), var(--son);
+  background-size: var(--fibre-size), auto;
+  color: var(--core);
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 0 22px 10px 20px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: inherit;
+  text-decoration: none;
+  min-width: 0;
+}
+
+.brand__drum {
+  width: 52px;
+  height: 52px;
+  flex: none;
+  filter: drop-shadow(1px 1.5px 0.6px rgb(40 14 8 / 0.55)) drop-shadow(3px 5px 5px rgb(40 14 8 / 0.25));
+}
+
+.brand__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.brand__title {
+  font-family: var(--font-sc);
+  font-weight: 700;
+  font-size: 1.7rem;
+  letter-spacing: 0.05em;
+  line-height: 1.05;
+  white-space: nowrap;
+}
+
+.brand__sub .num {
+  color: inherit;
+}
+
+.brand__sub {
+  font-style: italic;
+  font-size: 0.98rem;
+  opacity: 0.88;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.masthead__tools {
+  margin-left: auto;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+/* ——— Cột trái: mục lục (thẻ giấy nổi) ——— */
+.sidebar {
+  grid-area: side;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 14px 14px 16px;
+}
+
+.sidebar__section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+
+.sidebar__section--grow {
+  flex: 1;
+}
+
+.sidebar__scroll {
+  overflow: auto;
+  min-height: 0;
+  flex: 1;
+  margin-right: -6px;
+  padding-right: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--ink-rgb) / 0.35) transparent;
+}
+
+/* ——— Bản đồ (atlas plate) ——— */
+.atlas {
+  grid-area: atlas;
+  position: relative;
+  min-height: 0;
+  min-width: 0;
+}
+
+.plate {
+  position: absolute;
+  inset: 0;
+}
+
+.plate__canvas {
+  position: absolute;
+  inset: 14px;
+  width: calc(100% - 28px);
+  height: calc(100% - 28px);
+  display: block;
+  touch-action: none;
+  cursor: grab;
+}
+
+.plate__canvas:active {
+  cursor: grabbing;
+}
+
+.plate__frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.plate__toolbar {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  z-index: 2;
+}
+
+.plate__zoom {
+  position: absolute;
+  left: 24px;
+  bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 2;
+}
+
+.plate__title {
+  position: absolute;
+  left: 30px;
+  top: 24px;
+  margin: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.plate__title .label {
+  font-size: 1.05rem;
+}
+
+.plate__title p {
+  margin: 2px 0 0;
+  font-style: italic;
+  font-size: 0.92rem;
+  color: rgb(var(--ink-rgb) / 0.72);
+}
+
+.plate__hint {
+  position: absolute;
+  left: 50%;
+  bottom: 26px;
+  transform: translateX(-50%);
+  margin: 0;
+  font-size: 0.86rem;
+  letter-spacing: 0.06em;
+  font-style: italic;
+  color: rgb(var(--ink-rgb) / 0.72);
+  pointer-events: none;
+  white-space: nowrap;
+  transition: opacity 1.4s;
+}
+
+.plate__hint.is-hidden {
+  opacity: 0;
+}
+
+/* ——— Dải thời gian dưới cùng ——— */
+.timeline {
+  grid-area: time;
+  position: relative;
+  min-height: 92px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+}
+
+/* ——— Màn hình hẹp (điện thoại, máy tính bảng dọc) ——— */
+@media (max-width: 860px) {
+  :root {
+    --gap: 10px;
+  }
+
+  .app {
+    inset: 0;
+    border-radius: 0;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'head'
+      'atlas'
+      'time';
+    padding: 0 10px 10px;
+  }
+
+  .masthead {
+    height: 66px;
+    margin: 0 -10px;
+  }
+
+  .masthead__band {
+    padding: 0 12px 8px;
+    gap: 10px;
+  }
+
+  .brand__drum {
+    width: 40px;
+    height: 40px;
+  }
+
+  .brand__title {
+    font-size: 1.2rem;
+  }
+
+  .brand__sub {
+    font-size: 0.82rem;
+  }
+
+  .sidebar {
+    position: fixed;
+    z-index: 20;
+    top: 70px;
+    left: 8px;
+    bottom: 8px;
+    width: min(330px, calc(100vw - 16px));
+    transform: translateX(-110%) rotate(-2deg);
+    transition: transform 0.6s var(--sheet-ease);
+  }
+
+  .sidebar.is-open {
+    transform: none;
+  }
+
+  .plate__canvas {
+    inset: 8px;
+    width: calc(100% - 16px);
+    height: calc(100% - 16px);
+  }
+
+  .plate__toolbar {
+    top: 14px;
+    right: 14px;
+    gap: 6px;
+  }
+
+  .plate__zoom {
+    left: 14px;
+    bottom: 14px;
+  }
+
+  .plate__title {
+    left: 18px;
+    top: 14px;
+  }
+
+  .plate__title p,
+  .plate__hint {
+    display: none;
+  }
+
+  .timeline {
+    min-height: 76px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 861px) {
+  .only-mobile {
+    display: none !important;
+  }
+}

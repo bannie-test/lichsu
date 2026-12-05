@@ -1,0 +1,53 @@
+/* ——— Dải thời gian ——— */
+.timeline__controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-left: 4px;
+}
+
+.timeline__year {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.05;
+  min-width: 82px;
+}
+
+.timeline__year .label {
+  font-size: 0.82rem;
+}
+
+.timeline__value {
+  font-size: 1.65rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+/* rãnh khoét vào giấy để in các dải thời kỳ */
+.timeline__track {
+  position: relative;
+  height: 70px;
+  border-radius: 3px 5px 4px 4px;
+  background: var(--fibre), var(--page-2);
+  background-size: var(--fibre-size), auto;
+  box-shadow: inset 1px 2px 4px rgb(var(--shadow-rgb) / 0.25), inset 0 0 0 1px rgb(var(--shadow-rgb) / 0.5),
+    0 1px 0 rgb(251 246 234 / 0.7);
+  overflow: hidden;
+}
+
+@media (max-width: 860px) {
+  .timeline__controls {
+    position: absolute;
+    left: 6px;
+    top: -54px;
+    z-index: 4;
+  }
+
+  .timeline__year {
+    display: none;
+  }
+
+  .timeline__track {
+    height: 64px;
+  }
+}
