@@ -20,6 +20,15 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/* vệt bút nhũ hoàng thổ trên chữ khớp tìm kiếm */
+mark {
+  color: inherit;
+  background: linear-gradient(to bottom, transparent 50%, rgb(224 169 60 / 0.6) 50%, rgb(224 169 60 / 0.6) 94%, transparent 94%);
+  border-radius: 1px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
 ::selection {
   background: rgb(224 169 60 / 0.45);
   color: var(--ink);
@@ -60,6 +69,11 @@ h4 {
 .num {
   font-style: italic;
   color: rgb(var(--ink-rgb) / 0.86);
+}
+
+/* thuộc tính hidden luôn thắng mọi quy tắc display của thành phần (flex, grid…) */
+[hidden] {
+  display: none !important;
 }
 
 .visually-hidden {

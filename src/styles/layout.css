@@ -274,12 +274,32 @@
     height: 40px;
   }
 
+  /* tên trang co theo bề ngang màn hình để luôn nằm gọn giữa nút mục lục và các nút công cụ */
   .brand__title {
-    font-size: 1.2rem;
+    font-size: clamp(0.95rem, 4vw, 1.2rem);
   }
 
   .brand__sub {
     font-size: 0.82rem;
+  }
+
+  /* nút tìm kiếm thu về chỉ còn icon để không cắt mất tên trang */
+  .masthead__search {
+    width: 38px;
+    padding: 0;
+  }
+
+  .masthead__search-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .masthead__search kbd {
+    display: none;
   }
 
   .sidebar {
@@ -333,6 +353,36 @@
   .timeline {
     min-height: 76px;
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* điện thoại rất hẹp (≤ 400px): tên trang xuống hai dòng, bỏ dòng phụ đề */
+@media (max-width: 400px) {
+  .masthead__band {
+    gap: 8px;
+  }
+
+  .brand {
+    gap: 9px;
+  }
+
+  .brand__drum {
+    width: 34px;
+    height: 34px;
+  }
+
+  .brand__title {
+    font-size: 1.02rem;
+    line-height: 1.08;
+    white-space: normal;
+  }
+
+  .brand__sub {
+    display: none;
+  }
+
+  .masthead__tools {
+    gap: 6px;
   }
 }
 

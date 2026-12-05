@@ -154,9 +154,52 @@
 
 .legend li {
   display: flex;
+  min-width: 0;
+}
+
+/* mỗi loại là một nút bật/tắt: bấm để ẩn / hiện loại đó trên đồ thị */
+.legend__item {
+  flex: 1;
+  display: flex;
   align-items: center;
   gap: 7px;
   min-width: 0;
+  margin: 0 -5px;
+  padding: 3px 5px;
+  border: 0;
+  border-radius: 3px 4px 3px 5px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.legend__item:hover:not(:disabled) {
+  background-color: rgb(var(--ink-rgb) / 0.07);
+}
+
+.legend__item:focus-visible {
+  outline-offset: 0;
+}
+
+/* đang ẩn: mảnh giấy đã gỡ khỏi bản đồ, chỉ còn nét chì viền hình */
+.legend__item[aria-pressed='false'] .type-icon path:first-child {
+  opacity: 0;
+}
+
+.legend__item[aria-pressed='false'] .type-icon path:last-child {
+  fill: var(--page-2);
+  stroke-dasharray: 0.18 0.12;
+}
+
+.legend__item[aria-pressed='false'] .legend__label {
+  color: rgb(var(--ink-rgb) / 0.6);
+  text-decoration: line-through;
+  text-decoration-color: rgb(var(--ink-rgb) / 0.55);
+}
+
+.legend__item:disabled {
+  cursor: default;
 }
 
 .legend svg {

@@ -7,6 +7,7 @@ import './styles/sidebar.css';
 import './styles/graph.css';
 import './styles/timeline.css';
 import './styles/note.css';
+import './styles/settings.css';
 import { applyPaper } from './paper/fibre.js';
 import { deckleAll } from './paper/deckle.js';
 import { mountPlateFrame } from './ui/plate-frame.js';
@@ -18,6 +19,9 @@ import { createGraph } from './graph/graph.js';
 import { createHoverCard } from './ui/hovercard.js';
 import { mountNote } from './ui/note.js';
 import { createRouter } from './router.js';
+import { createSettings } from './data/settings.js';
+import { mountSearch } from './ui/search.js';
+import { mountSettings } from './ui/settings.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -30,13 +34,16 @@ const drawer = mountDrawer($('btn-menu'), $('sidebar'));
 window.__lichsu = { ready: false };
 
 // Bước 2: nạp dữ liệu node (dựng từ vault Obsidian) → mục lục + chú giải.
+const narrow = () => matchMedia('(max-width: 860px)').matches;
+
 async function init() {
   const store = await loadGraph();
-  mountLegend($('legend'), store);
+  const settings = createSettings();
+  const legend = mountLegend($('legend'), store, { onToggle: (type, visible) => settings.toggleType(type, visible) });
   const tree = mountTree($('tree'), store, {
     onSelect: (id) => {
       document.dispatchEvent(new CustomEvent('lichsu:select', { detail: { id, source: 'tree' } }));
-      if (matchMedia('(max-width: 860px)').matches) drawer.close();
+      if (narrow()) drawer.close();
     },
   });
 
@@ -45,6 +52,8 @@ async function init() {
   const graph = createGraph($('graph'), store, {
     onSelect: (id) => document.dispatchEvent(new CustomEvent('lichsu:select', { detail: { id, source: 'graph' } })),
     onHover: (d, pos) => card.update(d, pos),
+    options: settings.get(),
+    hidden: settings.get().hidden,
   });
   $('btn-zoom-in').addEventListener('click', () => graph.zoomBy(1.5));
   $('btn-zoom-out').addEventListener('click', () => graph.zoomBy(1 / 1.5));
@@ -55,6 +64,50 @@ async function init() {
   const select = (id, source) => document.dispatchEvent(new CustomEvent('lichsu:select', { detail: { id, source } }));
   const atlas = $('atlas');
   const status = $('status');
+
+  // Bước 6: tìm kiếm (Ctrl K, "/"), bộ lọc theo loại (chú giải), bảng cài đặt đồ thị.
+  const search = mountSearch({
+    input: $('search-input'),
+    clear: $('search-clear'),
+    panel: $('search-panel'),
+    list: $('search-results'),
+    heading: $('search-label'),
+    empty: $('search-empty'),
+    browse: $('browse'),
+    store,
+    isHiddenType: (type) => settings.get().hidden.includes(type),
+    onChoose: (id) => {
+      select(id, 'search');
+      if (narrow()) drawer.close();
+    },
+    announce: (text) => (status.textContent = text),
+  });
+  const panel = mountSettings($('settings'), $('btn-settings'), settings, store);
+  legend.sync(settings.get().hidden);
+  settings.on((state) => {
+    graph.setFilter(state.hidden);
+    graph.setOptions(state);
+    legend.sync(state.hidden);
+    panel.sync(state);
+    search.refresh();
+  });
+
+  function openSearch() {
+    if (narrow() && !drawer.isOpen()) drawer.open();
+    search.focus();
+  }
+  $('btn-search').addEventListener('click', openSearch);
+  if (/Mac|iPhone|iPad/.test(navigator.platform)) $('btn-search').querySelector('kbd').textContent = '⌘ K';
+  document.addEventListener('keydown', (e) => {
+    const typing = e.target.closest?.('input, textarea, select, [contenteditable="true"]');
+    if (e.key.toLowerCase() === 'k' && (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey) {
+      e.preventDefault();
+      openSearch();
+    } else if (e.key === '/' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      openSearch();
+    }
+  });
   const note = mountNote($('note'), store, {
     onNavigate: (id) => select(id, 'note'),
     onClose: () => router.go(null, 'note'),
@@ -65,7 +118,7 @@ async function init() {
     if (!note.isOpen()) return {};
     atlas.style.setProperty('--note-px', `${note.el.offsetWidth}px`);
     const c = $('graph').getBoundingClientRect();
-    if (matchMedia('(max-width: 860px)').matches) {
+    if (narrow()) {
       const top = window.innerHeight - 8 - note.el.offsetHeight;
       return { bottom: Math.max(0, c.bottom - top + 12) };
     }
@@ -77,10 +130,14 @@ async function init() {
     onRoute: ({ id, bad }, source) => {
       const n = id && store.get(id);
       if (n) {
-        note.open(id, { focus: source === 'note' });
+        // focus về đầu ghi chú khi đi từ liên kết trong ghi chú, hoặc khi ngăn kéo mục lục / tìm
+        // kiếm vừa đóng lại trên điện thoại (để focus không lạc vào phần đã ẩn)
+        note.open(id, { focus: source === 'note' || (narrow() && (source === 'search' || source === 'tree')) });
         atlas.classList.add('has-note');
         graph.setInset(noteInset());
         if (source !== 'tree') tree.highlight(id);
+        search.setCurrent(id);
+        if (narrow() && panel.isOpen()) panel.close({ restoreFocus: false });
         graph.select(id, { center: source !== 'graph' });
         // bấm trên đồ thị thì không bay camera, nhưng đừng để tấm ghi chú che mất node vừa bấm
         if (source === 'graph') graph.ensureVisible(id);
@@ -89,6 +146,7 @@ async function init() {
         return;
       }
       tree.highlight(null);
+      search.setCurrent(null);
       graph.select(null);
       if (id || bad) {
         note.missing();
@@ -111,11 +169,11 @@ async function init() {
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || e.defaultPrevented) return;
     if (drawer.isOpen()) return;
-    if (note.isOpen() && !e.target.closest?.('input, textarea')) router.go(null, 'key');
+    if (note.isOpen() && !e.target.closest?.('input, textarea, #settings')) router.go(null, 'key');
   });
   router.start();
 
-  Object.assign(window.__lichsu, { store, tree, drawer, graph, card, note, router, ready: true });
+  Object.assign(window.__lichsu, { store, tree, drawer, graph, card, note, router, search, settings, panel, legend, ready: true });
 }
 
 init().catch((err) => {

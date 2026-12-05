@@ -67,8 +67,9 @@
             </span>
           </a>
           <nav class="masthead__tools" aria-label="Công cụ">
-            <button class="btn" id="btn-search" type="button">
-              <svg class="icon"><use href="#i-search" /></svg><span>Tìm kiếm</span> <kbd>Ctrl K</kbd>
+            <button class="btn masthead__search" id="btn-search" type="button" aria-controls="search-input" aria-keyshortcuts="Control+K Meta+K /">
+              <svg class="icon" aria-hidden="true"><use href="#i-search" /></svg><span class="masthead__search-text">Tìm kiếm</span>
+              <kbd aria-hidden="true">Ctrl K</kbd>
             </button>
             <button class="btn btn--icon" id="btn-about" type="button" aria-label="Giới thiệu">
               <svg class="icon"><use href="#i-info" /></svg>
@@ -79,20 +80,38 @@
 
       <!-- Cột trái: mục lục theo thời kỳ → triều đại → vua → danh nhân -->
       <aside class="sidebar panel" id="sidebar" aria-label="Mục lục">
-        <label class="field" for="search-input">
+        <div class="field" role="search">
           <svg class="icon" aria-hidden="true"><use href="#i-search" /></svg>
-          <input id="search-input" type="search" placeholder="Tìm nhân vật, sự kiện…" autocomplete="off" />
-        </label>
-        <section class="sidebar__section sidebar__section--grow" aria-labelledby="tree-label">
+          <input
+            id="search-input"
+            type="search"
+            placeholder="Tìm nhân vật, triều đại, năm…"
+            aria-label="Tìm trong các trang sử"
+            aria-keyshortcuts="Control+K Meta+K /"
+            autocomplete="off"
+            spellcheck="false"
+            enterkeyhint="go"
+          />
+          <kbd class="field__kbd" aria-hidden="true">/</kbd>
+          <button class="field__clear" id="search-clear" type="button" aria-label="Xoá ô tìm" hidden>
+            <svg class="icon" aria-hidden="true"><use href="#i-close" /></svg>
+          </button>
+        </div>
+        <section class="sidebar__section sidebar__section--grow" id="browse" aria-labelledby="tree-label">
           <h2 class="label" id="tree-label">Mục lục thời kỳ</h2>
           <div class="sidebar__scroll" id="tree">
             <p class="tree__empty">Đang mở các trang sử…</p>
           </div>
         </section>
+        <section class="sidebar__section sidebar__section--grow results" id="search-panel" aria-labelledby="search-label" hidden>
+          <h2 class="label results__head" id="search-label">Kết quả</h2>
+          <ul class="sidebar__scroll results__list" id="search-results" role="listbox" aria-labelledby="search-label"></ul>
+          <p class="results__empty" id="search-empty" hidden></p>
+        </section>
         <hr class="rule" />
         <section class="sidebar__section" aria-labelledby="legend-label">
-          <h2 class="label" id="legend-label">Chú giải</h2>
-          <ul class="legend" id="legend"></ul>
+          <h2 class="label" id="legend-label">Chú giải <span class="visually-hidden">— bấm một loại để ẩn hoặc hiện trên đồ thị</span></h2>
+          <ul class="legend" id="legend" role="list"></ul>
         </section>
       </aside>
 
@@ -118,6 +137,7 @@
               <svg class="icon"><use href="#i-sliders" /></svg>
             </button>
           </div>
+          <section class="settings panel" id="settings" hidden></section>
           <div class="plate__zoom">
             <button class="btn btn--icon" id="btn-zoom-in" type="button" aria-label="Phóng to"><svg class="icon"><use href="#i-plus" /></svg></button>
             <button class="btn btn--icon" id="btn-zoom-out" type="button" aria-label="Thu nhỏ"><svg class="icon"><use href="#i-minus" /></svg></button>

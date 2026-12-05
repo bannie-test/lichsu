@@ -104,6 +104,41 @@ const SHOTS = {
     await waitGraphStill(page);
     await settle(page, 500);
   },
+
+  // Tìm kiếm không dấu: gõ "tran nhan" → kết quả tô sáng thay chỗ mục lục, Enter mở ghi chú.
+  'step-06-tim-kiem': async (page) => {
+    await page.keyboard.press('Control+k');
+    await page.keyboard.type('tran nhan', { delay: 40 });
+    await settle(page, 300);
+    await page.keyboard.press('Enter');
+    await settle(page, 300);
+    await waitGraphStill(page);
+    await settle(page, 400);
+  },
+
+  // Gõ một năm: những gì đang diễn ra năm 1288 (khoảng ngắn nhất trước).
+  'step-06-tim-theo-nam': async (page) => {
+    await page.locator('#search-input').click();
+    await page.keyboard.type('1288', { delay: 40 });
+    await page.keyboard.press('ArrowDown');
+    await settle(page, 400);
+  },
+
+  // Bảng cài đặt đồ thị + bộ lọc: ẩn "Vua chúa" (chú giải), node to hơn, nhãn dày hơn.
+  'step-06-cai-dat': async (page) => {
+    await page.locator('#legend button[data-type="ruler"]').click();
+    await page.locator('#btn-settings').click();
+    await page.evaluate(() => window.__lichsu.settings.set({ nodeSize: 1.4, labels: 2 }));
+    await settle(page, 500);
+  },
+
+  // Điện thoại: nút kính lúp mở ngăn kéo với ô tìm sẵn sàng.
+  'step-06-tim-kiem-mobile': async (page) => {
+    await page.locator('#btn-search').click();
+    await settle(page, 700);
+    await page.keyboard.type('ly thai', { delay: 40 });
+    await settle(page, 400);
+  },
 };
 
 async function main() {

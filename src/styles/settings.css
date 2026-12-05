@@ -1,0 +1,264 @@
+/* ——— Bảng cài đặt đồ thị: tấm thẻ giấy bật ra dưới nút ⚙ ——— */
+/* nằm ngay dưới thanh công cụ, không bao giờ tràn khỏi tờ bản đồ */
+.settings {
+  position: absolute;
+  z-index: 3;
+  top: 76px;
+  right: 22px;
+  width: 296px;
+  max-height: calc(100% - 76px - 22px);
+  display: flex;
+  flex-direction: column;
+  /* thuộc tính riêng lẻ (translate → rotate → scale): hoạt ảnh bật ra (scale) luôn quanh góc
+     trên-phải của chính tấm thẻ, kể cả khi tấm thẻ đang lùi sang trái nhường chỗ ghi chú */
+  rotate: -0.3deg;
+  transform-origin: calc(100% - 18px) -12px;
+  transition: translate 0.55s var(--sheet-ease);
+  animation: settings-in 0.3s var(--pop) both;
+}
+
+/* tấm ghi chú mở: lùi sang trái cùng thanh công cụ */
+.atlas.has-note .settings {
+  translate: calc(4px - var(--note-px, 410px)) 0;
+}
+
+@keyframes settings-in {
+  from {
+    opacity: 0;
+    scale: 0.9;
+  }
+}
+
+.settings:focus {
+  outline: none;
+}
+
+.settings:focus-visible {
+  outline: 2px dashed var(--ink);
+  outline-offset: 3px;
+}
+
+.settings__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 10px 9px 16px;
+  border-bottom: 1px dashed rgb(var(--ink-rgb) / 0.28);
+}
+
+.settings__close {
+  width: 32px;
+  height: 32px;
+}
+
+.settings__close .icon {
+  width: 17px;
+  height: 17px;
+}
+
+.settings__body {
+  overflow: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+  padding: 4px 16px 16px;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--ink-rgb) / 0.35) transparent;
+}
+
+.settings__group {
+  display: grid;
+  gap: 7px;
+  margin: 12px 0 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.settings__group legend {
+  width: 100%;
+  padding: 0 0 4px;
+  margin-bottom: 4px;
+  font-size: 0.86rem;
+  border-bottom: 1px dashed rgb(var(--ink-rgb) / 0.22);
+}
+
+.settings__reset {
+  width: 100%;
+  margin-top: 18px;
+}
+
+/* ——— Ô đánh dấu: ô vuông khoét vào giấy, dấu tích bằng nét son ——— */
+.check {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 26px;
+  font-size: 0.93rem;
+  line-height: 1.25;
+  cursor: pointer;
+}
+
+.check input {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0;
+  opacity: 0;
+}
+
+.check__box {
+  position: relative;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 2px 3px 2px 3px;
+  background: var(--page-2);
+  box-shadow: inset 1px 1px 2px rgb(var(--shadow-rgb) / 0.35), inset 0 0 0 1px rgb(var(--shadow-rgb) / 0.7);
+}
+
+.check input:checked + .check__box::after {
+  content: '';
+  position: absolute;
+  left: 4.5px;
+  top: -1px;
+  width: 6px;
+  height: 11px;
+  border: solid var(--son-deep);
+  border-width: 0 2.4px 2.4px 0;
+  border-radius: 0 0 2px 0;
+  transform: rotate(40deg);
+}
+
+.check input:focus-visible + .check__box {
+  outline: 2px dashed var(--ink);
+  outline-offset: 2px;
+}
+
+.check:has(input:disabled) {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.check .type-icon {
+  width: 17px;
+  height: 17px;
+}
+
+.check__label {
+  min-width: 0;
+}
+
+.check .num {
+  margin-left: auto;
+  font-size: 0.85rem;
+}
+
+/* mẫu nét: hàng chấm của liên kết tham chiếu */
+.check__sample {
+  display: inline-block;
+  width: 26px;
+  margin-left: 4px;
+  vertical-align: middle;
+  border-top: 2.5px dotted rgb(var(--ink-rgb) / 0.55);
+}
+
+/* ——— Thanh trượt: rãnh khắc vào giấy, núm là đinh tán giấy có chấm son ——— */
+.range {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: 8px;
+  font-size: 0.93rem;
+}
+
+.range output {
+  font-size: 0.86rem;
+}
+
+.range input {
+  --fill: 50%;
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 24px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.range input:focus {
+  outline: none;
+}
+
+.range input:focus-visible {
+  outline: 2px dashed var(--ink);
+  outline-offset: 1px;
+}
+
+.range input::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(to right, rgb(var(--ink-rgb) / 0.42) var(--fill), transparent var(--fill)), var(--page-2);
+  box-shadow: inset 1px 1px 2px rgb(var(--shadow-rgb) / 0.4), inset 0 0 0 1px rgb(var(--shadow-rgb) / 0.55);
+}
+
+.range input::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(to right, rgb(var(--ink-rgb) / 0.42) var(--fill), transparent var(--fill)), var(--page-2);
+  box-shadow: inset 1px 1px 2px rgb(var(--shadow-rgb) / 0.4), inset 0 0 0 1px rgb(var(--shadow-rgb) / 0.55);
+}
+
+.range input::-webkit-slider-thumb {
+  width: 18px;
+  height: 18px;
+  margin-top: -6px;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--son) 0 2.6px, transparent 3.2px), var(--page);
+  box-shadow: var(--cut), 1px 2px 2px rgb(var(--shadow-rgb) / 0.45);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.range input::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--son) 0 2.6px, transparent 3.2px), var(--page);
+  box-shadow: var(--cut), 1px 2px 2px rgb(var(--shadow-rgb) / 0.45);
+}
+
+.range__hint {
+  grid-column: 1 / -1;
+  margin-top: -3px;
+  font-size: 0.78rem;
+  font-style: italic;
+  color: rgb(var(--ink-rgb) / 0.62);
+}
+
+/* ——— Màn hình hẹp ——— */
+@media (max-width: 860px) {
+  .settings {
+    top: 62px;
+    right: 12px;
+    width: min(300px, calc(100% - 24px));
+    max-height: calc(100% - 62px - 12px);
+  }
+
+  .atlas.has-note .settings {
+    translate: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings {
+    animation: none;
+  }
+}

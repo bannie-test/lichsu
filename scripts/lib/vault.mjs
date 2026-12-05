@@ -27,11 +27,13 @@ export async function readVault(dir) {
   const files = await walk(dir);
   const notes = [];
   for (const file of files) {
-    const raw = await readFile(file, 'utf8');
+    // chuẩn hoá Unicode NFC: tên tệp trên macOS thường ở dạng tổ hợp (NFD) — "ầ" thành "a" + dấu —
+    // làm lệch so khớp [[liên kết]] và vị trí tô sáng khi tìm kiếm
+    const raw = (await readFile(file, 'utf8')).normalize('NFC');
     const { data, content } = matter(raw);
     notes.push({
-      file: path.relative(dir, file).split(path.sep).join('/'),
-      title: path.basename(file, '.md'),
+      file: path.relative(dir, file).split(path.sep).join('/').normalize('NFC'),
+      title: path.basename(file, '.md').normalize('NFC'),
       data: data || {},
       body: content.trim(),
     });

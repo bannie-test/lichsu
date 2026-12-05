@@ -17,8 +17,15 @@ const K_MAX = 5;
 // lực kéo về vị trí đích theo độ sâu: vòng thời kỳ giữ chặt, các vòng ngoài lỏng dần
 const TARGET_PULL = [0, 0.3, 0.12, 0.05, 0.03, 0.02];
 
-export function createGraph(canvas, store, { onSelect, onHover, padding } = {}) {
+/** Tuỳ chọn hiển thị + lực (bảng "Cài đặt đồ thị"); các hệ số đều nhân với giá trị gốc. */
+export const GRAPH_OPTIONS = { nodeSize: 1, linkWidth: 1, labels: 0, drum: true, refs: true, charge: 1, distance: 1, pull: 1 };
+const FORCE_KEYS = ['charge', 'distance', 'pull'];
+
+export function createGraph(canvas, store, { onSelect, onHover, padding, options = {}, hidden = [] } = {}) {
   const ctx = canvas.getContext('2d');
+  const opts = { ...GRAPH_OPTIONS };
+  for (const k of Object.keys(GRAPH_OPTIONS)) if (k in options) opts[k] = options[k];
+  let hiddenTypes = new Set(hidden); // loại node đang bị bộ lọc ẩn
   // lề vùng vẽ: chừa chỗ cho tiêu đề tờ bản đồ (trên) và cụm nút phóng (trái); màn hẹp thì
   // nút phóng nằm góc dưới, nên chừa lề dưới thay cho lề trái
   // `inset` = phần khung nhìn đang bị che (vd. tấm ghi chú ở mép phải / đáy) — cộng thêm vào lề
@@ -39,6 +46,14 @@ export function createGraph(canvas, store, { onSelect, onHover, padding } = {}) 
   });
   const byId = new Map(nodes.map((n) => [n.id, n]));
   const links = store.links.map((l) => ({ source: l.source, target: l.target, kind: l.kind }));
+  // láng giềng kèm kiểu cạnh — để làm sáng đúng những gì đang hiện (ẩn liên kết tham chiếu, lọc loại)
+  const adj = new Map(nodes.map((n) => [n.id, []]));
+  for (const l of store.links) {
+    adj.get(l.source)?.push({ id: l.target, kind: l.kind });
+    adj.get(l.target)?.push({ id: l.source, kind: l.kind });
+  }
+  const neighborsOf = (id) =>
+    new Set((adj.get(id) || []).filter((e) => (opts.refs || e.kind !== 'ref') && !byId.get(e.id)?.hidden).map((e) => e.id));
 
   // mặt trống hơi bầu dục theo khung nhìn (làm tròn để ảnh chụp tất định), diện tích giữ nguyên
   const free = Math.max(1, box.width - pad.left - pad.right) / Math.max(1, box.height - pad.top - pad.bottom);
@@ -60,24 +75,30 @@ export function createGraph(canvas, store, { onSelect, onHover, padding } = {}) 
     root.fy = 0;
   }
 
+  // các lực đọc hệ số từ `opts` mỗi khi được khởi tạo lại (xem setOptions)
+  const pullOf = (d) => TARGET_PULL[Math.min(d.depth, 5)] * opts.pull;
+  const linkForce = forceLink(links)
+    .id((d) => d.id)
+    .distance((l) => {
+      // cạnh nối gốc giữ đúng bán kính vòng của mặt trống, không co giãn theo cài đặt
+      if (l.source === root) return Math.hypot(l.target.tx, l.target.ty);
+      if (l.target === root) return Math.hypot(l.source.tx, l.source.ty);
+      if (l.kind === 'ref') return 110 * opts.distance;
+      const big = l.source.type === 'period' || l.target.type === 'period';
+      return ((l.kind === 'seq' ? 24 : big ? 44 : 36) + l.source.r + l.target.r) * opts.distance;
+    })
+    .strength((l) => (l.kind === 'ref' ? 0.02 : l.kind === 'seq' ? 0.22 : l.source === root || l.target === root ? 0.08 : 0.45));
+  const chargeForce = forceManyBody()
+    .strength((d) => -(26 + (d.type === 'period' ? 34 : 24) * TYPES[d.type].size) * opts.charge)
+    .distanceMax(460);
+  const pullX = forceX((d) => d.tx).strength(pullOf);
+  const pullY = forceY((d) => d.ty).strength(pullOf);
   const sim = forceSimulation(nodes)
-    .force(
-      'link',
-      forceLink(links)
-        .id((d) => d.id)
-        .distance((l) => {
-          if (l.kind === 'ref') return 110;
-          if (l.source === root) return Math.hypot(l.target.tx, l.target.ty);
-          if (l.target === root) return Math.hypot(l.source.tx, l.source.ty);
-          const big = l.source.type === 'period' || l.target.type === 'period';
-          return (l.kind === 'seq' ? 24 : big ? 44 : 36) + l.source.r + l.target.r;
-        })
-        .strength((l) => (l.kind === 'ref' ? 0.02 : l.kind === 'seq' ? 0.22 : l.source === root || l.target === root ? 0.08 : 0.45)),
-    )
-    .force('charge', forceManyBody().strength((d) => -(26 + (d.type === 'period' ? 34 : 24) * TYPES[d.type].size)).distanceMax(460))
+    .force('link', linkForce)
+    .force('charge', chargeForce)
     .force('collide', forceCollide((d) => d.r + (d.type === 'period' ? 8 : 5)))
-    .force('x', forceX((d) => d.tx).strength((d) => TARGET_PULL[Math.min(d.depth, 5)]))
-    .force('y', forceY((d) => d.ty).strength((d) => TARGET_PULL[Math.min(d.depth, 5)]))
+    .force('x', pullX)
+    .force('y', pullY)
     .alphaDecay(0.022)
     .stop();
 
@@ -92,7 +113,7 @@ export function createGraph(canvas, store, { onSelect, onHover, padding } = {}) 
 
   // hoa văn mặt trống vẽ cùng hệ toạ độ với bố cục (cùng bán kính vòng, cùng độ bầu dục)
   const decor = { ring, sx: Math.sqrt(aspect), sy: 1 / Math.sqrt(aspect) };
-  const state = { nodes, links, view, focus, decor, get hover() { return hover; }, get selected() { return selected; } };
+  const state = { nodes, links, view, focus, decor, opts, get hover() { return hover; }, get selected() { return selected; } };
 
   // mảnh giấy "nhấc lên" khi rê chuột: lò xo nhỏ (hơi vượt rồi lắng lại như giấy bật)
   const lifting = new Set();
@@ -240,7 +261,7 @@ export function createGraph(canvas, store, { onSelect, onHover, padding } = {}) 
     for (const n of nodes) {
       if (n.hidden) continue;
       const d = Math.hypot(n.x - x, n.y - y);
-      if (d < displayRadius(n, k) / k + slack && d < bestD) {
+      if (d < displayRadius(n, k, opts.nodeSize) / k + slack && d < bestD) {
         best = n;
         bestD = d;
       }
@@ -256,7 +277,7 @@ export function createGraph(canvas, store, { onSelect, onHover, padding } = {}) 
     if (id) {
       if (focus.id !== id) {
         focus.id = id;
-        focus.neighbors = store.neighbors.get(id) || new Set();
+        focus.neighbors = neighborsOf(id);
         if (focus.target === 1) focus.t = Math.min(focus.t, 0.6);
       }
       focus.strength = strength;
@@ -280,9 +301,9 @@ export function createGraph(canvas, store, { onSelect, onHover, padding } = {}) 
   function hoverPos(n) {
     const p = screenPos(n);
     let [x0, y0, x1, y1] = [p.x - p.r, p.y - p.r, p.x + p.r, p.y + p.r + 22]; // gồm cả nhãn dưới node
-    for (const id of store.neighbors.get(n.id) || []) {
+    for (const id of neighborsOf(n.id)) {
       const q = byId.get(id);
-      if (!q || q.hidden) continue;
+      if (!q) continue;
       const s = screenPos(q);
       if (s.x < 0 || s.y < 0 || s.x > view.width || s.y > view.height) continue;
       x0 = Math.min(x0, s.x - s.r);
@@ -295,7 +316,7 @@ export function createGraph(canvas, store, { onSelect, onHover, padding } = {}) 
 
   const screenPos = (n) => {
     const [x, y] = view.transform.apply([n.x, n.y]);
-    return { x, y, r: displayRadius(n, view.transform.k) };
+    return { x, y, r: displayRadius(n, view.transform.k, opts.nodeSize) };
   };
 
   // —— kéo node (d3-drag chạy trước d3-zoom; không trúng node thì để zoom kéo nền)
@@ -396,7 +417,34 @@ export function createGraph(canvas, store, { onSelect, onHover, padding } = {}) 
 
   function setSelected(id) {
     selected = id && byId.has(id) ? id : null;
+    applyHidden();
     refocus();
+  }
+
+  /** Ẩn node theo bộ lọc loại — trừ node đang chọn (đang mở ghi chú thì vẫn thấy nó trên đồ thị). */
+  function applyHidden() {
+    for (const n of nodes) n.hidden = hiddenTypes.has(n.type) && n.id !== selected;
+    if (hover && byId.get(hover).hidden) setHover(null);
+    if (focus.id) focus.neighbors = neighborsOf(focus.id);
+  }
+
+  let refit = false; // đổi lực xong: vừa khung lại khi bố cục lắng (nếu người dùng chưa tự kéo / phóng)
+  let reflow = 0; // hẹn giờ tính lại bố cục (chế độ giảm chuyển động), 0 = không có
+  function reheat() {
+    if (reduceMotion()) {
+      // không hoạt ảnh: tính hết bố cục một lần rồi vẽ — gộp các lần kéo thanh trượt liên tiếp
+      clearTimeout(reflow);
+      reflow = setTimeout(() => {
+        reflow = 0;
+        sim.alpha(0.6);
+        sim.tick(Math.ceil(Math.log(sim.alphaMin() / 0.6) / Math.log(1 - sim.alphaDecay())));
+        if (!touched) fit({ animate: false });
+        requestDraw();
+      }, 120);
+      return;
+    }
+    refit = !touched;
+    sim.alpha(Math.max(sim.alpha(), 0.6)).restart();
   }
 
   /** Bay camera tới node (giữ mức phóng ≥ 1.1 để đọc được nhãn). */
@@ -434,10 +482,12 @@ export function createGraph(canvas, store, { onSelect, onHover, padding } = {}) 
       if (pendingFocus) focusOn(pendingFocus);
       else if (!touched) fit();
       pendingFocus = null;
-    }
+    } else if (refit && !touched) fit();
+    refit = false;
     requestDraw();
   });
 
+  applyHidden(); // bộ lọc đã lưu từ lần trước
   new ResizeObserver(resize).observe(canvas);
   resize();
   if (reduceMotion()) {
@@ -477,6 +527,34 @@ export function createGraph(canvas, store, { onSelect, onHover, padding } = {}) 
       pad = padFor(view.width);
     },
     clearSelection: () => setSelected(null),
+    /** Ẩn các loại node (bộ lọc ở chú giải / bảng cài đặt). Bố cục giữ nguyên chỗ để dễ định hướng. */
+    setFilter(types = []) {
+      hiddenTypes = new Set(types);
+      applyHidden();
+      refocus();
+    },
+    get hiddenTypes() {
+      return [...hiddenTypes];
+    },
+    /** Đổi tuỳ chọn hiển thị (vẽ lại ngay) và lực (khởi động lại mô phỏng). */
+    setOptions(next = {}) {
+      const forces = FORCE_KEYS.some((k) => k in next && next[k] !== opts[k]);
+      const refs = 'refs' in next && next.refs !== opts.refs;
+      for (const k of Object.keys(GRAPH_OPTIONS)) if (k in next) opts[k] = next[k];
+      if (refs && focus.id) focus.neighbors = neighborsOf(focus.id);
+      if (forces) {
+        // gọi lại các hàm tham số để d3 tính lại giá trị đã lưu cho từng node / cạnh
+        linkForce.distance(linkForce.distance());
+        chargeForce.strength(chargeForce.strength());
+        pullX.strength(pullX.strength());
+        pullY.strength(pullY.strength());
+        reheat();
+      }
+      requestDraw();
+    },
+    get options() {
+      return { ...opts };
+    },
     focusOn,
     fit,
     zoomBy,
@@ -492,7 +570,7 @@ export function createGraph(canvas, store, { onSelect, onHover, padding } = {}) 
       const n = byId.get(id);
       return n ? screenPos(n) : null;
     },
-    isSettled: () => sim.alpha() < sim.alphaMin() && !cam,
+    isSettled: () => sim.alpha() < sim.alphaMin() && !cam && !reflow,
     stats,
   };
 }

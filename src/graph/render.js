@@ -32,23 +32,33 @@ export const isMajor = (n) => n.type === 'overview' || (n.type === 'period' && n
  * Ngưỡng hiện nhãn theo cỡ chữ "tự nhiên" (cỡ thế giới × mức phóng): nhãn tổng quan và thời kỳ
  * lớn luôn được vẽ ≥ 11px nên hiện rõ từ rất sớm; nhãn khác chỉ hiện khi đã đủ lớn để đọc.
  */
-const labelFade = (n) => (isMajor(n) ? [2.5, 4.5] : [6.5, 10.5]);
+const labelFade = (n, bias = 0) => {
+  // "mật độ nhãn" trong cài đặt: mỗi nấc dịch ngưỡng theo hệ số 2^(−bias/3) — nấc dương hiện nhãn
+  // sớm hơn khi thu nhỏ, nấc âm chỉ hiện khi phóng gần
+  const f = 2 ** (-bias / 3);
+  const [lo, hi] = isMajor(n) ? [2.5, 4.5] : [6.5, 10.5];
+  return [lo * f, hi * f];
+};
 /**
  * Cỡ chữ thật sự trên màn hình (px): nhãn khung xương không nhỏ hơn mức đọc được khi nhìn toàn
  * cảnh, và không nhãn nào phình quá to khi phóng gần — chữ luôn vẽ sắc nét ở toạ độ màn hình.
  */
-export const labelScreenSize = (n, k) => {
-  const min = n.type === 'overview' ? 13 : isMajor(n) ? 11 : 0;
+export const labelScreenSize = (n, k, bias = 0) => {
+  // khi người dùng tăng "mật độ nhãn", nhãn hiện sớm hơn nhưng không nhỏ quá mức đọc được
+  const min = n.type === 'overview' ? 13 : isMajor(n) ? 11 : bias > 0 ? 9.5 : 0;
   const max = n.type === 'overview' ? 24 : n.type === 'period' ? 19 : 16;
   return Math.min(max, Math.max(min, n.font * k));
 };
 const labelWeight = (type) => (type === 'overview' || type === 'period' ? 500 : 400);
 const fontOf = (n, px = n.font) => `${labelWeight(n.type)} ${px}px Alegreya, Georgia, serif`;
 
-/** Bán kính hiển thị (px): theo mức phóng, nhưng node khung xương không nhỏ hơn mức nhận ra hình. */
+/**
+ * Bán kính hiển thị (px): theo mức phóng, nhưng node khung xương không nhỏ hơn mức nhận ra hình;
+ * `scale` = "cỡ node" trong cài đặt (chỉ đổi cách vẽ, không đổi bố cục).
+ */
 const MIN_R = { overview: 13, period: 7, dynasty: 5, ruler: 4 };
-export const displayRadius = (n, k) =>
-  Math.max(n.r * k, n.type === 'period' && n.depth > 1 ? 5.5 : (MIN_R[n.type] ?? 3.6));
+export const displayRadius = (n, k, scale = 1) =>
+  Math.max(n.r * k, n.type === 'period' && n.depth > 1 ? 5.5 : (MIN_R[n.type] ?? 3.6)) * scale;
 
 export const smoothstep = (lo, hi, v) => {
   const t = Math.min(1, Math.max(0, (v - lo) / (hi - lo)));
@@ -232,6 +242,7 @@ const LINK_STYLE = {
  * @param s.view   { width, height, dpr, transform }
  * @param s.focus  { id, neighbors:Set, t (0..1), strength }
  * @param s.decor  { ring, sx, sy } — hoa văn mặt trống (bỏ qua nếu không có)
+ * @param s.opts   { nodeSize, linkWidth, labels, drum, refs } — bảng cài đặt (tuỳ chọn)
  * Node có thể mang `lift` (0..1, có thể vượt 1 một chút do lò xo) khi được nhấc lên.
  */
 export function drawGraph(ctx, s) {
@@ -256,9 +267,13 @@ export function drawGraph(ctx, s) {
   const dim = (id) => (lit(id) ? 1 : 1 - 0.7 * ft * strength);
   const pattern = fibrePattern(ctx);
   const { unit, inner } = paths();
+  const o = s.opts || {};
+  const nodeScale = o.nodeSize ?? 1;
+  const linkScale = o.linkWidth ?? 1;
+  const showRefs = o.refs !== false;
 
   // —— nền mặt trống
-  if (s.decor) drawDrum(ctx, s.decor, k);
+  if (s.decor && o.drum !== false) drawDrum(ctx, s.decor, k);
 
   // —— cạnh: nét mực cong nhẹ; nối tiếp là chỉ khâu, tham chiếu là hàng chấm
   ctx.lineCap = 'round';
@@ -266,13 +281,13 @@ export function drawGraph(ctx, s) {
   for (const l of s.links) {
     const a = l.source;
     const b = l.target;
-    if (a.hidden || b.hidden) continue;
+    if (a.hidden || b.hidden || (!showRefs && l.kind === 'ref')) continue;
     if ((a.x < x0 && b.x < x0) || (a.x > x1 && b.x > x1) || (a.y < y0 && b.y < y0) || (a.y > y1 && b.y > y1)) continue;
     const st = LINK_STYLE[l.kind] || LINK_STYLE.ref;
     const on = fid && (a.id === fid || b.id === fid);
     const alpha = on ? st.alpha + (0.9 - st.alpha) * ft : st.alpha * Math.min(dim(a.id), dim(b.id));
     ctx.strokeStyle = on ? `rgb(${SON} / ${alpha})` : `rgb(${INK} / ${alpha})`;
-    ctx.lineWidth = (st.px * grow * (on ? 1 + 0.5 * ft : 1)) / k;
+    ctx.lineWidth = (st.px * linkScale * grow * (on ? 1 + 0.5 * ft : 1)) / k;
     ctx.setLineDash(st.dash ? st.dash.map((d) => d / k) : []);
     const bend = bendOf(l);
     ctx.beginPath();
@@ -297,7 +312,7 @@ export function drawGraph(ctx, s) {
   for (const n of order) {
     const t = TYPES[n.type];
     const lift = n.lift || 0;
-    const rd = displayRadius(n, k) * (1 + 0.12 * lift);
+    const rd = displayRadius(n, k, nodeScale) * (1 + 0.12 * lift);
     const fx = tr.x + n.x * k - 0.05 * rd * lift;
     const fy = tr.y + n.y * k - 0.1 * rd * lift;
     n._screen = { fx, fy, rd };
@@ -396,7 +411,7 @@ export function drawGraph(ctx, s) {
   ctx.textBaseline = 'top';
   const cands = [];
   for (const n of order) {
-    const [lo, hi] = labelFade(n);
+    const [lo, hi] = labelFade(n, o.labels);
     let a = smoothstep(lo, hi, n.font * k) * dim(n.id);
     if (fid && lit(n.id)) a = Math.max(a, ft * (n.id === fid ? 1 : 0.9));
     const forced = n.id === s.selected || n.id === s.hover;
@@ -416,7 +431,7 @@ export function drawGraph(ctx, s) {
   for (const { n, a, prio } of cands) {
     ctx.font = fontOf(n);
     const lines = labelLines(ctx, n);
-    const px = labelScreenSize(n, k);
+    const px = labelScreenSize(n, k, o.labels);
     const plaque = isMajor(n);
     const padX = plaque ? 7 : 3;
     const padY = plaque ? 3 : 0;
