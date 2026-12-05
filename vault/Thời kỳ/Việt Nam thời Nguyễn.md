@@ -4,6 +4,7 @@ parent: "[[Lịch sử Việt Nam]]"
 start: 1802
 end: 1858
 aliases: ["Thời Nguyễn độc lập"]
+short: "Nguyễn"
 ---
 Nửa đầu thế kỷ XIX, [[Nhà Nguyễn]] cai quản đất nước thống nhất từ Bắc vào Nam trên một lãnh thổ rộng lớn, đặt quốc hiệu Việt Nam (1804) rồi Đại Nam (1838), xây dựng nhà nước quân chủ tập quyền với kinh đô [[Phú Xuân|Huế]].
 

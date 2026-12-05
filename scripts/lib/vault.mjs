@@ -238,6 +238,7 @@ export function buildGraph(notes) {
     if (d.date) node.date = String(d.date);
     if (d.role) node.role = String(d.role);
     if (Array.isArray(d.aliases) && d.aliases.length) node.aliases = d.aliases.map(String);
+    if (d.short) node.short = String(d.short).normalize('NFC');
     if (Array.isArray(d.tags) && d.tags.length) node.tags = d.tags.map(String);
     if (n.prev) node.prev = n.prev;
     if (n.next) node.next = n.next;

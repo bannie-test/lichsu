@@ -15,7 +15,10 @@ export const RANGES = {
   pull: [0, 2, 0.1],
 };
 
+export const LAYOUTS = ['web', 'time'];
+
 export const DEFAULTS = Object.freeze({
+  layout: 'web', // bố cục: 'web' (mạng lưới trên mặt trống đồng) hoặc 'time' (dòng thời gian)
   hidden: [], // các loại node đang ẩn khỏi đồ thị
   drum: true, // hoa văn mặt trống đồng ở nền
   refs: true, // liên kết tham chiếu (hàng chấm)
@@ -31,6 +34,7 @@ export const DEFAULTS = Object.freeze({
 export function sanitize(raw) {
   const out = { ...DEFAULTS };
   if (!raw || typeof raw !== 'object') return out;
+  if (LAYOUTS.includes(raw.layout)) out.layout = raw.layout;
   if (Array.isArray(raw.hidden)) out.hidden = [...new Set(raw.hidden.filter((t) => TYPE_ORDER.includes(t) && t !== 'overview'))];
   for (const k of ['drum', 'refs']) if (typeof raw[k] === 'boolean') out[k] = raw[k];
   for (const [k, [lo, hi, step]] of Object.entries(RANGES)) {
@@ -74,10 +78,12 @@ export function createSettings(storage = globalThis.localStorage) {
       else hidden.add(type);
       this.set({ hidden: [...hidden] });
     },
+    /** Về mặc định các tuỳ chọn của bảng cài đặt; bố cục (nút trên thanh công cụ) giữ nguyên. */
     reset() {
-      state = { ...DEFAULTS, hidden: [] };
+      const { layout, ...patch } = DEFAULTS;
+      state = { ...DEFAULTS, hidden: [], layout: state.layout };
       save();
-      emit({ ...DEFAULTS });
+      emit(patch);
     },
     on(fn) {
       listeners.add(fn);

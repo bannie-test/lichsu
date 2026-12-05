@@ -5,6 +5,7 @@ start: -700
 end: -179
 approx: true
 aliases: ["Thời dựng nước"]
+short: "Văn Lang – Âu Lạc"
 ---
 Thời kỳ hình thành nhà nước đầu tiên của người Việt — [[Nhà nước Văn Lang]] của các vua Hùng, rồi [[Nhà nước Âu Lạc]] của An Dương Vương — trên nền tảng [[Văn hóa Đông Sơn]] rực rỡ.
 

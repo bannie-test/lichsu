@@ -4,6 +4,7 @@ parent: "[[Lịch sử Việt Nam]]"
 start: 1527
 end: 1789
 aliases: ["Thời Nam – Bắc triều", "Thời Trịnh – Nguyễn phân tranh", "Thời Lê trung hưng"]
+short: "Thế kỷ XVI – XVIII"
 ---
 Thời kỳ đất nước bị chia cắt: [[Nhà Mạc]] (Bắc triều) đối đầu [[Nhà Lê trung hưng|nhà Lê]] (Nam triều) trong chiến tranh Nam – Bắc triều (1533 – 1592), rồi đến cuộc phân tranh giữa [[Chúa Trịnh]] ở Đàng Ngoài và [[Chúa Nguyễn]] ở Đàng Trong, lấy sông Gianh làm ranh giới.
 

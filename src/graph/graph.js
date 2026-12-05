@@ -5,9 +5,10 @@ import { zoom as d3zoom, zoomIdentity } from 'd3-zoom';
 import { drag as d3drag } from 'd3-drag';
 import { select } from 'd3-selection';
 import { interpolateZoom } from 'd3-interpolate';
-import { TYPES } from '../lib/types.js';
+import { TYPES, MAX_YEAR } from '../lib/types.js';
+import { createTimeScale } from '../lib/timescale.js';
 import { rng, hashString } from '../paper/rng.js';
-import { radialTargets } from './layout.js';
+import { radialTargets, timeTargets } from './layout.js';
 import { drawGraph, labelSize, displayRadius } from './render.js';
 
 const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -53,18 +54,25 @@ export function createGraph(canvas, store, { onSelect, onHover, padding, options
     adj.get(l.target)?.push({ id: l.source, kind: l.kind });
   }
   const neighborsOf = (id) =>
-    new Set((adj.get(id) || []).filter((e) => (opts.refs || e.kind !== 'ref') && !byId.get(e.id)?.hidden).map((e) => e.id));
+    new Set(
+      (adj.get(id) || [])
+        .filter((e) => (opts.refs || e.kind !== 'ref') && !byId.get(e.id)?.hidden && !byId.get(e.id)?.future)
+        .map((e) => e.id),
+    );
 
   // mặt trống hơi bầu dục theo khung nhìn (làm tròn để ảnh chụp tất định), diện tích giữ nguyên
   const free = Math.max(1, box.width - pad.left - pad.right) / Math.max(1, box.height - pad.top - pad.bottom);
   const aspect = Math.round(Math.min(1.5, Math.max(0.7, free)) * 20) / 20;
   const ring = 90 + 14 * Math.sqrt(nodes.length);
   const targets = radialTargets(store, { ring, aspect });
+  const webTargets = new Map();
   for (const n of nodes) {
     const t = targets.get(n.id) || { x: 0, y: 0 };
     const r = rng(hashString(n.id));
+    webTargets.set(n.id, { x: t.x, y: t.y, span: 0 });
     n.tx = t.x;
     n.ty = t.y;
+    n.span = 0; // bề dài dải thời gian (chỉ có ở bố cục dòng thời gian)
     // khởi đầu gần tâm rồi "nở" ra như bông hoa — tất định, ảnh chụp lặp lại được
     n.x = t.x * 0.3 + (r() - 0.5) * 20;
     n.y = t.y * 0.3 + (r() - 0.5) * 20;
@@ -75,8 +83,11 @@ export function createGraph(canvas, store, { onSelect, onHover, padding, options
     root.fy = 0;
   }
 
-  // các lực đọc hệ số từ `opts` mỗi khi được khởi tạo lại (xem setOptions)
-  const pullOf = (d) => TARGET_PULL[Math.min(d.depth, 5)] * opts.pull;
+  // các lực đọc hệ số từ `opts` mỗi khi được khởi tạo lại (xem setOptions); ở bố cục dòng thời
+  // gian chỉ còn lực kéo mạnh về vị trí đích (vị trí đã được xếp sẵn theo năm, không cần đẩy nhau)
+  let layout = 'web';
+  const timeMode = () => layout === 'time';
+  const pullOf = (d) => (timeMode() ? 0.3 : TARGET_PULL[Math.min(d.depth, 5)] * opts.pull);
   const linkForce = forceLink(links)
     .id((d) => d.id)
     .distance((l) => {
@@ -91,12 +102,13 @@ export function createGraph(canvas, store, { onSelect, onHover, padding, options
   const chargeForce = forceManyBody()
     .strength((d) => -(26 + (d.type === 'period' ? 34 : 24) * TYPES[d.type].size) * opts.charge)
     .distanceMax(460);
+  const collideForce = forceCollide((d) => d.r + (d.type === 'period' ? 8 : 5));
   const pullX = forceX((d) => d.tx).strength(pullOf);
   const pullY = forceY((d) => d.ty).strength(pullOf);
   const sim = forceSimulation(nodes)
     .force('link', linkForce)
     .force('charge', chargeForce)
-    .force('collide', forceCollide((d) => d.r + (d.type === 'period' ? 8 : 5)))
+    .force('collide', collideForce)
     .force('x', pullX)
     .force('y', pullY)
     .alphaDecay(0.022)
@@ -112,8 +124,64 @@ export function createGraph(canvas, store, { onSelect, onHover, padding, options
   let frame = 0;
 
   // hoa văn mặt trống vẽ cùng hệ toạ độ với bố cục (cùng bán kính vòng, cùng độ bầu dục)
-  const decor = { ring, sx: Math.sqrt(aspect), sy: 1 / Math.sqrt(aspect) };
-  const state = { nodes, links, view, focus, decor, opts, get hover() { return hover; }, get selected() { return selected; } };
+  const drum = { mode: 'web', ring, sx: Math.sqrt(aspect), sy: 1 / Math.sqrt(aspect) };
+  const state = {
+    nodes,
+    links,
+    view,
+    focus,
+    decor: drum,
+    opts,
+    cap: null, // "Đến năm": node bắt đầu sau năm này chỉ còn nét in chìm
+    get hover() {
+      return hover;
+    },
+    get selected() {
+      return selected;
+    },
+  };
+  let yearCap = null;
+  const yearOf = (n) => n.data.start ?? n.data.year ?? null;
+
+  // —— bố cục dòng thời gian: tính một lần (lần đầu chuyển sang), theo tỉ lệ khung lúc đó
+  let time = null;
+  function buildTime() {
+    const scale = createTimeScale(store.nodes);
+    const size = (d) => byId.get(d.id);
+    const box = canvas.getBoundingClientRect();
+    const frame = Math.max(1.2, Math.min(2.6, (box.width - pad.left - pad.right) / Math.max(1, box.height - pad.top - pad.bottom)));
+    let width = Math.max(2600, nodes.length * 14);
+    let L = timeTargets(store.nodes, scale, { width, size });
+    // trải trục đủ dài để toàn cảnh có tỉ lệ gần với khung bản đồ (ít hàng chồng hơn)
+    for (let i = 0; i < 3 && (L.y1 - L.y0 + 160) * frame > width * 1.04; i++) {
+      width = (L.y1 - L.y0 + 160) * frame;
+      L = timeTargets(store.nodes, scale, { width, size });
+    }
+    const xOf = (y) => (scale.pos(y) - 0.5) * width;
+    const tickCache = new Map();
+    return {
+      scale,
+      targets: L.targets,
+      decor: {
+        mode: 'time',
+        width,
+        y0: L.y0 - 46,
+        y1: L.y1 + 30,
+        lanes: L.lanes,
+        bands: scale.bands.map((b) => ({ id: b.id, title: b.short, x0: (b.p0 - 0.5) * width, x1: (b.p1 - 0.5) * width })),
+        xOf,
+        /** Vạch chia trục ở mức phóng k: hai vạch cách nhau ít nhất ~70px trên màn hình. */
+        ticks(k) {
+          const key = Math.round(Math.log2(k) * 4);
+          if (!tickCache.has(key)) {
+            const kk = 2 ** (key / 4);
+            tickCache.set(key, scale.ticks(70 / (width * kk)).map((t) => ({ ...t, x: (t.p - 0.5) * width })));
+          }
+          return tickCache.get(key);
+        },
+      },
+    };
+  }
 
   // mảnh giấy "nhấc lên" khi rê chuột: lò xo nhỏ (hơi vượt rồi lắng lại như giấy bật)
   const lifting = new Set();
@@ -218,35 +286,51 @@ export function createGraph(canvas, store, { onSelect, onHover, padding, options
     requestAnimationFrame(step);
   }
 
-  function bounds(list = nodes) {
+  /** Khung bao các node đang hiện; `at` = 'target' để tính theo vị trí đích (khi đổi bố cục). */
+  function bounds(list = nodes, at) {
     let x0 = Infinity;
     let y0 = Infinity;
     let x1 = -Infinity;
     let y1 = -Infinity;
     for (const n of list) {
       if (n.hidden) continue;
-      x0 = Math.min(x0, n.x - n.r);
-      y0 = Math.min(y0, n.y - n.r);
-      x1 = Math.max(x1, n.x + n.r);
-      y1 = Math.max(y1, n.y + n.r + n.font * 1.4);
+      const x = at === 'target' ? n.tx : n.x;
+      const y = at === 'target' ? n.ty : n.y;
+      const half = Math.max(n.r, (n.span || 0) / 2);
+      x0 = Math.min(x0, x - half);
+      y0 = Math.min(y0, y - n.r);
+      x1 = Math.max(x1, x + half);
+      y1 = Math.max(y1, y + n.r + n.font * 1.4);
     }
     return x0 === Infinity ? { x0: -100, y0: -100, x1: 100, y1: 100 } : { x0, y0, x1, y1 };
   }
 
-  function fitTransform(list) {
-    const b = bounds(list);
+  function fitTransform(list, at) {
+    const b = bounds(list, at);
     const w = Math.max(40, view.width - pad.left - pad.right);
     const h = Math.max(40, view.height - pad.top - pad.bottom);
-    const k = Math.min(K_MAX, Math.max(K_MIN, Math.min(w / (b.x1 - b.x0), h / (b.y1 - b.y0), 2)));
-    const cx = (b.x0 + b.x1) / 2;
+    const kw = w / (b.x1 - b.x0);
+    const kh = h / (b.y1 - b.y0);
+    let k = Math.min(kw, kh, 2);
+    let cx = (b.x0 + b.x1) / 2;
     const cy = (b.y0 + b.y1) / 2;
+    // dòng thời gian trên khung dọc (điện thoại): vừa theo chiều cao rồi kéo ngang mà đi dọc trục,
+    // thay vì thu cả trục thành một dải mảnh — khung mở ở năm "Đến năm" (hoặc node đang chọn)
+    if (timeMode() && !list && kh > kw * 1.6) {
+      k = Math.min(kh * 0.94, 2);
+      const sel = selected && byId.get(selected);
+      const want = yearCap != null ? time.decor.xOf(yearCap) : sel ? (at === 'target' ? sel.tx : sel.x) : cx;
+      const half = w / 2 / k;
+      cx = Math.min(b.x1 - half, Math.max(b.x0 + half, want));
+    }
+    k = Math.min(K_MAX, Math.max(K_MIN, k));
     return zoomIdentity
       .translate(pad.left + w / 2 - cx * k, pad.top + h / 2 - cy * k)
       .scale(k);
   }
 
-  function fit({ animate = true, list } = {}) {
-    const t = fitTransform(list);
+  function fit({ animate = true, list, at } = {}) {
+    const t = fitTransform(list, at);
     if (animate) animateTo(t);
     else setTransform(t);
   }
@@ -259,7 +343,7 @@ export function createGraph(canvas, store, { onSelect, onHover, padding, options
     let best = null;
     let bestD = Infinity;
     for (const n of nodes) {
-      if (n.hidden) continue;
+      if (n.hidden || n.future) continue;
       const d = Math.hypot(n.x - x, n.y - y);
       if (d < displayRadius(n, k, opts.nodeSize) / k + slack && d < bestD) {
         best = n;
@@ -349,7 +433,7 @@ export function createGraph(canvas, store, { onSelect, onHover, padding, options
     .on('end', (e) => {
       const n = e.subject.node;
       sim.alphaTarget(0);
-      if (n === root) {
+      if (n === root && !timeMode()) {
         n.fx = 0;
         n.fy = 0;
       } else {
@@ -421,9 +505,17 @@ export function createGraph(canvas, store, { onSelect, onHover, padding, options
     refocus();
   }
 
-  /** Ẩn node theo bộ lọc loại — trừ node đang chọn (đang mở ghi chú thì vẫn thấy nó trên đồ thị). */
+  /**
+   * Ẩn node theo bộ lọc loại (và nút tổng quan ở bố cục dòng thời gian); node bắt đầu sau năm
+   * "Đến năm" thành nét in chìm. Node đang chọn (đang mở ghi chú) luôn hiện đầy đủ.
+   */
   function applyHidden() {
-    for (const n of nodes) n.hidden = hiddenTypes.has(n.type) && n.id !== selected;
+    for (const n of nodes) {
+      const keep = n.id === selected;
+      n.hidden = !keep && (hiddenTypes.has(n.type) || (timeMode() && n === root));
+      const y = yearOf(n);
+      n.future = !keep && yearCap != null && y != null && y > yearCap;
+    }
     if (hover && byId.get(hover).hidden) setHover(null);
     if (focus.id) focus.neighbors = neighborsOf(focus.id);
   }
@@ -445,6 +537,26 @@ export function createGraph(canvas, store, { onSelect, onHover, padding, options
     }
     refit = !touched;
     sim.alpha(Math.max(sim.alpha(), 0.6)).restart();
+  }
+
+  /**
+   * Dòng thời gian: vạch "Đến năm" vừa ra khỏi khung nhìn (đang phát, kéo thanh, đã phóng gần)
+   * → "lật trang": dịch ngang để vạch về 30% khung (đi tới) hoặc 70% (lùi lại), giữ mức phóng.
+   */
+  function followCap() {
+    if (!view.width || cam) return;
+    const t = view.transform;
+    const x = t.x + time.decor.xOf(yearCap) * t.k;
+    const x0 = pad.left + 16;
+    const x1 = view.width - pad.right - 16;
+    if (x >= x0 && x <= x1) return;
+    const to = x > x1 ? x0 + (x1 - x0) * 0.3 : x0 + (x1 - x0) * 0.7;
+    // không lật quá hai đầu trục (để trống nửa khung): mép trục dừng ở mép khung nhìn
+    const half = (time.decor.width / 2) * t.k;
+    const [lo, hi] = [x1 - half, x0 + half];
+    let tx = t.x + (to - x);
+    if (lo <= hi) tx = Math.min(hi, Math.max(lo, tx));
+    animateTo(zoomIdentity.translate(tx, t.y).scale(t.k), 600);
   }
 
   /** Bay camera tới node (giữ mức phóng ≥ 1.1 để đọc được nhãn). */
@@ -555,6 +667,72 @@ export function createGraph(canvas, store, { onSelect, onHover, padding, options
     get options() {
       return { ...opts };
     },
+    /** Đổi bố cục: 'web' (mặt trống đồng) hoặc 'time' (dòng thời gian). Node bay về chỗ mới. */
+    setLayout(mode, { animate = true } = {}) {
+      const next = mode === 'time' ? 'time' : 'web';
+      if (next === layout) return;
+      layout = next;
+      if (layout === 'time' && !time) time = buildTime();
+      const T = layout === 'time' ? time.targets : webTargets;
+      for (const n of nodes) {
+        const t = T.get(n.id);
+        n.tx = t.x;
+        n.ty = t.y;
+        n.span = t.span || 0;
+      }
+      if (root) {
+        root.fx = layout === 'web' ? 0 : null;
+        root.fy = layout === 'web' ? 0 : null;
+      }
+      state.decor = layout === 'time' ? time.decor : drum;
+      // dòng thời gian: vị trí đã xếp sẵn, chỉ cần lực kéo về đích (bỏ lò xo cạnh, lực đẩy, va chạm)
+      sim.force('link', layout === 'time' ? null : linkForce);
+      sim.force('charge', layout === 'time' ? null : chargeForce);
+      sim.force('collide', layout === 'time' ? null : collideForce);
+      pullX.x(pullX.x()).strength(pullX.strength());
+      pullY.y(pullY.y()).strength(pullY.strength());
+      applyHidden();
+      refocus();
+      touched = false;
+      refit = false;
+      // camera bay ngay tới vị trí đích (node đang chọn, hoặc toàn cảnh) trong lúc các node di chuyển
+      const sel = selected && byId.get(selected);
+      const move = animate && !reduceMotion();
+      if (sel && view.width) {
+        const scale = Math.max(1.1, view.transform.k);
+        const cx = pad.left + (view.width - pad.left - pad.right) / 2;
+        const cy = pad.top + (view.height - pad.top - pad.bottom) / 2;
+        const t = zoomIdentity.translate(cx - sel.tx * scale, cy - sel.ty * scale).scale(scale);
+        if (move) animateTo(t, 900);
+        else setTransform(t);
+      } else fit({ animate: move, at: 'target' });
+      if (!move) {
+        sim.alpha(1);
+        sim.tick(Math.ceil(Math.log(sim.alphaMin()) / Math.log(1 - sim.alphaDecay())));
+        requestDraw();
+      } else sim.alpha(1).restart();
+    },
+    get layout() {
+      return layout;
+    },
+    /** "Đến năm": node bắt đầu sau năm `y` thành nét in chìm (null hoặc ≥ 1975 = hiện tất cả). */
+    setYearCap(y) {
+      yearCap = y == null || y >= MAX_YEAR ? null : y;
+      state.cap = yearCap;
+      applyHidden();
+      refocus();
+      if (timeMode() && yearCap != null) followCap();
+    },
+    get yearCap() {
+      return yearCap;
+    },
+    /** Thang thời gian đang dùng (tạo khi cần) — để thanh thời gian và đồ thị khớp nhau. */
+    get timeScale() {
+      if (!time) time = buildTime();
+      return time.scale;
+    },
+    /** Số node đã "diễn ra" (không bị in chìm) — dùng cho thông báo trạng thái. */
+    countVisible: () => nodes.filter((n) => !n.hidden && !n.future).length,
     focusOn,
     fit,
     zoomBy,
@@ -565,6 +743,8 @@ export function createGraph(canvas, store, { onSelect, onHover, padding, options
     get selected() {
       return selected;
     },
+    /** Hoành độ trên màn hình của một năm ở bố cục dòng thời gian (null ở bố cục mạng lưới). */
+    yearScreenX: (y) => (timeMode() ? view.transform.x + time.decor.xOf(y) * view.transform.k : null),
     /** Vị trí node trên màn hình (toạ độ trong canvas) — dùng cho kiểm thử. */
     nodeScreenPos: (id) => {
       const n = byId.get(id);

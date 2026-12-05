@@ -5,6 +5,7 @@ start: 1
 end: 1832
 approx: true
 aliases: ["Phù Nam và Chăm Pa"]
+short: "Phù Nam – Chăm Pa"
 parallel: true
 ---
 Song song với lịch sử người Việt ở phía Bắc, trên dải đất miền Trung và Nam Bộ ngày nay từng tồn tại những quốc gia cổ với văn hóa rực rỡ: [[Vương quốc Phù Nam]] ở hạ lưu sông Mê Kông và [[Vương quốc Chăm Pa]] ở duyên hải miền Trung.

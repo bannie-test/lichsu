@@ -4,6 +4,7 @@ parent: "[[Lịch sử Việt Nam]]"
 start: 1009
 end: 1407
 aliases: ["Thời Lý – Trần", "Đại Việt thời Lý – Trần"]
+short: "Lý – Trần – Hồ"
 ---
 Thời kỳ phát triển rực rỡ của quốc gia Đại Việt với kinh đô [[Thăng Long]]: [[Nhà Lý]] xây dựng nền móng nhà nước quân chủ vững mạnh, [[Nhà Trần]] ba lần đánh thắng quân Mông – Nguyên, [[Nhà Hồ]] cải cách táo bạo nhưng thất bại trước cuộc xâm lược của nhà Minh.
 

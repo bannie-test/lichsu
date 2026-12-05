@@ -10,7 +10,7 @@
   display: flex;
   flex-direction: column;
   line-height: 1.05;
-  min-width: 82px;
+  width: 104px;
 }
 
 .timeline__year .label {
@@ -21,10 +21,21 @@
   font-size: 1.65rem;
   font-weight: 500;
   color: var(--ink);
+  white-space: nowrap;
+}
+
+/* năm dài (thời tiền sử, "2.000 TCN", "400.000 TCN"): thu chữ để vừa ô */
+.timeline__value.is-long {
+  font-size: 1.42rem;
+}
+
+.timeline__value.is-longer {
+  font-size: 1.18rem;
 }
 
 /* rãnh khoét vào giấy để in các dải thời kỳ */
 .timeline__track {
+  --at: 100%;
   position: relative;
   height: 70px;
   border-radius: 3px 5px 4px 4px;
@@ -33,6 +44,223 @@
   box-shadow: inset 1px 2px 4px rgb(var(--shadow-rgb) / 0.25), inset 0 0 0 1px rgb(var(--shadow-rgb) / 0.5),
     0 1px 0 rgb(251 246 234 / 0.7);
   overflow: hidden;
+}
+
+/* nội dung theo thang: lùi vào nửa bề rộng núm kéo để vị trí % khớp đúng tâm núm */
+.tl__scale {
+  position: absolute;
+  inset: 0 8px;
+}
+
+/* hàng 1: các thời kỳ lớn — dải giấy đậm nhạt xen kẽ, ngăn bằng nét đứt */
+.tl__bands {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 31px;
+}
+
+.tl__band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 2px;
+  border-left: 1px dashed rgb(var(--ink-rgb) / 0.28);
+  container-type: inline-size;
+  overflow: hidden;
+  transition: background-color 0.3s;
+}
+
+.tl__band:first-child {
+  border-left: 0;
+}
+
+.tl__band--alt {
+  background: rgb(var(--ink-rgb) / 0.05);
+}
+
+.tl__band span {
+  /* tên ngắn của thời kỳ, xuống tối đa hai dòng */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  min-width: 0;
+  overflow: hidden;
+  font: 500 0.7rem/1.16 var(--font-sc);
+  letter-spacing: 0.01em;
+  text-align: center;
+  color: rgb(var(--ink-rgb) / 0.78);
+}
+
+/* dải quá hẹp: thôi in tên (tên đầy đủ vẫn có ở chú thích khi rê chuột) */
+@container (max-width: 32px) {
+  .tl__band span {
+    display: none;
+  }
+}
+
+/* thời kỳ đang ở: nền vàng hoa hòe nhạt, chữ son */
+.tl__band.is-current {
+  background: rgb(224 169 60 / 0.22);
+}
+
+.tl__band.is-current span {
+  color: var(--son-deep);
+}
+
+/* hàng 2: thời kỳ song song (các quốc gia cổ phương Nam) — dải gạch chéo mảnh */
+.tl__parallel {
+  position: absolute;
+  inset: 32px 0 auto;
+  height: 8px;
+}
+
+.tl__strip {
+  position: absolute;
+  top: 1px;
+  height: 6px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(-45deg, rgb(var(--ink-rgb) / 0.34) 0 1.4px, transparent 1.4px 4px);
+  box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / 0.3);
+}
+
+.tl__strip span {
+  display: none;
+}
+
+/* hàng 3: mũi chỉ — một vạch cho mỗi trang sử */
+.tl__rug {
+  position: absolute;
+  inset: 41px 0 auto;
+  width: 100%;
+  height: 8px;
+}
+
+.tl__rug path {
+  fill: none;
+  stroke: rgb(var(--ink-rgb) / 0.5);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+/* hàng 4: vạch năm */
+.tl__ticks {
+  position: absolute;
+  inset: 53px 0 auto;
+  height: 15px;
+}
+
+.tl__tick {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  font: italic 0.72rem/1 var(--font-body);
+  color: rgb(var(--ink-rgb) / 0.62);
+  white-space: nowrap;
+}
+
+.tl__tick.is-major {
+  font-weight: 500;
+  color: rgb(var(--ink-rgb) / 0.86);
+}
+
+.tl__tick::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -4px;
+  height: 3px;
+  border-left: 1px solid rgb(var(--ink-rgb) / 0.45);
+}
+
+/* phần "chưa diễn ra" (sau năm đang chọn) in chìm: phủ một lớp giấy mờ */
+.tl__future {
+  position: absolute;
+  inset: 0 -8px 0 var(--at);
+  display: none;
+  background: rgb(232 216 184 / 0.66);
+}
+
+.is-capped .tl__future {
+  display: block;
+}
+
+/* năm đang chọn cạnh núm kéo — chỉ trên màn hình hẹp (máy tính đã có ô năm lớn bên trái) */
+.tl__now {
+  position: absolute;
+  top: 7px;
+  left: var(--at);
+  display: none;
+  padding: 1px 5px;
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--son-deep);
+  background: var(--page);
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgb(var(--ink-rgb) / 0.35);
+  transform: translateX(9px);
+  pointer-events: none;
+}
+
+.tl__now.is-flip {
+  transform: translateX(calc(-100% - 9px));
+}
+
+/* thanh kéo phủ cả rãnh; núm là sợi chỉ son dọc với một mẩu giấy son làm tai kéo */
+.tl__range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.tl__range:focus {
+  outline: none;
+}
+
+.tl__range:focus-visible {
+  outline: 2px dashed var(--ink);
+  outline-offset: 3px;
+}
+
+.tl__range::-webkit-slider-runnable-track {
+  height: 100%;
+  background: transparent;
+}
+
+.tl__range::-moz-range-track {
+  height: 100%;
+  background: transparent;
+}
+
+.tl__range::-webkit-slider-thumb {
+  width: 16px;
+  height: 70px;
+  border: 0;
+  background:
+    linear-gradient(var(--son-deep), var(--son-deep)) top center / 14px 13px no-repeat,
+    linear-gradient(to right, transparent 7px, var(--son) 7px, var(--son) 9px, transparent 9px);
+  filter: drop-shadow(1px 1.5px 0.6px rgb(var(--shadow-rgb) / 0.5));
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.tl__range::-moz-range-thumb {
+  width: 16px;
+  height: 70px;
+  border: 0;
+  border-radius: 0;
+  background:
+    linear-gradient(var(--son-deep), var(--son-deep)) top center / 14px 13px no-repeat,
+    linear-gradient(to right, transparent 7px, var(--son) 7px, var(--son) 9px, transparent 9px);
 }
 
 @media (max-width: 860px) {
@@ -49,5 +277,43 @@
 
   .timeline__track {
     height: 64px;
+  }
+
+  .tl__bands {
+    height: 28px;
+  }
+
+  .tl__parallel {
+    top: 29px;
+  }
+
+  .tl__rug {
+    top: 37px;
+  }
+
+  .tl__ticks {
+    top: 48px;
+  }
+
+  /* bong bóng năm nằm trên hàng dải song song + mũi chỉ: không che tên thời kỳ, vạch năm */
+  .tl__now {
+    display: block;
+    top: 25px;
+    padding: 0 5px;
+    font-size: 0.82rem;
+  }
+
+  .tl__range::-webkit-slider-thumb {
+    height: 64px;
+  }
+
+  .tl__range::-moz-range-thumb {
+    height: 64px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tl__band {
+    transition: none;
   }
 }

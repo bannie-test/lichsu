@@ -139,6 +139,48 @@ const SHOTS = {
     await page.keyboard.type('ly thai', { delay: 40 });
     await settle(page, 400);
   },
+
+  // Dòng thời gian: trục ngang là năm (giãn theo mật độ trang sử), mỗi loại một làn; triều đại,
+  // vua, nhân vật là những dải giấy dài đúng thời gian trị vì / sống.
+  'step-07-dong-thoi-gian': async (page) => {
+    await page.locator('#btn-layout-time').click();
+    await settle(page, 300);
+    await waitGraphStill(page);
+  },
+
+  // Thanh "Đến năm" kéo về 1288 (Bạch Đằng lần ba): những gì chưa diễn ra chỉ còn nét in chìm.
+  'step-07-den-nam': async (page) => {
+    await page.locator('#btn-layout-time').click();
+    await settle(page, 300);
+    await waitGraphStill(page);
+    await page.locator('#year-range').focus();
+    await page.evaluate(() => window.__lichsu.timeline.setYear(1288));
+    await settle(page, 300);
+  },
+
+  // Cận cảnh: đọc ghi chú Trần Nhân Tông ngay trên dòng thời gian — dải trị vì của các vua Trần
+  // nối đuôi nhau; nhà Trần, vua trước – vua sau sáng lên.
+  'step-07-can-canh': async (page) => {
+    await page.locator('#btn-layout-time').click();
+    await settle(page, 300);
+    await waitGraphStill(page);
+    await page.evaluate(() => (location.hash = '#/n/tran-nhan-tong'));
+    await settle(page, 300);
+    await waitGraphStill(page);
+    await page.evaluate(() => window.__lichsu.graph.focusOn('tran-nhan-tong', { k: 1.9 }));
+    await settle(page, 300);
+    await waitGraphStill(page);
+    await settle(page, 400);
+  },
+
+  // Điện thoại: dòng thời gian dọc khung hẹp, năm đang chọn nổi cạnh núm kéo.
+  'step-07-dong-thoi-gian-mobile': async (page) => {
+    await page.locator('#btn-layout-time').click();
+    await settle(page, 300);
+    await waitGraphStill(page);
+    await page.evaluate(() => window.__lichsu.timeline.setYear(1428));
+    await settle(page, 300);
+  },
 };
 
 async function main() {

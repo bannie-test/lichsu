@@ -4,6 +4,7 @@ parent: "[[Lịch sử Việt Nam]]"
 start: 1954
 end: 1975
 aliases: ["Kháng chiến chống Mỹ cứu nước", "Chiến tranh Việt Nam"]
+short: "Chống Mỹ"
 ---
 Hai mươi mốt năm đất nước tạm thời chia cắt ở vĩ tuyến 17 (1954 – 1975): miền Bắc xây dựng chủ nghĩa xã hội và làm hậu phương lớn; miền Nam đấu tranh chống chính quyền [[Việt Nam Cộng hòa]] và sự can thiệp của Mỹ; kết thúc bằng Chiến dịch Hồ Chí Minh (30/4/1975) giải phóng miền Nam, thống nhất đất nước.
 

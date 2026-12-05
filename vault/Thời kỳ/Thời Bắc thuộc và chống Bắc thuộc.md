@@ -4,6 +4,7 @@ parent: "[[Lịch sử Việt Nam]]"
 start: -179
 end: 938
 aliases: ["Thời Bắc thuộc"]
+short: "Bắc thuộc"
 ---
 Hơn một nghìn năm các triều đại phong kiến phương Bắc đô hộ nước ta (179 TCN – 938), cũng là hơn nghìn năm người Việt liên tục đứng lên giành độc lập, giữ gìn tiếng nói, phong tục và bản sắc dân tộc.
 

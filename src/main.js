@@ -22,6 +22,9 @@ import { createRouter } from './router.js';
 import { createSettings } from './data/settings.js';
 import { mountSearch } from './ui/search.js';
 import { mountSettings } from './ui/settings.js';
+import { mountTimeline } from './ui/timeline.js';
+import { formatYear } from './lib/text.js';
+import { MAX_YEAR } from './lib/types.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -84,12 +87,44 @@ async function init() {
   });
   const panel = mountSettings($('settings'), $('btn-settings'), settings, store);
   legend.sync(settings.get().hidden);
-  settings.on((state) => {
+
+  // Bước 7: dòng thời gian — bố cục xếp node theo năm (mỗi loại một làn) + thanh "Đến năm".
+  const SUBTITLE = {
+    web: $('plate-sub').textContent,
+    time: 'Trục ngang là năm · mỗi làn một loại · dải giấy dài bằng thời gian tồn tại, trị vì',
+  };
+  const layoutButtons = { web: $('btn-layout-web'), time: $('btn-layout-time') };
+  function applyLayout(mode, { animate = true } = {}) {
+    for (const [k, b] of Object.entries(layoutButtons)) b.setAttribute('aria-pressed', String(k === mode));
+    atlas.classList.toggle('is-timeline', mode === 'time');
+    $('plate-sub').textContent = SUBTITLE[mode];
+    graph.setLayout(mode, { animate });
+  }
+  for (const [mode, b] of Object.entries(layoutButtons)) b.addEventListener('click', () => settings.set({ layout: mode }));
+  applyLayout(settings.get().layout, { animate: false });
+
+  const timeline = mountTimeline({
+    track: $('timeline-track'),
+    output: $('year-value'),
+    play: $('btn-play'),
+    scale: graph.timeScale,
+    store,
+    onChange: (y) => graph.setYearCap(y),
+    announce: (y) =>
+      (status.textContent =
+        y >= MAX_YEAR ? `Đến năm 1975: toàn bộ ${graph.countVisible()} trang sử` : `Đến năm ${formatYear(y)}: ${graph.countVisible()} trang sử đã diễn ra`),
+  });
+
+  settings.on((state, patch) => {
     graph.setFilter(state.hidden);
     graph.setOptions(state);
     legend.sync(state.hidden);
     panel.sync(state);
     search.refresh();
+    if ('layout' in patch && state.layout !== graph.layout) {
+      applyLayout(state.layout);
+      status.textContent = state.layout === 'time' ? 'Bố cục dòng thời gian: các trang sử xếp theo năm' : 'Bố cục mạng lưới: mặt trống đồng';
+    }
   });
 
   function openSearch() {
@@ -173,7 +208,7 @@ async function init() {
   });
   router.start();
 
-  Object.assign(window.__lichsu, { store, tree, drawer, graph, card, note, router, search, settings, panel, legend, ready: true });
+  Object.assign(window.__lichsu, { store, tree, drawer, graph, card, note, router, search, settings, panel, legend, timeline, ready: true });
 }
 
 init().catch((err) => {

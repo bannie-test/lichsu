@@ -5,6 +5,7 @@ start: -400000
 end: -700
 approx: true
 aliases: ["Tiền sử", "Thời nguyên thủy"]
+short: "Tiền sử"
 ---
 Thời kỳ con người sinh sống trên đất Việt Nam trước khi hình thành nhà nước: từ dấu tích người tối cổ cách nay khoảng 40 – 30 vạn năm, qua các nền văn hóa đồ đá, đến thời đại kim khí với nghề trồng lúa nước và đúc đồng.
 

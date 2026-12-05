@@ -11,6 +11,7 @@ import { TYPES } from '../lib/types.js';
 import { SHAPES } from '../lib/shapes.js';
 import { fibreCanvas } from '../paper/fibre.js';
 import { hashString } from '../paper/rng.js';
+import { formatYear } from '../lib/text.js';
 
 const INK = '74 44 32';
 const SON = '168 67 46';
@@ -164,6 +165,123 @@ function drawDrum(ctx, { ring, sx, sy }, k) {
   }
 }
 
+// —————————————————————————— nền: dòng thời gian
+
+/**
+ * Nền bố cục dòng thời gian (toạ độ thế giới): các thời kỳ lớn là những dải dọc đậm nhạt xen
+ * kẽ, ngăn bằng nét đứt; các làn ngăn bằng hàng chấm như đường kẻ sổ.
+ */
+function drawTimeBands(ctx, d, k) {
+  const { y0, y1, bands, lanes } = d;
+  ctx.fillStyle = `rgb(${INK} / 0.035)`;
+  bands.forEach((b, i) => i % 2 && ctx.fillRect(b.x0, y0, b.x1 - b.x0, y1 - y0));
+  ctx.lineWidth = 1 / k;
+  ctx.strokeStyle = `rgb(${INK} / 0.16)`;
+  ctx.setLineDash([5 / k, 5 / k]);
+  ctx.beginPath();
+  for (const b of bands.slice(1)) {
+    ctx.moveTo(b.x0, y0);
+    ctx.lineTo(b.x0, y1);
+  }
+  ctx.stroke();
+  ctx.lineCap = 'round';
+  ctx.lineWidth = 1.5 / k;
+  ctx.strokeStyle = `rgb(${INK} / 0.2)`;
+  ctx.setLineDash([0.1 / k, 6 / k]);
+  ctx.beginPath();
+  const xa = bands[0]?.x0 ?? -d.width / 2;
+  const xb = bands.at(-1)?.x1 ?? d.width / 2;
+  lanes.forEach((l, i) => {
+    if (!i) return;
+    const y = (lanes[i - 1].y1 + l.y0) / 2;
+    ctx.moveTo(xa, y);
+    ctx.lineTo(xb, y);
+  });
+  ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+/** Phần dòng thời gian vẽ ở toạ độ màn hình: vạch "Đến năm", tên làn bên trái, trục năm dưới đáy. */
+function drawTimeOverlay(ctx, d, s, pattern) {
+  const { width, height, transform: tr } = s.view;
+  const k = tr.k;
+  const sx = (x) => tr.x + x * k;
+  const sy = (y) => tr.y + y * k;
+  ctx.textBaseline = 'top';
+
+  // vạch "Đến năm": nét son chấm gạch dọc suốt các làn, thẻ năm ở đầu trên
+  if (s.cap != null) {
+    const x = sx(d.xOf(s.cap));
+    if (x > -20 && x < width + 20) {
+      const top = Math.max(sy(d.y0), 70);
+      ctx.strokeStyle = `rgb(${SON} / 0.75)`;
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([7, 4]);
+      ctx.beginPath();
+      ctx.moveTo(x, top);
+      ctx.lineTo(x, Math.min(sy(d.y1), height - 34));
+      ctx.stroke();
+      ctx.setLineDash([]);
+      const text = formatYear(s.cap);
+      ctx.font = 'italic 500 13px Alegreya, Georgia, serif';
+      const w = ctx.measureText(text).width + 12;
+      drawPlaque(ctx, x - w / 2, top - 20, w, 19, pattern);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = `rgb(${SON})`;
+      ctx.fillText(text, x, top - 17);
+    }
+  }
+
+  // tên làn: nhãn giấy nhỏ dán ở mép trái, ngay trên đầu mỗi làn (như tab của sổ ghi chép)
+  ctx.textAlign = 'left';
+  ctx.font = '500 11.5px "Alegreya SC", Alegreya, Georgia, serif';
+  const narrow = width < 600;
+  for (const l of d.lanes) {
+    const y = sy(l.y0) - 15;
+    if (y < (narrow ? 66 : 78) || y > height - (narrow ? 96 : 56)) continue;
+    const text = l.label.toUpperCase();
+    const w = ctx.measureText(text).width;
+    drawPlaque(ctx, 8, y - 3, w + 10, 17, pattern);
+    ctx.fillStyle = `rgb(${INK} / 0.72)`;
+    ctx.fillText(text, 13, y);
+  }
+
+  // trục năm ghim ở đáy khung nhìn: vạch chia + nhãn (mốc thời kỳ đậm hơn). Trục chỉ chạy giữa
+  // các cụm nút ở đáy (nút phóng; trên điện thoại thêm nút phát bên trái) để không chữ nào bị che
+  const base = height - 30;
+  const ax0 = narrow ? 54 : 66;
+  const ax1 = width - (narrow ? 60 : 12);
+  ctx.strokeStyle = `rgb(${INK} / 0.35)`;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(Math.max(ax0, sx(d.bands[0]?.x0 ?? 0)), base);
+  ctx.lineTo(Math.min(ax1, sx(d.bands.at(-1)?.x1 ?? 0)), base);
+  ctx.stroke();
+  ctx.textAlign = 'center';
+  let lastRight = -Infinity;
+  for (const t of d.ticks(k)) {
+    const x = sx(t.x);
+    if (x < ax0 || x > ax1) continue;
+    ctx.beginPath();
+    ctx.moveTo(x, base - (t.major ? 6 : 4));
+    ctx.lineTo(x, base + (t.major ? 4 : 2));
+    ctx.stroke();
+    ctx.font = `italic ${t.major ? 500 : 400} ${t.major ? 12.5 : 11.5}px Alegreya, Georgia, serif`;
+    const w = ctx.measureText(t.label).width;
+    // nhãn sát hai đầu trục được đẩy vào trong (vẫn chạm vạch của mình) thay vì bị bỏ
+    const lx = Math.min(ax1 - w / 2, Math.max(ax0 + w / 2, x));
+    if (lx - w / 2 < lastRight + 8 || Math.abs(lx - x) > w / 2 - 2) continue;
+    lastRight = lx + w / 2;
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = `rgb(${PAGE} / 0.9)`;
+    ctx.strokeText(t.label, lx, base + 6);
+    ctx.fillStyle = `rgb(${INK} / ${t.major ? 0.85 : 0.65})`;
+    ctx.fillText(t.label, lx, base + 6);
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = `rgb(${INK} / 0.35)`;
+  }
+}
+
 // —————————————————————————— nhãn
 
 /**
@@ -272,20 +390,26 @@ export function drawGraph(ctx, s) {
   const linkScale = o.linkWidth ?? 1;
   const showRefs = o.refs !== false;
 
-  // —— nền mặt trống
-  if (s.decor && o.drum !== false) drawDrum(ctx, s.decor, k);
+  const timeline = s.decor?.mode === 'time';
+  const capX = timeline && s.cap != null ? s.decor.xOf(s.cap) : Infinity;
 
-  // —— cạnh: nét mực cong nhẹ; nối tiếp là chỉ khâu, tham chiếu là hàng chấm
+  // —— nền: mặt trống đồng (mạng lưới) hoặc các dải thời kỳ (dòng thời gian)
+  if (timeline) drawTimeBands(ctx, s.decor, k);
+  else if (s.decor && o.drum !== false) drawDrum(ctx, s.decor, k);
+
+  // —— cạnh: nét mực cong nhẹ; nối tiếp là chỉ khâu, tham chiếu là hàng chấm. Ở dòng thời gian
+  // quan hệ cha – con đã hiện qua làn và năm, nên cạnh chỉ in mờ — rõ lên khi rê chuột / chọn node
   ctx.lineCap = 'round';
   const grow = Math.sqrt(Math.min(1.6, Math.max(0.7, k)));
+  const quiet = timeline ? 0.3 : 1;
   for (const l of s.links) {
     const a = l.source;
     const b = l.target;
-    if (a.hidden || b.hidden || (!showRefs && l.kind === 'ref')) continue;
+    if (a.hidden || b.hidden || a.future || b.future || (!showRefs && l.kind === 'ref')) continue;
     if ((a.x < x0 && b.x < x0) || (a.x > x1 && b.x > x1) || (a.y < y0 && b.y < y0) || (a.y > y1 && b.y > y1)) continue;
     const st = LINK_STYLE[l.kind] || LINK_STYLE.ref;
     const on = fid && (a.id === fid || b.id === fid);
-    const alpha = on ? st.alpha + (0.9 - st.alpha) * ft : st.alpha * Math.min(dim(a.id), dim(b.id));
+    const alpha = on ? st.alpha + (0.9 - st.alpha) * ft : st.alpha * quiet * Math.min(dim(a.id), dim(b.id));
     ctx.strokeStyle = on ? `rgb(${SON} / ${alpha})` : `rgb(${INK} / ${alpha})`;
     ctx.lineWidth = (st.px * linkScale * grow * (on ? 1 + 0.5 * ft : 1)) / k;
     ctx.setLineDash(st.dash ? st.dash.map((d) => d / k) : []);
@@ -297,16 +421,64 @@ export function drawGraph(ctx, s) {
   }
   ctx.setLineDash([]);
 
-  // —— node: vẽ node in chìm trước, node được chiếu sáng sau, node đang nhấc lên sau cùng
+  // —— node: vẽ node in chìm trước, node được chiếu sáng sau, node đang nhấc lên sau cùng;
+  // node "chưa diễn ra" (sau năm Đến năm) chỉ còn nét viền in chìm, không nhãn, không bấm được
   const order = [];
   const front = [];
   const raised = [];
+  const ghosts = [];
   for (const n of s.nodes) {
-    if (n.hidden || !inView(n)) continue;
-    if (n.lift > 0.001) raised.push(n);
+    if (n.hidden || !(inView(n) || (n.span && n.x - n.span / 2 < x1 && n.x + n.span / 2 > x0))) continue;
+    if (n.future) ghosts.push(n);
+    else if (n.lift > 0.001) raised.push(n);
     else (lit(n.id) && fid ? front : order).push(n);
   }
   order.push(...front, ...raised);
+
+  // dải thời gian (bố cục dòng thời gian): mảnh giấy dài từ năm bắt đầu tới năm kết thúc;
+  // phần sau năm "Đến năm" chỉ còn nét viền đứt
+  if (timeline) {
+    for (const n of [...ghosts, ...order]) {
+      if (!n.span) continue;
+      const t = TYPES[n.type];
+      const h = Math.max(2.6, displayRadius(n, k, nodeScale) * 0.7) / k;
+      const a = n.x - n.span / 2;
+      const b = n.x + n.span / 2;
+      const done = Math.min(b, capX);
+      ctx.globalAlpha = n.future ? 1 : dim(n.id);
+      if (done > a) {
+        ctx.fillStyle = `rgb(${SHADE} / 0.3)`;
+        ctx.fillRect(a + 0.8 / k, n.y - h / 2 + 1.2 / k, done - a, h);
+        ctx.fillStyle = t.color;
+        ctx.globalAlpha *= 0.62;
+        ctx.fillRect(a, n.y - h / 2, done - a, h);
+        ctx.globalAlpha = n.future ? 1 : dim(n.id);
+        ctx.lineWidth = 0.8 / k;
+        ctx.strokeStyle = `rgb(${INK} / 0.5)`;
+        ctx.strokeRect(a, n.y - h / 2, done - a, h);
+      }
+      if (b > done) {
+        const from = Math.max(a, done);
+        ctx.lineWidth = 0.9 / k;
+        ctx.strokeStyle = `rgb(${INK} / 0.22)`;
+        ctx.setLineDash([3 / k, 3 / k]);
+        ctx.strokeRect(from, n.y - h / 2, b - from, h);
+        ctx.setLineDash([]);
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // nét viền in chìm của node chưa diễn ra
+  ctx.lineJoin = 'round';
+  for (const n of ghosts) {
+    if (!inView(n)) continue;
+    const rd = displayRadius(n, k, nodeScale);
+    ctx.setTransform(dpr * rd, 0, 0, dpr * rd, dpr * (tr.x + n.x * k), dpr * (tr.y + n.y * k));
+    ctx.lineWidth = 1 / rd;
+    ctx.strokeStyle = `rgb(${INK} / 0.24)`;
+    ctx.stroke(unit[TYPES[n.type].shape]);
+  }
 
   // lượt 1: bóng đổ, mặt giấy, lớp giấy chồng
   for (const n of order) {
@@ -412,6 +584,7 @@ export function drawGraph(ctx, s) {
   const cands = [];
   for (const n of order) {
     const [lo, hi] = labelFade(n, o.labels);
+    if (n.future) continue;
     let a = smoothstep(lo, hi, n.font * k) * dim(n.id);
     if (fid && lit(n.id)) a = Math.max(a, ft * (n.id === fid ? 1 : 0.9));
     const forced = n.id === s.selected || n.id === s.hover;
@@ -482,4 +655,5 @@ export function drawGraph(ctx, s) {
     }
   }
   ctx.globalAlpha = 1;
+  if (timeline) drawTimeOverlay(ctx, s.decor, s, pattern);
 }
