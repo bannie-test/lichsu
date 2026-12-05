@@ -8,6 +8,7 @@ export function mountDrawer(button, panel) {
   button.addEventListener('click', () => set(!isOpen()));
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && isOpen()) {
+      e.preventDefault(); // Esc này đã dùng để đóng ngăn kéo — không đóng thêm thứ khác
       set(false);
       button.focus();
     }

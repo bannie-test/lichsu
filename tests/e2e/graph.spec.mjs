@@ -99,9 +99,11 @@ test.describe('Đồ thị lực', () => {
     await settled(page);
     const box = await page.locator('#graph').boundingBox();
     const p = await nodeOnPage(page, 'nha-tran');
-    // tâm vùng vẽ (trừ lề trên dành cho tiêu đề, lề trái dành cho nút phóng)
-    const cx = box.x + 84 + (box.width - 84 - 36) / 2;
-    const cy = box.y + 92 + (box.height - 92 - 36) / 2;
+    // tâm vùng còn thấy (trừ lề tiêu đề, cụm nút phóng và tấm ghi chú vừa mở bên phải)
+    const area = await page.evaluate(() => window.__lichsu.graph.visibleArea);
+    expect(area.x1).toBeLessThan(box.width - 300); // tấm ghi chú đã chiếm phần bên phải
+    const cx = box.x + (area.x0 + area.x1) / 2;
+    const cy = box.y + (area.y0 + area.y1) / 2;
     expect(Math.abs(p.x - cx)).toBeLessThan(30);
     expect(Math.abs(p.y - cy)).toBeLessThan(30);
     expect(await k(page)).toBeGreaterThanOrEqual(1.1);

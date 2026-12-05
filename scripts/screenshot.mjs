@@ -76,6 +76,34 @@ const SHOTS = {
     await page.mouse.move(box.x + p.x, box.y + p.y, { steps: 4 });
     await settle(page, 900);
   },
+
+  // Tấm ghi chú mở bằng địa chỉ #/n/tran-nhan-tong: vị trí, nội dung, kế tục, liên kết ngược.
+  'step-05-ghi-chu': async (page) => {
+    await page.evaluate(() => (location.hash = '#/n/tran-nhan-tong'));
+    await settle(page, 300);
+    await waitGraphStill(page);
+    await settle(page, 400);
+  },
+
+  // Ghi chú một thời kỳ: các triều đại con, văn hoá, địa danh và đồ thị cục bộ.
+  'step-05-ghi-chu-thoi-ky': async (page) => {
+    await page.evaluate(() => (location.hash = '#/n/thoi-dung-nuoc-van-lang-au-lac'));
+    await settle(page, 300);
+    await waitGraphStill(page);
+    await page.evaluate(() => {
+      const box = document.querySelector('.note__scroll');
+      box.scrollTop = box.querySelector('.note__section--local').offsetTop - 260;
+    });
+    await settle(page, 400);
+  },
+
+  // Điện thoại: tấm ghi chú kéo lên từ đáy, đồ thị căn node vào phần còn thấy.
+  'step-05-ghi-chu-mobile': async (page) => {
+    await page.evaluate(() => (location.hash = '#/n/nha-tran'));
+    await settle(page, 300);
+    await waitGraphStill(page);
+    await settle(page, 500);
+  },
 };
 
 async function main() {

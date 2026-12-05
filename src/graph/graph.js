@@ -21,10 +21,13 @@ export function createGraph(canvas, store, { onSelect, onHover, padding } = {}) 
   const ctx = canvas.getContext('2d');
   // lề vùng vẽ: chừa chỗ cho tiêu đề tờ bản đồ (trên) và cụm nút phóng (trái); màn hẹp thì
   // nút phóng nằm góc dưới, nên chừa lề dưới thay cho lề trái
-  const padFor = (w) => ({
-    ...(w < 600 ? { top: 64, right: 12, bottom: 70, left: 12 } : { top: 92, right: 36, bottom: 36, left: 84 }),
-    ...padding,
-  });
+  // `inset` = phần khung nhìn đang bị che (vd. tấm ghi chú ở mép phải / đáy) — cộng thêm vào lề
+  let inset = {};
+  const padFor = (w) => {
+    const base = w < 600 ? { top: 64, right: 12, bottom: 70, left: 12 } : { top: 92, right: 36, bottom: 36, left: 84 };
+    for (const side of ['top', 'right', 'bottom', 'left']) base[side] += inset[side] || 0;
+    return { ...base, ...padding };
+  };
   const box = canvas.getBoundingClientRect();
   let pad = padFor(box.width);
 
@@ -407,12 +410,30 @@ export function createGraph(canvas, store, { onSelect, onHover, padding } = {}) 
     animateTo(zoomIdentity.translate(cx - n.x * scale, cy - n.y * scale).scale(scale));
   }
 
+  /** Dịch camera tối thiểu (giữ mức phóng) để node nằm trong phần khung nhìn còn thấy. */
+  function ensureVisible(id, margin = 40) {
+    const n = byId.get(id);
+    if (!n || !view.width) return;
+    const p = screenPos(n);
+    const [x0, x1] = [pad.left + margin, view.width - pad.right - margin];
+    const [y0, y1] = [pad.top + margin, view.height - pad.bottom - margin];
+    const dx = p.x < x0 ? x0 - p.x : p.x > x1 ? x1 - p.x : 0;
+    const dy = p.y < y0 ? y0 - p.y : p.y > y1 ? y1 - p.y : 0;
+    if (!dx && !dy) return;
+    const t = cam?.t1 ?? view.transform;
+    touched = true;
+    animateTo(zoomIdentity.translate(t.x + dx, t.y + dy).scale(t.k), 500);
+  }
+
   // —— chạy mô phỏng
   let settledOnce = false;
+  let pendingFocus = null; // node cần bay tới khi bố cục đã ổn định (mở trang bằng địa chỉ #/n/…)
   sim.on('tick', requestDraw).on('end', () => {
     if (!settledOnce) {
       settledOnce = true;
-      if (!touched) fit();
+      if (pendingFocus) focusOn(pendingFocus);
+      else if (!touched) fit();
+      pendingFocus = null;
     }
     requestDraw();
   });
@@ -441,7 +462,19 @@ export function createGraph(canvas, store, { onSelect, onHover, padding } = {}) 
     aspect,
     select: (id, { center = false } = {}) => {
       setSelected(id);
-      if (center && id) focusOn(id);
+      if (!center || !id) return;
+      if (settledOnce) focusOn(id);
+      else pendingFocus = id; // node còn đang chạy theo mô phỏng → đợi ổn định rồi mới bay tới
+    },
+    ensureVisible,
+    /** Vùng khung nhìn còn thấy (toạ độ trong canvas), đã trừ lề và phần bị tấm ghi chú che. */
+    get visibleArea() {
+      return { x0: pad.left, y0: pad.top, x1: view.width - pad.right, y1: view.height - pad.bottom };
+    },
+    /** Báo phần khung nhìn bị che (px) để căn giữa / vừa khung trong phần còn thấy. */
+    setInset(next = {}) {
+      inset = next;
+      pad = padFor(view.width);
     },
     clearSelection: () => setSelected(null),
     focusOn,

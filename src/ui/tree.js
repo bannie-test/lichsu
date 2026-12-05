@@ -63,15 +63,22 @@ export function mountTree(el, store, { onSelect } = {}) {
   const isOpen = (li) => li.getAttribute('aria-expanded') === 'true';
   const parentItem = (li) => li.parentElement.closest('[role="treeitem"]');
 
+  let opened = false; // lần reveal gần nhất có phải mở thêm nhóm nào không (để chờ hoạt ảnh)
+  let scrollTimer = 0;
+
   /** Mở các mục cha để node hiện ra; trả về <li> gần nhất có trong cây. */
   function reveal(id) {
+    opened = false;
     let target = items.get(id);
     if (!target) {
       // node không thuộc "xương sống" (danh nhân, sự kiện…) → dừng ở tổ tiên gần nhất có trong cây
       const anc = store.ancestors(id).reverse().find((a) => items.has(a.id));
       target = anc ? items.get(anc.id) : null;
     }
-    for (let p = target && parentItem(target); p; p = parentItem(p)) setExpanded(p, true);
+    for (let p = target && parentItem(target); p; p = parentItem(p)) {
+      if (!isOpen(p)) opened = true;
+      setExpanded(p, true);
+    }
     return target;
   }
 
@@ -86,7 +93,13 @@ export function mountTree(el, store, { onSelect } = {}) {
       focused = selected;
       selected.tabIndex = 0;
     }
-    if (scroll) selected.querySelector('.tree__row').scrollIntoView({ block: 'nearest' });
+    if (!scroll) return;
+    // nhóm vừa mở còn đang giãn ra (0.42s) → đợi giãn xong mới cuộn tới đúng chỗ
+    const row = selected.querySelector('.tree__row');
+    const wait = opened && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 460 : 0;
+    clearTimeout(scrollTimer);
+    if (wait) scrollTimer = setTimeout(() => row.scrollIntoView({ block: 'nearest' }), wait);
+    else row.scrollIntoView({ block: 'nearest' });
   }
 
   function choose(li) {

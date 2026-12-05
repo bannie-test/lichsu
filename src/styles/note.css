@@ -1,0 +1,428 @@
+/* ——— Tấm ghi chú: một tờ giấy đặt lên mép phải tờ bản đồ ——— */
+:root {
+  --note-w: min(410px, 44%);
+}
+
+.note-sheet {
+  position: absolute;
+  z-index: 6;
+  top: 8px;
+  right: 6px;
+  bottom: 8px;
+  width: var(--note-w);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  /* đóng: trượt hẳn ra ngoài mép phải, ẩn khỏi bàn phím và trình đọc màn hình */
+  transform: translateX(calc(100% + 40px)) rotate(2deg);
+  visibility: hidden;
+  transition:
+    transform 0.55s var(--sheet-ease),
+    visibility 0s linear 0.55s;
+}
+
+.note-sheet.is-open {
+  transform: rotate(0.35deg);
+  visibility: visible;
+  transition:
+    transform 0.55s var(--sheet-ease),
+    visibility 0s;
+}
+
+/* thanh đầu: đường dẫn vị trí + nút đóng, ngăn với thân bằng nét gấp */
+.note__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 12px 10px 20px;
+  border-bottom: 1px dashed rgb(var(--ink-rgb) / 0.28);
+}
+
+.note__crumbs {
+  flex: 1;
+  min-width: 0;
+  padding-top: 6px;
+}
+
+.note__crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.88rem;
+  line-height: 1.3;
+}
+
+.note__crumbs li + li::before {
+  content: '›';
+  margin: 0 6px;
+  color: rgb(var(--ink-rgb) / 0.45);
+}
+
+.note__crumbs a {
+  color: rgb(var(--ink-rgb) / 0.8);
+  text-decoration: none;
+}
+
+.note__crumbs a:hover {
+  color: var(--son-deep);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.note__close {
+  flex: none;
+}
+
+.note__scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 16px 24px 26px 22px;
+}
+
+.note__type {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.86rem;
+}
+
+.note__type .type-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.note__title {
+  margin: 4px 0 4px;
+  font-size: 1.75rem;
+  font-weight: 500;
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+.note__title:focus {
+  outline: none;
+}
+
+.note__title:focus-visible {
+  outline: 2px dashed var(--ink);
+  outline-offset: 4px;
+}
+
+.note__meta {
+  margin: 0;
+  font-size: 0.98rem;
+  color: rgb(var(--ink-rgb) / 0.78);
+}
+
+.note__aka {
+  margin: 6px 0 0;
+  font-size: 0.92rem;
+  color: rgb(var(--ink-rgb) / 0.85);
+}
+
+.note__aka .label {
+  font-size: 0.8rem;
+  margin-right: 4px;
+}
+
+/* ——— Văn bản ghi chú ——— */
+.prose {
+  margin-top: 12px;
+  font-size: 1.03rem;
+  line-height: 1.56;
+}
+
+.prose > :first-child {
+  margin-top: 0;
+}
+
+.prose p {
+  margin: 0.55em 0;
+}
+
+.prose h2,
+.prose h3,
+.prose h4 {
+  margin: 1.1em 0 0.3em;
+  font-family: var(--font-sc);
+  font-weight: 500;
+  font-size: 1.02rem;
+  letter-spacing: 0.05em;
+  color: rgb(var(--ink-rgb) / 0.9);
+}
+
+.prose ul,
+.prose ol {
+  margin: 0.5em 0;
+  padding-left: 1.25em;
+}
+
+.prose ul {
+  list-style: none;
+}
+
+.prose ul > li {
+  position: relative;
+  margin: 0.25em 0;
+}
+
+/* gạch đầu dòng: mảnh giấy hình thoi nhỏ màu hoàng thổ */
+.prose ul > li::before {
+  content: '';
+  position: absolute;
+  left: -0.95em;
+  top: 0.62em;
+  width: 0.36em;
+  height: 0.36em;
+  background: var(--dat);
+  transform: rotate(45deg);
+  box-shadow: 1px 1px 0 rgb(var(--shadow-rgb) / 0.45);
+}
+
+.prose a {
+  color: var(--son-deep);
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+
+.prose a:hover {
+  text-decoration-style: solid;
+}
+
+.prose .wikilink.is-missing {
+  color: rgb(var(--ink-rgb) / 0.55);
+}
+
+.prose blockquote {
+  margin: 0.8em 0;
+  padding: 8px 14px;
+  background: var(--page-2);
+  border-radius: var(--radius);
+  box-shadow: var(--cut);
+  font-style: italic;
+}
+
+.prose strong {
+  font-weight: 700;
+}
+
+/* ——— Kế tục: thẻ "trước / sau" ——— */
+.note__seq {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 18px 0 4px;
+}
+
+.note__step {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 8px 11px 9px;
+  color: var(--ink);
+  text-decoration: none;
+  background: var(--page-2);
+  border-radius: var(--radius);
+  box-shadow: var(--cut), 1px 2px 2px rgb(var(--shadow-rgb) / 0.3);
+  transition:
+    transform 0.25s var(--pop),
+    box-shadow 0.25s;
+}
+
+.note__step--next {
+  text-align: right;
+}
+
+.note__step:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--cut), 2px 5px 6px rgb(var(--shadow-rgb) / 0.3);
+}
+
+.note__step .label {
+  font-size: 0.78rem;
+}
+
+.note__step-title {
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.note__step .num {
+  font-size: 0.85rem;
+}
+
+/* ——— Các mục: con, liên kết ngược, đồ thị cục bộ ——— */
+.note__section {
+  margin-top: 20px;
+}
+
+.note__section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.86rem;
+}
+
+.note__section-title::after {
+  content: '';
+  flex: 1;
+  border-top: 1px dashed rgb(var(--ink-rgb) / 0.28);
+}
+
+.note__section-title .num {
+  font-family: var(--font-body);
+  letter-spacing: 0;
+}
+
+.note__list {
+  display: grid;
+  gap: 1px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.note__item {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 9px;
+  padding: 5px 7px;
+  color: var(--ink);
+  text-decoration: none;
+  border-radius: 3px;
+}
+
+.note__item:hover {
+  background: var(--page-2);
+}
+
+.note__item:hover .note__item-title {
+  color: var(--son-deep);
+}
+
+.note__item .type-icon {
+  width: 17px;
+  height: 17px;
+}
+
+.note__item-years {
+  font-size: 0.86rem;
+  white-space: nowrap;
+}
+
+.note__local {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 6px;
+  overflow: visible;
+}
+
+.local__edge {
+  stroke: rgb(var(--ink-rgb) / 0.38);
+  stroke-width: 1.2;
+}
+
+.note__local text {
+  font-family: var(--font-body);
+  font-size: 11px;
+  fill: rgb(var(--ink-rgb) / 0.88);
+  paint-order: stroke;
+  stroke: var(--page);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+.note__local .local__self {
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.note__local .local__more {
+  font-style: italic;
+  fill: rgb(var(--ink-rgb) / 0.6);
+}
+
+.local__node {
+  cursor: pointer;
+}
+
+.local__node:hover text {
+  fill: var(--son-deep);
+}
+
+.note__file {
+  margin: 20px 0 0;
+  font-size: 0.8rem;
+  font-style: italic;
+  color: rgb(var(--ink-rgb) / 0.55);
+  overflow-wrap: anywhere;
+}
+
+/* thanh công cụ của tờ bản đồ lùi sang trái nhường chỗ cho tấm ghi chú */
+.plate__toolbar {
+  transition: transform 0.55s var(--sheet-ease);
+}
+
+.atlas.has-note .plate__toolbar {
+  /* --note-px: bề rộng thật của tấm ghi chú, do main.js đặt (phần trăm trong transform
+     sẽ tính theo chính thanh công cụ nên không dùng --note-w ở đây được) */
+  transform: translateX(calc(6px - var(--note-px, 410px)));
+}
+
+/* dòng hướng dẫn dưới tiêu đề tờ bản đồ nhường chỗ cho thanh công cụ */
+.plate__title p {
+  transition: opacity 0.3s;
+}
+
+.atlas.has-note .plate__title p {
+  opacity: 0;
+}
+
+/* ——— Màn hình hẹp: tấm ghi chú thành tờ giấy kéo lên từ đáy ——— */
+@media (max-width: 860px) {
+  .note-sheet {
+    position: fixed;
+    z-index: 15;
+    top: auto;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    width: auto;
+    height: min(60dvh, 560px);
+    transform: translateY(calc(100% + 30px)) rotate(-1deg);
+  }
+
+  .note-sheet.is-open {
+    transform: none;
+  }
+
+  .atlas.has-note .plate__toolbar {
+    transform: none;
+  }
+
+  .note__title {
+    font-size: 1.45rem;
+  }
+
+  .note__scroll {
+    padding: 12px 16px 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .note-sheet,
+  .note-sheet.is-open,
+  .plate__toolbar,
+  .note__step {
+    transition: none;
+  }
+}
