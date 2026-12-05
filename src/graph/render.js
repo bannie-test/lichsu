@@ -1,15 +1,33 @@
-// Vẽ đồ thị lên canvas 2D. Bước 3: kiểu Obsidian — chấm tròn theo màu loại, cạnh mảnh,
-// nhãn hiện dần khi phóng to, rê chuột thì làm mờ phần không liên quan.
+// Vẽ đồ thị lên canvas 2D theo phong cách giấy thủ công (papercraft).
+//  · Nền: hoa văn mặt trống đồng in chìm — ngôi sao 14 cánh ở tâm, các vành răng lược đồng tâm.
+//  · Cạnh: nét mực hơi cong như vẽ tay; quan hệ nối tiếp (vua trước → vua sau, thời kỳ trước →
+//    thời kỳ sau) là đường chỉ khâu; liên kết tham chiếu là hàng chấm mảnh.
+//  · Node: mảnh giấy cắt theo hình của loại — bóng đổ ấm hai lớp, mặt giấy màu có vân sợi,
+//    mép mực, vệt sáng lõi giấy ở mép cắt trên-trái, và một lớp giấy nhỏ chồng bên trong.
+//  · Rê chuột: mảnh giấy được "nhấc lên" (bóng dài ra, mặt giấy nhích lên). Node đang chọn có
+//    vòng mực son vẽ tay. Phần không liên quan in chìm (blind print, alpha ≈ 0.3).
+//  · Nhãn: tổng quan và thời kỳ lớn có thẻ giấy nhỏ; các nhãn khác là chữ mực viền màu giấy.
 import { TYPES } from '../lib/types.js';
+import { SHAPES } from '../lib/shapes.js';
+import { fibreCanvas } from '../paper/fibre.js';
+import { hashString } from '../paper/rng.js';
 
 const INK = '74 44 32';
 const SON = '168 67 46';
 const PAGE = '239 226 198';
+const CORE = '251 246 234';
+const SHADE = '74 44 34';
+const TAU = Math.PI * 2;
+
+/** Các vành hoa văn của mặt trống (bội số của bán kính vòng thời kỳ). */
+export const DRUM_BANDS = [0.62, 1.3, 2.05, 2.75];
+
+// —————————————————————————— cỡ chữ, cỡ node
 
 const LABEL_FONT = { overview: 19, period: 16, dynasty: 12.5, ruler: 11 };
 /** Cỡ nhãn (đơn vị thế giới): thời kỳ lớn > giai đoạn con / triều đại > vua chúa > còn lại. */
 export const labelSize = (d) => (d.type === 'period' && d.depth > 1 ? 12.5 : (LABEL_FONT[d.type] ?? 10.5));
-const isMajor = (n) => n.type === 'overview' || (n.type === 'period' && n.depth === 1);
+export const isMajor = (n) => n.type === 'overview' || (n.type === 'period' && n.depth === 1);
 /**
  * Ngưỡng hiện nhãn theo cỡ chữ "tự nhiên" (cỡ thế giới × mức phóng): nhãn tổng quan và thời kỳ
  * lớn luôn được vẽ ≥ 11px nên hiện rõ từ rất sớm; nhãn khác chỉ hiện khi đã đủ lớn để đọc.
@@ -25,11 +43,118 @@ export const labelScreenSize = (n, k) => {
   return Math.min(max, Math.max(min, n.font * k));
 };
 const labelWeight = (type) => (type === 'overview' || type === 'period' ? 500 : 400);
+const fontOf = (n, px = n.font) => `${labelWeight(n.type)} ${px}px Alegreya, Georgia, serif`;
+
+/** Bán kính hiển thị (px): theo mức phóng, nhưng node khung xương không nhỏ hơn mức nhận ra hình. */
+const MIN_R = { overview: 13, period: 7, dynasty: 5, ruler: 4 };
+export const displayRadius = (n, k) =>
+  Math.max(n.r * k, n.type === 'period' && n.depth > 1 ? 5.5 : (MIN_R[n.type] ?? 3.6));
 
 export const smoothstep = (lo, hi, v) => {
   const t = Math.min(1, Math.max(0, (v - lo) / (hi - lo)));
   return t * t * (3 - 2 * t);
 };
+
+// —————————————————————————— tài nguyên vẽ (tạo một lần)
+
+let P = null;
+/** Path2D đơn vị cho từng hình + lớp giấy nhỏ chồng bên trong mỗi hình. */
+function paths() {
+  if (P) return P;
+  const unit = Object.fromEntries(Object.entries(SHAPES).map(([k, d]) => [k, new Path2D(d)]));
+  const circle = (r, cx = 0, cy = 0) => {
+    const p = new Path2D();
+    p.arc(cx, cy, r, 0, TAU);
+    return p;
+  };
+  const scaled = (p, s, deg = 0) => {
+    const q = new Path2D();
+    q.addPath(p, new DOMMatrix().rotate(deg).scale(s));
+    return q;
+  };
+  const lines = (...segs) => {
+    const p = new Path2D();
+    for (const [x1, y1, x2, y2] of segs) {
+      p.moveTo(x1, y1);
+      p.lineTo(x2, y2);
+    }
+    return p;
+  };
+  // [path, cách vẽ] — tô = mảnh giấy dán chồng; nét = đường cắt/in trên mặt giấy
+  const inner = {
+    compass: [scaled(unit.compass, 0.5, 22.5), 'fill'],
+    sun: [circle(0.42), 'fill'],
+    octagon: [scaled(unit.octagon, 0.6), 'stroke'],
+    scallop: [circle(0.34), 'fill'],
+    medal: [circle(0.6), 'stroke'],
+    diamond: [scaled(unit.diamond, 0.42), 'fill'],
+    star4: [circle(0.26), 'fill'],
+    hexagon: [scaled(unit.hexagon, 0.55), 'stroke'],
+    scroll: [lines([-0.48, -0.18, 0.48, -0.18], [-0.48, 0.16, 0.26, 0.16]), 'stroke'],
+    pin: [circle(0.3, 0, -0.24), 'fill'],
+  };
+  P = { unit, inner };
+  return P;
+}
+
+const patterns = new WeakMap();
+/** Vân sợi giấy dạng pattern, neo theo toạ độ màn hình (256px như vân giấy của trang). */
+function fibrePattern(ctx) {
+  if (!patterns.has(ctx)) {
+    let p = null;
+    try {
+      p = ctx.createPattern(fibreCanvas(13, 0.9), 'repeat');
+      p?.setTransform(new DOMMatrix().scale(0.5));
+    } catch {
+      p = null;
+    }
+    patterns.set(ctx, p);
+  }
+  return patterns.get(ctx);
+}
+
+// —————————————————————————— nền: mặt trống đồng in chìm
+
+function drawDrum(ctx, { ring, sx, sy }, k) {
+  ctx.lineWidth = 1 / k;
+  // ngôi sao 14 cánh ở tâm mặt trống
+  ctx.beginPath();
+  for (let i = 0; i < 28; i++) {
+    const a = -Math.PI / 2 + (i / 28) * TAU;
+    const r = (i % 2 ? 0.16 : 0.44) * ring;
+    ctx[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r * sx, Math.sin(a) * r * sy);
+  }
+  ctx.closePath();
+  ctx.fillStyle = `rgb(${INK} / 0.045)`;
+  ctx.fill();
+  ctx.strokeStyle = `rgb(${INK} / 0.1)`;
+  ctx.stroke();
+  // các vành: hai đường chỉ, giữa là hàng vạch răng lược
+  for (const f of DRUM_BANDS) {
+    const r = f * ring;
+    const w = 0.028 * ring;
+    ctx.beginPath();
+    for (const rr of [r - w, r + w]) {
+      ctx.moveTo(rr * sx, 0);
+      ctx.ellipse(0, 0, rr * sx, rr * sy, 0, 0, TAU);
+    }
+    ctx.strokeStyle = `rgb(${INK} / 0.085)`;
+    ctx.stroke();
+    const n = Math.round((TAU * r) / 13);
+    ctx.beginPath();
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * TAU;
+      const c = Math.cos(a);
+      const s = Math.sin(a);
+      ctx.moveTo(c * (r - w * 0.55) * sx, s * (r - w * 0.55) * sy);
+      ctx.lineTo(c * (r + w * 0.55) * sx, s * (r + w * 0.55) * sy);
+    }
+    ctx.strokeStyle = `rgb(${INK} / 0.06)`;
+    ctx.stroke();
+  }
+}
+
+// —————————————————————————— nhãn
 
 /**
  * Chia nhãn thành 1–3 dòng cân nhau (đo bằng font của chính nhãn, ở cỡ chữ thế giới) và lưu
@@ -67,77 +192,201 @@ function labelLines(ctx, n) {
   return lines;
 }
 
-const fontOf = (n, px = n.font) => `${labelWeight(n.type)} ${px}px Alegreya, Georgia, serif`;
+/** Thẻ giấy nhỏ dưới nhãn thời kỳ: bóng, mặt giấy có vân, vệt sáng mép trên-trái, mép mực. */
+function drawPlaque(ctx, x0, y0, w, h, pattern) {
+  ctx.fillStyle = `rgb(${SHADE} / 0.28)`;
+  ctx.fillRect(x0 + 1.2, y0 + 1.8, w, h);
+  ctx.fillStyle = `rgb(${PAGE})`;
+  ctx.fillRect(x0, y0, w, h);
+  if (pattern) {
+    ctx.fillStyle = pattern;
+    ctx.fillRect(x0, y0, w, h);
+  }
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = `rgb(${CORE} / 0.9)`;
+  ctx.beginPath();
+  ctx.moveTo(x0 + 1, y0 + h - 1);
+  ctx.lineTo(x0 + 1, y0 + 1);
+  ctx.lineTo(x0 + w - 1, y0 + 1);
+  ctx.stroke();
+  ctx.lineWidth = 0.8;
+  ctx.strokeStyle = `rgb(${INK} / 0.5)`;
+  ctx.strokeRect(x0, y0, w, h);
+}
+
+// —————————————————————————— cạnh
+
+/** Độ cong tất định của từng cạnh (±6% độ dài) — nét mực vẽ tay, không thẳng tắp. */
+function bendOf(l) {
+  if (l._bend === undefined) l._bend = ((hashString(`${l.source.id}>${l.target.id}`) % 1000) / 1000 - 0.5) * 0.12;
+  return l._bend;
+}
+
+const LINK_STYLE = {
+  parent: { alpha: 0.4, px: 1.15, dash: null },
+  seq: { alpha: 0.5, px: 1.3, dash: [4.5, 3.5] }, // đường chỉ khâu
+  ref: { alpha: 0.26, px: 1.4, dash: [0.1, 4] }, // hàng chấm
+};
 
 /**
- * @param s.view  { width, height, dpr, transform }
- * @param s.focus { id, neighbors:Set, t (0..1), strength }
+ * @param s.view   { width, height, dpr, transform }
+ * @param s.focus  { id, neighbors:Set, t (0..1), strength }
+ * @param s.decor  { ring, sx, sy } — hoa văn mặt trống (bỏ qua nếu không có)
+ * Node có thể mang `lift` (0..1, có thể vượt 1 một chút do lò xo) khi được nhấc lên.
  */
 export function drawGraph(ctx, s) {
   const { width, height, dpr, transform: tr } = s.view;
   const k = tr.k;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = 'source-over';
   ctx.clearRect(0, 0, width, height);
   ctx.setTransform(dpr * k, 0, 0, dpr * k, dpr * tr.x, dpr * tr.y);
 
   // khung nhìn trong toạ độ thế giới (để bỏ qua phần ngoài màn hình)
-  const x0 = -tr.x / k - 60;
-  const y0 = -tr.y / k - 60;
-  const x1 = (width - tr.x) / k + 60;
-  const y1 = (height - tr.y) / k + 60;
-  const inView = (n) => n.x > x0 - n.r && n.x < x1 + n.r && n.y > y0 - n.r && n.y < y1 + n.r;
+  const m = 60 / k;
+  const x0 = -tr.x / k - m;
+  const y0 = -tr.y / k - m;
+  const x1 = (width - tr.x) / k + m;
+  const y1 = (height - tr.y) / k + m;
+  const inView = (n) => n.x > x0 && n.x < x1 && n.y > y0 && n.y < y1;
 
   const { id: fid, neighbors, t: ft, strength } = s.focus;
   const lit = (id) => !fid || id === fid || neighbors.has(id);
-  const dim = (id) => (lit(id) ? 1 : 1 - 0.8 * ft * strength);
+  const dim = (id) => (lit(id) ? 1 : 1 - 0.7 * ft * strength);
+  const pattern = fibrePattern(ctx);
+  const { unit, inner } = paths();
 
-  // —— cạnh
+  // —— nền mặt trống
+  if (s.decor) drawDrum(ctx, s.decor, k);
+
+  // —— cạnh: nét mực cong nhẹ; nối tiếp là chỉ khâu, tham chiếu là hàng chấm
   ctx.lineCap = 'round';
+  const grow = Math.sqrt(Math.min(1.6, Math.max(0.7, k)));
   for (const l of s.links) {
     const a = l.source;
     const b = l.target;
     if (a.hidden || b.hidden) continue;
     if ((a.x < x0 && b.x < x0) || (a.x > x1 && b.x > x1) || (a.y < y0 && b.y < y0) || (a.y > y1 && b.y > y1)) continue;
+    const st = LINK_STYLE[l.kind] || LINK_STYLE.ref;
     const on = fid && (a.id === fid || b.id === fid);
-    const base = l.kind === 'parent' ? 0.36 : l.kind === 'seq' ? 0.3 : 0.15;
-    const alpha = on ? base + (0.85 - base) * ft : base * Math.min(dim(a.id), dim(b.id));
+    const alpha = on ? st.alpha + (0.9 - st.alpha) * ft : st.alpha * Math.min(dim(a.id), dim(b.id));
     ctx.strokeStyle = on ? `rgb(${SON} / ${alpha})` : `rgb(${INK} / ${alpha})`;
-    ctx.lineWidth = Math.max(l.kind === 'ref' ? 0.8 : 1.15, 0.6 / k) * (on ? 1 + 0.6 * ft : 1);
+    ctx.lineWidth = (st.px * grow * (on ? 1 + 0.5 * ft : 1)) / k;
+    ctx.setLineDash(st.dash ? st.dash.map((d) => d / k) : []);
+    const bend = bendOf(l);
     ctx.beginPath();
     ctx.moveTo(a.x, a.y);
-    ctx.lineTo(b.x, b.y);
+    ctx.quadraticCurveTo((a.x + b.x) / 2 - (b.y - a.y) * bend, (a.y + b.y) / 2 + (b.x - a.x) * bend, b.x, b.y);
     ctx.stroke();
   }
+  ctx.setLineDash([]);
 
-  // —— node: vẽ node mờ trước, node được chiếu sáng sau
+  // —— node: vẽ node in chìm trước, node được chiếu sáng sau, node đang nhấc lên sau cùng
   const order = [];
   const front = [];
+  const raised = [];
   for (const n of s.nodes) {
     if (n.hidden || !inView(n)) continue;
-    (lit(n.id) && fid ? front : order).push(n);
+    if (n.lift > 0.001) raised.push(n);
+    else (lit(n.id) && fid ? front : order).push(n);
   }
-  order.push(...front);
+  order.push(...front, ...raised);
+
+  // lượt 1: bóng đổ, mặt giấy, lớp giấy chồng
   for (const n of order) {
-    const a = dim(n.id);
-    const r = n.r * (n.id === s.hover ? 1.15 : 1);
-    ctx.globalAlpha = a;
-    ctx.beginPath();
-    ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
-    ctx.fillStyle = TYPES[n.type].color;
-    ctx.fill();
-    ctx.lineWidth = Math.max(1, 0.7 / k);
-    ctx.strokeStyle = `rgb(${INK} / 0.55)`;
-    ctx.stroke();
-    if (n.id === s.selected) {
-      ctx.globalAlpha = 1;
-      ctx.beginPath();
-      ctx.arc(n.x, n.y, r + 3.5, 0, Math.PI * 2);
-      ctx.lineWidth = 2.2;
-      ctx.strokeStyle = `rgb(${SON})`;
-      ctx.stroke();
+    const t = TYPES[n.type];
+    const lift = n.lift || 0;
+    const rd = displayRadius(n, k) * (1 + 0.12 * lift);
+    const fx = tr.x + n.x * k - 0.05 * rd * lift;
+    const fy = tr.y + n.y * k - 0.1 * rd * lift;
+    n._screen = { fx, fy, rd };
+    const path = unit[t.shape];
+    const sc = dpr * rd;
+    const sh = 1 + 1.6 * lift;
+    ctx.globalAlpha = dim(n.id);
+    // bóng đổ rộng (khuất sáng) rồi bóng tiếp xúc sát mép
+    ctx.fillStyle = `rgb(${SHADE} / ${0.12 + 0.06 * lift})`;
+    ctx.setTransform(sc, 0, 0, sc, dpr * (fx + (1.4 + 0.2 * rd) * sh), dpr * (fy + (2.2 + 0.3 * rd) * sh));
+    ctx.fill(path);
+    ctx.fillStyle = `rgb(${SHADE} / 0.34)`;
+    ctx.setTransform(sc, 0, 0, sc, dpr * (fx + (0.6 + 0.06 * rd) * sh), dpr * (fy + (0.9 + 0.09 * rd) * sh));
+    ctx.fill(path);
+    // mặt giấy màu
+    ctx.setTransform(sc, 0, 0, sc, dpr * fx, dpr * fy);
+    ctx.fillStyle = t.color;
+    ctx.fill(path);
+    // lớp giấy nhỏ chồng bên trong (chỉ khi đủ lớn để thấy)
+    if (rd >= 5) {
+      const [p, mode] = inner[t.shape];
+      if (mode === 'fill') {
+        ctx.setTransform(sc, 0, 0, sc, dpr * (fx + 0.5), dpr * (fy + 0.8));
+        ctx.fillStyle = `rgb(${SHADE} / 0.35)`;
+        ctx.fill(p);
+        ctx.setTransform(sc, 0, 0, sc, dpr * fx, dpr * fy);
+        ctx.fillStyle = t.accent;
+        ctx.fill(p);
+      } else {
+        ctx.lineWidth = Math.max(0.08, 1.2 / rd);
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = t.accent;
+        ctx.stroke(p);
+      }
     }
   }
   ctx.globalAlpha = 1;
+
+  // vân sợi giấy phủ lên mọi thứ đã vẽ (chỉ ở chỗ đã có mực/giấy)
+  if (pattern) {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.globalCompositeOperation = 'source-atop';
+    ctx.fillStyle = pattern;
+    ctx.fillRect(0, 0, width, height);
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  // lượt 2: vệt sáng lõi giấy ở mép cắt trên-trái + mép mực
+  ctx.lineJoin = 'round';
+  for (const n of order) {
+    const { fx, fy, rd } = n._screen;
+    const path = unit[TYPES[n.type].shape];
+    const sc = dpr * rd;
+    ctx.globalAlpha = dim(n.id);
+    ctx.setTransform(sc, 0, 0, sc, dpr * fx, dpr * fy);
+    if (rd >= 5) {
+      ctx.save();
+      ctx.clip(path);
+      ctx.setTransform(sc, 0, 0, sc, dpr * (fx + 1), dpr * (fy + 1));
+      ctx.lineWidth = 1.5 / rd;
+      ctx.strokeStyle = `rgb(${CORE} / 0.6)`;
+      ctx.stroke(path);
+      ctx.restore();
+    }
+    ctx.lineWidth = 1 / rd;
+    ctx.strokeStyle = `rgb(${INK} / 0.75)`;
+    ctx.stroke(path);
+  }
+  ctx.globalAlpha = 1;
+
+  // —— node đang chọn: vòng mực son vẽ tay, hai đầu nét gối lên nhau
+  const sel = s.selected && order.find((n) => n.id === s.selected);
+  if (sel) {
+    const { fx, fy, rd } = sel._screen;
+    const R = rd * 1.45 + 4;
+    const a0 = (hashString(sel.id) % 628) / 100;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.beginPath();
+    for (let i = 0; i <= 56; i++) {
+      const t = i / 56;
+      const a = a0 + t * (TAU + 0.55);
+      const r = R * (1 + 0.08 * t) + Math.sin(t * 9 + a0) * 0.6;
+      ctx[i ? 'lineTo' : 'moveTo'](fx + Math.cos(a) * r, fy + Math.sin(a) * r);
+    }
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 2.2;
+    ctx.strokeStyle = `rgb(${SON} / 0.92)`;
+    ctx.stroke();
+  }
 
   // —— nhãn: hiện dần theo cỡ chữ trên màn hình; node đang chú ý luôn có nhãn.
   // Vẽ ở toạ độ màn hình để chữ luôn sắc và giữ cỡ trong khoảng dễ đọc. Nhãn quan trọng đặt
@@ -145,7 +394,6 @@ export function drawGraph(ctx, s) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'top';
-  ctx.lineJoin = 'round';
   const cands = [];
   for (const n of order) {
     const [lo, hi] = labelFade(n);
@@ -169,30 +417,54 @@ export function drawGraph(ctx, s) {
     ctx.font = fontOf(n);
     const lines = labelLines(ctx, n);
     const px = labelScreenSize(n, k);
+    const plaque = isMajor(n);
+    const padX = plaque ? 7 : 3;
+    const padY = plaque ? 3 : 0;
     const w = (Math.max(...n._widths) * px) / n.font;
     const lh = px * 1.12;
     const h = lines.length * lh;
-    const x = tr.x + n.x * k;
-    const cy = tr.y + n.y * k;
-    const rr = n.r * (n.id === s.hover ? 1.15 : 1) * k;
-    let top = cy + rr + 3;
-    let box = [x - w / 2 - 3, top, x + w / 2 + 3, top + h];
+    const { fx: x, fy: cy, rd } = n._screen;
+    const gap = plaque ? 6 : 3;
+    let top = cy + rd + gap + padY;
+    let box = [x - w / 2 - padX, top - padY, x + w / 2 + padX, top + h + padY];
     if (!free(box)) {
-      const up = cy - rr - 3 - h;
-      const alt = [box[0], up, box[2], up + h];
+      const up = cy - rd - gap - padY - h;
+      const alt = [box[0], up - padY, box[2], up + h + padY];
       if (free(alt)) [top, box] = [up, alt];
       else if (prio > 0) continue;
     }
     placed.push(box);
+    ctx.globalAlpha = a;
     ctx.font = fontOf(n, px);
-    ctx.lineWidth = px * 0.3;
-    let y = top;
-    for (const line of lines) {
-      ctx.strokeStyle = `rgb(${PAGE} / ${0.85 * a})`;
-      ctx.strokeText(line, x, y);
-      ctx.fillStyle = n.id === s.selected ? `rgb(${SON} / ${a})` : `rgb(${INK} / ${a})`;
-      ctx.fillText(line, x, y);
-      y += lh;
+    const color = n.id === s.selected ? SON : INK;
+    if (plaque) {
+      // thẻ giấy hơi lệch một chút như được dán tay
+      const rot = (((hashString(n.id) % 100) / 100 - 0.5) * 2.4 * Math.PI) / 180;
+      const midY = (box[1] + box[3]) / 2;
+      ctx.save();
+      ctx.translate(x, midY);
+      ctx.rotate(rot);
+      ctx.translate(-x, -midY);
+      drawPlaque(ctx, box[0], box[1], box[2] - box[0], box[3] - box[1], pattern);
+      ctx.fillStyle = `rgb(${color})`;
+      let y = top;
+      for (const line of lines) {
+        ctx.fillText(line, x, y);
+        y += lh;
+      }
+      ctx.restore();
+    } else {
+      ctx.lineWidth = px * 0.3;
+      ctx.lineJoin = 'round';
+      let y = top;
+      for (const line of lines) {
+        ctx.strokeStyle = `rgb(${PAGE} / 0.85)`;
+        ctx.strokeText(line, x, y);
+        ctx.fillStyle = `rgb(${color})`;
+        ctx.fillText(line, x, y);
+        y += lh;
+      }
     }
   }
+  ctx.globalAlpha = 1;
 }

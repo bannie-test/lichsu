@@ -25,20 +25,46 @@ export function createHoverCard(container, { offset = { x: 14, y: 14 }, delay = 
       `<p class="hovercard__summary">${escapeHtml(d.summary)}</p>`;
   }
 
+  /**
+   * Đặt thẻ cạnh node: thử bên phải, trái, dưới, trên — chọn chỗ nằm gọn trong khung và che
+   * ít nhất vùng `pos.avoid` (node đang rê + các láng giềng đang được làm sáng).
+   */
   function place(pos) {
     const cw = container.clientWidth;
     const ch = container.clientHeight;
     const w = el.offsetWidth;
     const h = el.offsetHeight;
-    let x = offset.x + pos.x + pos.r + 16;
-    if (x + w > cw - 12) x = offset.x + pos.x - pos.r - 16 - w; // không đủ chỗ bên phải → lật sang trái
-    let y = offset.y + pos.y - 18;
-    y = Math.min(Math.max(12, y), ch - h - 12);
-    el.style.transform = `translate(${Math.round(Math.max(12, x))}px, ${Math.round(y)}px)`;
+    const cx = offset.x + pos.x;
+    const cy = offset.y + pos.y;
+    const gap = pos.r + 14;
+    const a = pos.avoid
+      ? { x0: offset.x + pos.avoid.x0, y0: offset.y + pos.avoid.y0, x1: offset.x + pos.avoid.x1, y1: offset.y + pos.avoid.y1 }
+      : { x0: cx - pos.r, y0: cy - pos.r, x1: cx + pos.r, y1: cy + pos.r };
+    const clampX = (x) => Math.min(Math.max(12, x), cw - w - 12);
+    const clampY = (y) => Math.min(Math.max(12, y), ch - h - 12);
+    const spots = [
+      [cx + gap, cy - 18], // phải
+      [cx - gap - w, cy - 18], // trái
+      [cx - w / 2, cy + gap + 10], // dưới (chừa chỗ cho nhãn của node)
+      [cx - w / 2, cy - gap - h], // trên
+    ];
+    let best = null;
+    for (const [sx, sy] of spots) {
+      const x = clampX(sx);
+      const y = clampY(sy);
+      // phần che: vùng cần tránh + chính node (luôn phải nhìn thấy node đang rê)
+      const over =
+        Math.max(0, Math.min(x + w, a.x1) - Math.max(x, a.x0)) * Math.max(0, Math.min(y + h, a.y1) - Math.max(y, a.y0)) +
+        8 * Math.max(0, Math.min(x + w, cx + pos.r) - Math.max(x, cx - pos.r)) * Math.max(0, Math.min(y + h, cy + pos.r) - Math.max(y, cy - pos.r));
+      // lệch khỏi chỗ định đặt (do bị kẹp vào khung) cũng bị tính một chút
+      const cost = over + 0.5 * (Math.abs(x - sx) + Math.abs(y - sy)) * 10;
+      if (!best || cost < best.cost) best = { x, y, cost };
+    }
+    el.style.transform = `translate(${Math.round(best.x)}px, ${Math.round(best.y)}px)`;
   }
 
   return {
-    /** d = dữ liệu node (null để ẩn); pos = toạ độ node trong canvas {x, y, r}. */
+    /** d = dữ liệu node (null để ẩn); pos = toạ độ node trong canvas {x, y, r, avoid?}. */
     update(d, pos) {
       if (!d) {
         clearTimeout(timer);

@@ -8,7 +8,7 @@ import { interpolateZoom } from 'd3-interpolate';
 import { TYPES } from '../lib/types.js';
 import { rng, hashString } from '../paper/rng.js';
 import { radialTargets } from './layout.js';
-import { drawGraph, labelSize } from './render.js';
+import { drawGraph, labelSize, displayRadius } from './render.js';
 
 const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -87,9 +87,38 @@ export function createGraph(canvas, store, { onSelect, onHover, padding } = {}) 
   let cam = null; // hoạt ảnh camera đang chạy
   let frame = 0;
 
-  const state = { nodes, links, view, focus, get hover() { return hover; }, get selected() { return selected; } };
+  // hoa văn mặt trống vẽ cùng hệ toạ độ với bố cục (cùng bán kính vòng, cùng độ bầu dục)
+  const decor = { ring, sx: Math.sqrt(aspect), sy: 1 / Math.sqrt(aspect) };
+  const state = { nodes, links, view, focus, decor, get hover() { return hover; }, get selected() { return selected; } };
+
+  // mảnh giấy "nhấc lên" khi rê chuột: lò xo nhỏ (hơi vượt rồi lắng lại như giấy bật)
+  const lifting = new Set();
+  function stepLifts() {
+    let moving = false;
+    for (const n of lifting) {
+      const target = n.id === hover ? 1 : 0;
+      if (reduceMotion()) {
+        n.lift = target;
+        n.liftV = 0;
+      } else {
+        n.liftV = ((n.liftV || 0) + (target - (n.lift || 0)) * 0.3) * 0.6;
+        n.lift = (n.lift || 0) + n.liftV;
+        if (Math.abs(target - n.lift) < 0.004 && Math.abs(n.liftV) < 0.004) {
+          n.lift = target;
+          n.liftV = 0;
+        }
+      }
+      if (n.lift === target && !n.liftV) {
+        if (target === 0) lifting.delete(n);
+      } else moving = true;
+    }
+    return moving;
+  }
+
+  const stats = { drawMs: 0, frames: 0 };
   const draw = () => {
     frame = 0;
+    if (stepLifts()) requestDraw();
     // làm mờ / làm sáng dần khi đổi node đang chú ý
     const step = reduceMotion() ? 1 : 0.16;
     if (focus.t !== focus.target) {
@@ -97,9 +126,12 @@ export function createGraph(canvas, store, { onSelect, onHover, padding } = {}) 
       if (focus.t === 0 && focus.target === 0) focus.id = null;
       requestDraw();
     }
+    const t0 = performance.now();
     drawGraph(ctx, state);
+    stats.drawMs = performance.now() - t0; // thời gian vẽ khung gần nhất — cho kiểm thử hiệu năng
+    stats.frames++;
     // thẻ xem trước bám theo node khi camera hoặc node dịch chuyển
-    if (hover) onHover?.(byId.get(hover).data, screenPos(byId.get(hover)));
+    if (hover) onHover?.(byId.get(hover).data, hoverPos(byId.get(hover)));
   };
   function requestDraw() {
     if (!frame) frame = requestAnimationFrame(draw);
@@ -198,13 +230,14 @@ export function createGraph(canvas, store, { onSelect, onHover, padding } = {}) 
   // —— tìm node dưới con trỏ (toạ độ màn hình trong canvas)
   function nodeAt(px, py) {
     const [x, y] = view.transform.invert([px, py]);
-    const slack = 4 / view.transform.k;
+    const k = view.transform.k;
+    const slack = 4 / k;
     let best = null;
     let bestD = Infinity;
     for (const n of nodes) {
       if (n.hidden) continue;
       const d = Math.hypot(n.x - x, n.y - y);
-      if (d < n.r + slack && d < bestD) {
+      if (d < displayRadius(n, k) / k + slack && d < bestD) {
         best = n;
         bestD = d;
       }
@@ -234,14 +267,32 @@ export function createGraph(canvas, store, { onSelect, onHover, padding } = {}) 
     const id = n ? n.id : null;
     if (id === hover) return;
     hover = id;
+    if (n) lifting.add(n);
     canvas.style.cursor = n ? 'pointer' : '';
     refocus();
-    onHover?.(n ? n.data : null, n ? screenPos(n) : null);
+    onHover?.(n ? n.data : null, n ? hoverPos(n) : null);
+  }
+
+  /** Vị trí node cho thẻ xem trước + vùng nên tránh che (node và các láng giềng, trong khung nhìn). */
+  function hoverPos(n) {
+    const p = screenPos(n);
+    let [x0, y0, x1, y1] = [p.x - p.r, p.y - p.r, p.x + p.r, p.y + p.r + 22]; // gồm cả nhãn dưới node
+    for (const id of store.neighbors.get(n.id) || []) {
+      const q = byId.get(id);
+      if (!q || q.hidden) continue;
+      const s = screenPos(q);
+      if (s.x < 0 || s.y < 0 || s.x > view.width || s.y > view.height) continue;
+      x0 = Math.min(x0, s.x - s.r);
+      y0 = Math.min(y0, s.y - s.r);
+      x1 = Math.max(x1, s.x + s.r);
+      y1 = Math.max(y1, s.y + s.r + 14); // chừa chỗ nhãn dưới node
+    }
+    return { ...p, avoid: { x0, y0, x1, y1 } };
   }
 
   const screenPos = (n) => {
     const [x, y] = view.transform.apply([n.x, n.y]);
-    return { x, y, r: n.r * view.transform.k };
+    return { x, y, r: displayRadius(n, view.transform.k) };
   };
 
   // —— kéo node (d3-drag chạy trước d3-zoom; không trúng node thì để zoom kéo nền)
@@ -409,5 +460,6 @@ export function createGraph(canvas, store, { onSelect, onHover, padding } = {}) 
       return n ? screenPos(n) : null;
     },
     isSettled: () => sim.alpha() < sim.alphaMin() && !cam,
+    stats,
   };
 }

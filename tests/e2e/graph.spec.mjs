@@ -11,6 +11,7 @@ const periods = data.nodes
   .filter((n) => n.parent === root.id && n.type === 'period')
   .sort((a, b) => a.start - b.start);
 
+const overlap = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 const ready = (page) => page.waitForFunction(() => window.__lichsu?.ready === true);
 const settled = (page) => page.waitForFunction(() => window.__lichsu.graph.isSettled(), null, { timeout: 30_000 });
 const k = (page) => page.evaluate(() => window.__lichsu.graph.transform.k);
@@ -74,6 +75,9 @@ test.describe('Đồ thị lực', () => {
     await expect(card).toHaveAttribute('role', 'tooltip');
     await expect(card.locator('.hovercard__title')).toHaveText('Nhà Trần');
     await expect(card).toContainText('1226');
+    // thẻ không che chính node đang rê
+    const cb = await card.boundingBox();
+    expect(overlap(cb, { x: p.x - p.r, y: p.y - p.r, width: 2 * p.r, height: 2 * p.r })).toBe(false);
     await expect(page.locator('#graph')).toHaveCSS('cursor', 'pointer');
     await page.mouse.move(10, 10);
     await expect(card).toBeHidden();
@@ -164,8 +168,6 @@ test.describe('Đồ thị khi giảm chuyển động', () => {
 });
 
 test.describe('Đồ thị trên điện thoại @mobile', () => {
-  const overlap = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
-
   test('tờ bản đồ chiếm hết bề ngang, mục lục là ngăn kéo, các nút không chồng nhau @mobile', async ({ page }) => {
     await page.goto('/');
     await ready(page);

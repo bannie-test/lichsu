@@ -59,6 +59,23 @@ const SHOTS = {
 
   // Điện thoại: đồ thị lấp đầy tờ bản đồ dọc, mục lục thu vào ngăn kéo.
   'step-03-do-thi-mobile': async () => {},
+
+  // Giấy thủ công: toàn cảnh mặt trống đồng với các mảnh giấy cắt.
+  'step-04-giay-thu-cong': async () => {},
+
+  // Cận cảnh: chọn Nhà Trần (vòng mực son), rê chuột "nhấc" Trần Nhân Tông lên.
+  'step-04-giay-can-canh': async (page) => {
+    await page.evaluate(() => {
+      const g = window.__lichsu.graph;
+      g.select('nha-tran');
+      g.focusOn('nha-tran', { k: 2.4 });
+    });
+    await waitGraphStill(page);
+    const box = await page.locator('#graph').boundingBox();
+    const p = await page.evaluate(() => window.__lichsu.graph.nodeScreenPos('tran-nhan-tong'));
+    await page.mouse.move(box.x + p.x, box.y + p.y, { steps: 4 });
+    await settle(page, 900);
+  },
 };
 
 async function main() {
