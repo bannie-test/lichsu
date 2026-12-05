@@ -1,6 +1,11 @@
 /* ——— Thẻ giấy nổi: mép cắt + độ dày + bóng tiếp xúc + bóng đổ ——— */
-.panel {
+/* position đặt với độ ưu tiên 0 để mọi quy tắc bố cục (fixed, absolute) luôn thắng,
+   bất kể thứ tự nạp file CSS — ví dụ mục lục thành ngăn kéo cố định trên điện thoại */
+:where(.panel) {
   position: relative;
+}
+
+.panel {
   background: var(--fibre), var(--page);
   background-size: var(--fibre-size), auto;
   border-radius: var(--radius);

@@ -4,6 +4,7 @@ import './styles/base.css';
 import './styles/layout.css';
 import './styles/components.css';
 import './styles/sidebar.css';
+import './styles/graph.css';
 import './styles/timeline.css';
 import { applyPaper } from './paper/fibre.js';
 import { deckleAll } from './paper/deckle.js';
@@ -12,6 +13,8 @@ import { loadGraph } from './data/store.js';
 import { mountTree } from './ui/tree.js';
 import { mountLegend } from './ui/legend.js';
 import { mountDrawer } from './ui/drawer.js';
+import { createGraph } from './graph/graph.js';
+import { createHoverCard } from './ui/hovercard.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -33,7 +36,25 @@ async function init() {
       if (matchMedia('(max-width: 860px)').matches) drawer.close();
     },
   });
-  Object.assign(window.__lichsu, { store, tree, drawer, ready: true });
+
+  // Bước 3: đồ thị lực kiểu Obsidian trên tờ bản đồ.
+  const card = createHoverCard($('plate'));
+  const graph = createGraph($('graph'), store, {
+    onSelect: (id) => document.dispatchEvent(new CustomEvent('lichsu:select', { detail: { id, source: 'graph' } })),
+    onHover: (d, pos) => card.update(d, pos),
+  });
+  $('btn-zoom-in').addEventListener('click', () => graph.zoomBy(1.5));
+  $('btn-zoom-out').addEventListener('click', () => graph.zoomBy(1 / 1.5));
+  $('btn-zoom-fit').addEventListener('click', () => graph.fit());
+
+  // Một node được chọn ở bất kỳ đâu → mục lục và đồ thị cùng cập nhật.
+  document.addEventListener('lichsu:select', (e) => {
+    const { id, source } = e.detail;
+    if (source !== 'tree') tree.highlight(id);
+    graph.select(id, { center: source !== 'graph' });
+  });
+
+  Object.assign(window.__lichsu, { store, tree, drawer, graph, card, ready: true });
 }
 
 init().catch((err) => {

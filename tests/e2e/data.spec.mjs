@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
+import { nextSelect } from './helpers/events.mjs';
 
 // Bước 2 — dữ liệu node: mục lục cây (thời kỳ → triều đại → vua chúa) và chú giải
 // được dựng từ public/data/graph.json; cây dùng được bằng chuột lẫn bàn phím.
@@ -54,11 +55,9 @@ test.describe('Mục lục và chú giải', () => {
     const dynasty = page.locator('[role="treeitem"][data-id="nha-tran"]');
     await expect(dynasty.locator(':scope > .tree__row')).toBeVisible();
 
-    const selected = page.evaluate(
-      () => new Promise((r) => document.addEventListener('lichsu:select', (e) => r(e.detail), { once: true })),
-    );
+    const selected = await nextSelect(page);
     await dynasty.locator(':scope > .tree__row .tree__title').click();
-    expect(await selected).toEqual({ id: 'nha-tran', source: 'tree' });
+    expect(await selected()).toEqual({ id: 'nha-tran', source: 'tree' });
     await expect(dynasty).toHaveAttribute('aria-selected', 'true');
     await expect(dynasty).toHaveAttribute('aria-expanded', 'true');
     await expect(page.locator('[data-id="tran-nhan-tong"] .tree__years')).toHaveText('1278 – 1293');

@@ -11,7 +11,8 @@ import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 
 const args = process.argv.slice(2);
-const names = args.filter((a) => !a.startsWith('--'));
+const WITH_VALUE = new Set(['--scale', '--hash']);
+const names = args.filter((a, i) => !a.startsWith('--') && !WITH_VALUE.has(args[i - 1]));
 const flag = (f) => args.includes(f);
 const opt = (f, d) => {
   const i = args.indexOf(f);
@@ -40,6 +41,24 @@ const SHOTS = {
     });
     await page.locator('[data-id="tran-nhan-tong"] > .tree__row').hover();
   },
+
+  // Đồ thị lực kiểu Obsidian: toàn cảnh sau khi mô phỏng đã ổn định.
+  'step-03-do-thi-luc': async () => {},
+
+  // Chọn Nhà Trần trong mục lục → camera bay tới; rê chuột lên Trần Nhân Tông → thẻ xem trước.
+  'step-03-do-thi-hover': async (page) => {
+    await page.locator('[data-id="thoi-ly-tran-ho"] > .tree__row .tree__chevron').click();
+    await settle(page, 450);
+    await page.locator('[data-id="nha-tran"] > .tree__row .tree__title').click();
+    await waitGraphStill(page);
+    const box = await page.locator('#graph').boundingBox();
+    const p = await page.evaluate(() => window.__lichsu.graph.nodeScreenPos('tran-nhan-tong'));
+    await page.mouse.move(box.x + p.x, box.y + p.y, { steps: 4 });
+    await settle(page, 700);
+  },
+
+  // Điện thoại: đồ thị lấp đầy tờ bản đồ dọc, mục lục thu vào ngăn kéo.
+  'step-03-do-thi-mobile': async () => {},
 };
 
 async function main() {

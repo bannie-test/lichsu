@@ -1,0 +1,77 @@
+/* ——— Đồ thị trên tờ bản đồ ——— */
+/* mép trên mờ dần như sương giấy để đồ thị không đè lên tiêu đề tờ bản đồ */
+.plate__canvas {
+  mask-image: linear-gradient(to bottom, transparent 0, var(--ink) 88px);
+}
+
+.plate__canvas:focus-visible {
+  outline: 2px dashed var(--ink);
+  outline-offset: -6px;
+}
+
+/* ——— Thẻ xem trước (rê chuột lên node) ——— */
+.hovercard {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 4;
+  width: max-content;
+  max-width: 300px;
+  padding: 11px 14px 12px;
+  pointer-events: none;
+  --cast: var(--cast-sm);
+}
+
+.hovercard:not([hidden]) {
+  animation: card-in 0.24s var(--pop) both;
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    scale: 0.92;
+  }
+}
+
+.hovercard__type {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 4px;
+  font-size: 0.76rem;
+  color: rgb(var(--ink-rgb) / 0.75);
+}
+
+.hovercard__type .type-icon {
+  width: 15px;
+  height: 15px;
+}
+
+.hovercard__title {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.hovercard__meta {
+  margin: 2px 0 0;
+  font-size: 0.85rem;
+  color: rgb(var(--ink-rgb) / 0.72);
+}
+
+.hovercard__summary {
+  margin: 7px 0 0;
+  font-size: 0.9rem;
+  line-height: 1.38;
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hovercard:not([hidden]) {
+    animation: none;
+  }
+}
