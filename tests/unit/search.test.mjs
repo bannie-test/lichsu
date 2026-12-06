@@ -111,18 +111,18 @@ test('khớp trong tóm tắt: có đoạn trích quanh chỗ khớp', () => {
 });
 
 test('gõ một năm: những gì đang diễn ra năm đó, khoảng ngắn nhất trước', () => {
-  const r = search.query('1288');
+  const r = search.query('1290');
   assert.ok(r.length >= 3);
   assert.equal(r[0].n.title, 'Trần Nhân Tông');
   for (const { n, hit } of r) {
-    assert.ok(covers(n, 1288), n.title);
+    assert.ok(covers(n, 1290), n.title);
     assert.notEqual(n.type, 'overview');
-    assert.deepEqual(hit, { field: 'year', year: 1288 });
+    assert.deepEqual(hit, { field: 'year', year: 1290 });
   }
   const bc = search.query('179 TCN');
   assert.ok(bc.some((x) => x.n.title === 'Triệu Đà'));
   for (const { n } of bc) assert.ok(covers(n, -179), n.title);
-  assert.equal(search.query('1288', { limit: 2 }).length, 2);
+  assert.equal(search.query('1290', { limit: 2 }).length, 2);
 });
 
 // —————————————————————————— cài đặt

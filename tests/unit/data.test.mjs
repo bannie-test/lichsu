@@ -128,6 +128,50 @@ test('đối chiếu một số mốc lịch sử', () => {
   assert.equal(byTitle.get('Thăng Long').year, 1010);
 });
 
+test('đủ mọi loại node, mỗi loại có số lượng đáng kể', () => {
+  const count = (t) => nodes.filter((n) => n.type === t).length;
+  const min = { period: 25, dynasty: 20, ruler: 100, person: 50, event: 40, battle: 20, culture: 10, work: 20, place: 10 };
+  for (const [t, m] of Object.entries(min)) assert.ok(count(t) >= m, `${t}: ${count(t)} < ${m}`);
+});
+
+test('đối chiếu năm của các sự kiện, trận đánh, danh nhân tiêu biểu', () => {
+  const expect = {
+    'Trận Bạch Đằng năm 938': 938,
+    'Chiếu dời đô': 1010,
+    'Trận Như Nguyệt': 1077,
+    'Trận Bạch Đằng năm 1288': 1288,
+    'Trận Chi Lăng – Xương Giang': 1427,
+    'Bình Ngô đại cáo': 1428,
+    'Trận Ngọc Hồi – Đống Đa': 1789,
+    'Quốc hiệu Việt Nam': 1804,
+    'Chiếu Cần Vương': 1885,
+    'Thành lập Đảng Cộng sản Việt Nam': 1930,
+    'Cách mạng tháng Tám': 1945,
+    'Tuyên ngôn độc lập': 1945,
+    'Chiến dịch Điện Biên Phủ': 1954,
+    'Hiệp định Paris 1973': 1973,
+    'Chiến dịch Hồ Chí Minh': 1975,
+  };
+  for (const [title, year] of Object.entries(expect)) {
+    const n = byTitle.get(title);
+    assert.ok(n, `thiếu ${title}`);
+    assert.equal(n.year, year, title);
+  }
+  const life = { 'Trần Hưng Đạo': [1228, 1300], 'Nguyễn Trãi': [1380, 1442], 'Nguyễn Du': [1766, 1820], 'Võ Nguyên Giáp': [1911, 2013] };
+  for (const [title, [start, end]] of Object.entries(life)) assert.deepEqual([byTitle.get(title).start, byTitle.get(title).end], [start, end], title);
+  // danh nhân thuộc đúng triều vua / sự kiện
+  assert.equal(byTitle.get('Trần Hưng Đạo').parent, byTitle.get('Trần Nhân Tông').id);
+  assert.equal(byTitle.get('Nguyễn Trãi').parent, byTitle.get('Khởi nghĩa Lam Sơn').id);
+});
+
+test('sự kiện cuối cùng trên dòng thời gian là Hội nghị Hiệp thương thống nhất đất nước (11/1975)', () => {
+  const events = nodes.filter((n) => n.type === 'event' || n.type === 'battle').sort((a, b) => a.year - b.year);
+  const last = events.filter((n) => n.year === MAX_YEAR).map((n) => n.title);
+  assert.ok(last.includes('Hội nghị Hiệp thương chính trị thống nhất đất nước'));
+  assert.ok(last.includes('Chiến dịch Hồ Chí Minh'));
+  assert.equal(byTitle.get('Hội nghị Hiệp thương chính trị thống nhất đất nước').date, '15 – 21/11/1975');
+});
+
 // —— Trình dựng phải bắt được dữ liệu sai (dùng ghi chú giả lập)
 const note = (title, data, body = 'Một đoạn tóm tắt đủ dài để qua kiểm tra.') => ({
   file: `${TYPES[data.type]?.folder ? TYPES[data.type].folder + '/' : ''}${title}.md`,

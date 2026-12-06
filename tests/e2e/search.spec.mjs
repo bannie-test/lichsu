@@ -90,11 +90,11 @@ test.describe('Tìm kiếm', () => {
     await page.goto('/');
     await ready(page);
     const input = page.locator('#search-input');
-    await input.fill('1288');
-    await expect(page.locator('#search-label')).toContainText('Năm 1288');
+    await input.fill('1290');
+    await expect(page.locator('#search-label')).toContainText('Năm 1290');
     const ids = await page.locator('#search-results [role="option"]').evaluateAll((els) => els.map((e) => e.dataset.id));
     expect(ids[0]).toBe('tran-nhan-tong');
-    for (const id of ids) expect(covers(byId.get(id), 1288), id).toBe(true);
+    for (const id of ids) expect(covers(byId.get(id), 1290), id).toBe(true);
     await input.fill('179 TCN');
     await expect(page.locator('#search-label')).toContainText('Năm 179 TCN');
     const bc = await page.locator('#search-results [role="option"]').evaluateAll((els) => els.map((e) => e.dataset.id));

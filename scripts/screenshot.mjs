@@ -181,6 +181,57 @@ const SHOTS = {
     await page.evaluate(() => window.__lichsu.timeline.setYear(1428));
     await settle(page, 300);
   },
+
+  // Bước 8: toàn bộ dữ liệu (≈ 360 trang sử) trên mặt trống đồng.
+  'step-08-toan-canh': async (page) => {
+    await waitGraphStill(page);
+    await settle(page, 400);
+  },
+
+  // Danh nhân: ghi chú Trần Hưng Đạo — con của vua Trần Nhân Tông, cha của Hịch tướng sĩ.
+  'step-08-danh-nhan': async (page) => {
+    await waitGraphStill(page);
+    await page.evaluate(() => (location.hash = '#/n/tran-hung-dao'));
+    await settle(page, 300);
+    await waitGraphStill(page);
+    await page.evaluate(() => window.__lichsu.graph.focusOn('tran-hung-dao', { k: 1.6 }));
+    await settle(page, 300);
+    await waitGraphStill(page);
+    await settle(page, 400);
+  },
+
+  // Dòng thời gian đầy đủ: làn sự kiện, trận đánh, tác phẩm dày lên ở thế kỷ XX.
+  'step-08-dong-thoi-gian': async (page) => {
+    await page.locator('#btn-layout-time').click();
+    await settle(page, 300);
+    await waitGraphStill(page);
+  },
+
+  // Đích đến: năm 1975 — Chiến dịch Hồ Chí Minh và Hội nghị Hiệp thương thống nhất đất nước.
+  'step-08-nam-1975': async (page) => {
+    await page.locator('#btn-layout-time').click();
+    await settle(page, 300);
+    await waitGraphStill(page);
+    await page.evaluate(() => (location.hash = '#/n/hoi-nghi-hiep-thuong-chinh-tri-thong-nhat-dat-nuoc'));
+    await settle(page, 300);
+    await waitGraphStill(page);
+    await page.evaluate(() => window.__lichsu.graph.focusOn('hoi-nghi-hiep-thuong-chinh-tri-thong-nhat-dat-nuoc', { k: 1.6 }));
+    await settle(page, 300);
+    await waitGraphStill(page);
+    await settle(page, 400);
+  },
+
+  // Điện thoại: ghi chú Chiến dịch Điện Biên Phủ mở từ ô tìm kiếm.
+  'step-08-dien-bien-phu-mobile': async (page) => {
+    await page.locator('#btn-search').click();
+    await settle(page, 600);
+    await page.keyboard.type('chien dich dien bien', { delay: 30 });
+    await settle(page, 300);
+    await page.keyboard.press('Enter');
+    await settle(page, 300);
+    await waitGraphStill(page);
+    await settle(page, 600);
+  },
 };
 
 async function main() {
