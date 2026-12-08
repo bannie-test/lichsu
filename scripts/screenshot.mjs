@@ -232,6 +232,27 @@ const SHOTS = {
     await waitGraphStill(page);
     await settle(page, 600);
   },
+
+  // Bước 9: chú giải chọn nhanh — "Ẩn hết" rồi bật Trận đánh + Danh nhân: trên bản đồ chỉ còn
+  // các trận đánh và danh nhân (cùng nút tổng quan).
+  'step-09-chu-giai-loc-nhanh': async (page) => {
+    await waitGraphStill(page);
+    await page.locator('#legend-hide-all').click();
+    await page.locator('#legend button[data-type="battle"]').click();
+    await page.locator('#legend button[data-type="person"]').click();
+    await settle(page, 300);
+    await page.locator('#legend-hide-all').hover();
+    await settle(page, 300);
+  },
+
+  // Điện thoại: ngăn kéo mục lục, chú giải sau khi bấm "Ẩn hết".
+  'step-09-chu-giai-mobile': async (page) => {
+    await page.locator('#btn-menu').click();
+    await settle(page, 800);
+    await page.locator('#legend-hide-all').click();
+    await page.locator('#legend button[data-type="event"]').click();
+    await settle(page, 400);
+  },
 };
 
 async function main() {

@@ -42,7 +42,17 @@ const narrow = () => matchMedia('(max-width: 860px)').matches;
 async function init() {
   const store = await loadGraph();
   const settings = createSettings();
-  const legend = mountLegend($('legend'), store, { onToggle: (type, visible) => settings.toggleType(type, visible) });
+  const legend = mountLegend($('legend'), store, {
+    onToggle: (type, visible) => settings.toggleType(type, visible),
+    showAll: $('legend-show-all'),
+    hideAll: $('legend-hide-all'),
+    onAll: (visible, types) => {
+      settings.set({ hidden: visible ? [] : types });
+      $('status').textContent = visible
+        ? 'Đã hiện tất cả các loại trên đồ thị'
+        : 'Đã ẩn tất cả các loại — bấm từng loại trong chú giải để hiện lại những loại cần xem';
+    },
+  });
   const tree = mountTree($('tree'), store, {
     onSelect: (id) => {
       document.dispatchEvent(new CustomEvent('lichsu:select', { detail: { id, source: 'tree' } }));

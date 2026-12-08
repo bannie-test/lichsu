@@ -110,7 +110,13 @@
         </section>
         <hr class="rule" />
         <section class="sidebar__section" aria-labelledby="legend-label">
-          <h2 class="label" id="legend-label">Chú giải <span class="visually-hidden">— bấm một loại để ẩn hoặc hiện trên đồ thị</span></h2>
+          <div class="legend-head">
+            <h2 class="label" id="legend-label">Chú giải <span class="visually-hidden">— bấm một loại để ẩn hoặc hiện trên đồ thị</span></h2>
+            <div class="legend-all" role="group" aria-label="Chọn nhanh các loại">
+              <button class="chip" id="legend-show-all" type="button" title="Hiện tất cả các loại trên đồ thị">Hiện hết</button>
+              <button class="chip" id="legend-hide-all" type="button" title="Ẩn tất cả — rồi bấm từng loại để chỉ xem những loại cần">Ẩn hết</button>
+            </div>
+          </div>
           <ul class="legend" id="legend" role="list"></ul>
         </section>
       </aside>

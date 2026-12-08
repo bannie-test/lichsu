@@ -170,6 +170,51 @@ test.describe('Bộ lọc theo loại (chú giải)', () => {
     await expect(page.locator('#search-results [data-id="tran-nhan-tong"]')).not.toHaveClass(/is-filtered/);
   });
 
+  test('"Ẩn hết" rồi bật vài loại: chỉ còn đúng các loại đó; "Hiện hết" bật lại tất cả; nhớ sau khi tải lại', async ({ page }) => {
+    await page.goto('/');
+    await ready(page);
+    await settled(page);
+    const show = page.locator('#legend-show-all');
+    const hide = page.locator('#legend-hide-all');
+    await expect(show).toHaveAttribute('aria-disabled', 'true');
+    await expect(hide).toHaveAttribute('aria-disabled', 'false');
+    await hide.click();
+    // focus vẫn ở nút vừa bấm (aria-disabled, không phải disabled)
+    await expect(hide).toBeFocused();
+    await expect(hide).toHaveAttribute('aria-disabled', 'true');
+    await expect(show).toHaveAttribute('aria-disabled', 'false');
+    for (const b of await page.locator('#legend button[data-type]').all()) await expect(b).toHaveAttribute('aria-pressed', 'false');
+    expect((await hiddenIds(page)).length).toBe(data.nodes.length - 1); // chỉ còn nút tổng quan
+    await expect(page.locator('#status')).toContainText('Đã ẩn tất cả');
+    // bảng cài đặt cũng bỏ chọn hết
+    await page.locator('#btn-settings').click();
+    for (const c of await page.locator('#settings input[data-type]').all()) await expect(c).not.toBeChecked();
+    await page.keyboard.press('Escape');
+
+    // chỉ xem trận đánh + danh nhân
+    await page.locator('#legend button[data-type="battle"]').click();
+    await page.locator('#legend button[data-type="person"]').click();
+    const visibleTypes = () =>
+      page.evaluate(() => [...new Set(window.__lichsu.graph.nodes.filter((n) => !n.hidden).map((n) => n.type))].sort());
+    expect(await visibleTypes()).toEqual(['battle', 'overview', 'person']);
+    await expect(hide).toHaveAttribute('aria-disabled', 'false');
+    await expect(show).toHaveAttribute('aria-disabled', 'false');
+
+    await page.reload();
+    await ready(page);
+    expect(await visibleTypes()).toEqual(['battle', 'overview', 'person']);
+    // "Hiện hết" bằng bàn phím
+    await show.focus();
+    await page.keyboard.press('Enter');
+    expect(await hiddenIds(page)).toEqual([]);
+    await expect(show).toHaveAttribute('aria-disabled', 'true');
+    for (const b of await page.locator('#legend button[data-type]').all()) await expect(b).toHaveAttribute('aria-pressed', 'true');
+    // nút đang in chìm (aria-disabled) — Playwright coi là không bấm được; ép bấm: không làm gì
+    await expect(show).toBeDisabled();
+    await show.click({ force: true });
+    expect(await hiddenIds(page)).toEqual([]);
+  });
+
   test('loại chưa có ghi chú thì nút lọc bị vô hiệu hoá', async ({ page }) => {
     await page.goto('/');
     await ready(page);

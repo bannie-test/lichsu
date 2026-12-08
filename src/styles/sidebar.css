@@ -324,3 +324,54 @@
     transition: none;
   }
 }
+
+/* ——— Chú giải: hàng tiêu đề + hai nút chọn nhanh "Hiện hết" / "Ẩn hết" ——— */
+.legend-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.legend-all {
+  display: inline-flex;
+  gap: 6px;
+  flex: none;
+}
+
+/* nhãn giấy nhỏ dán lên tờ mục lục */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: 4px 8px 5px;
+  border: 0;
+  border-radius: 3px 4px 3px 5px;
+  font: 500 0.76rem/1 var(--font-sc);
+  letter-spacing: 0.05em;
+  color: var(--ink);
+  background: var(--fibre), var(--page);
+  background-size: var(--fibre-size), auto;
+  box-shadow: var(--cut), 1px 1px 0 var(--edge), var(--contact);
+  cursor: pointer;
+  transition: transform 0.08s, box-shadow 0.08s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.chip:hover:not([aria-disabled='true']) {
+  transform: translateY(-1px);
+}
+
+.chip:active:not([aria-disabled='true']) {
+  transform: translate(1px, 1px);
+  background-color: var(--page-2);
+  box-shadow: var(--cut), 0 0 0 var(--edge), 1px 1px 1px rgb(var(--shadow-rgb) / 0.4);
+}
+
+/* đã ở trạng thái đó rồi: in chìm, vẫn giữ được focus bàn phím */
+.chip[aria-disabled='true'] {
+  opacity: 0.45;
+  box-shadow: none;
+  cursor: default;
+}
