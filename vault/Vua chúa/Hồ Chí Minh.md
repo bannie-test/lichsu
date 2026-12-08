@@ -5,6 +5,8 @@ start: 1945
 end: 1969
 role: "Chủ tịch nước Việt Nam Dân chủ Cộng hòa"
 aliases: ["Nguyễn Sinh Cung", "Nguyễn Tất Thành", "Nguyễn Ái Quốc", "Bác Hồ"]
+where: "làng Kim Liên (Nam Đàn, Nghệ An)"
+loc: [18.7, 105.55]
 ---
 Lãnh tụ của cách mạng Việt Nam, người sáng lập Đảng Cộng sản Việt Nam và Mặt trận Việt Minh, Chủ tịch nước Việt Nam Dân chủ Cộng hòa từ năm 1945 đến khi mất (2/9/1969); năm 1987 được UNESCO ra nghị quyết tôn vinh là Anh hùng giải phóng dân tộc, Nhà văn hóa kiệt xuất của Việt Nam.
 

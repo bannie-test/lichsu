@@ -3,6 +3,8 @@ type: "place"
 parent: "[[Nhà Lý]]"
 start: 1010
 aliases: ["Kinh thành Thăng Long", "Đông Đô", "Đông Kinh", "Hà Nội"]
+where: "Hoàng thành Thăng Long (Ba Đình, Hà Nội)"
+loc: [21.035, 105.84]
 ---
 Kinh đô của Đại Việt dưới các triều Lý, Trần, Lê, Mạc, do [[Lý Thái Tổ]] dời đô từ [[Hoa Lư]] về thành Đại La năm 1010; tương truyền khi thuyền vua đến dưới thành thấy rồng vàng bay lên, nên đặt tên là Thăng Long.
 

@@ -5,6 +5,9 @@ start: -700
 end: 100
 approx: true
 role: "Văn minh sông Hồng"
+where: "làng Đông Sơn bên sông Mã (Thanh Hóa)"
+where_label: "Địa điểm đặt tên"
+loc: [19.85, 105.79]
 ---
 Văn hóa thời đại đồ đồng – sắt rực rỡ ở Bắc Bộ và Bắc Trung Bộ, phát hiện năm 1924 ở làng Đông Sơn (Thanh Hóa); là nền tảng vật chất của nhà nước [[Nhà nước Văn Lang|Văn Lang]] – [[Nhà nước Âu Lạc|Âu Lạc]].
 

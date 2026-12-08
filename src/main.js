@@ -8,6 +8,7 @@ import './styles/graph.css';
 import './styles/timeline.css';
 import './styles/note.css';
 import './styles/settings.css';
+import './styles/map.css';
 import { applyPaper } from './paper/fibre.js';
 import { deckleAll } from './paper/deckle.js';
 import { mountPlateFrame } from './ui/plate-frame.js';
@@ -23,6 +24,7 @@ import { createSettings } from './data/settings.js';
 import { mountSearch } from './ui/search.js';
 import { mountSettings } from './ui/settings.js';
 import { mountTimeline } from './ui/timeline.js';
+import { mountMap } from './ui/mapview.js';
 import { formatYear } from './lib/text.js';
 import { MAX_YEAR } from './lib/types.js';
 
@@ -144,6 +146,7 @@ async function init() {
   $('btn-search').addEventListener('click', openSearch);
   if (/Mac|iPhone|iPad/.test(navigator.platform)) $('btn-search').querySelector('kbd').textContent = '⌘ K';
   document.addEventListener('keydown', (e) => {
+    if (map.isOpen()) return; // hộp bản đồ đang mở: trang phía sau trơ, phím tắt không áp dụng
     const typing = e.target.closest?.('input, textarea, select, [contenteditable="true"]');
     if (e.key.toLowerCase() === 'k' && (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey) {
       e.preventDefault();
@@ -156,7 +159,13 @@ async function init() {
   const note = mountNote($('note'), store, {
     onNavigate: (id) => select(id, 'note'),
     onClose: () => router.go(null, 'note'),
+    onMap: (id, opener) => map.open({ id, focus: id, opener }),
   });
+
+  // Bước 11: bản đồ theo thời kỳ — mở từ thanh công cụ (thời kỳ của ghi chú đang xem) hoặc từ
+  // nút "Xem trên bản đồ" trong ghi chú (chỉ ngay vị trí của ghi chú đó).
+  const map = mountMap($('map-dialog'), store, { onOpenNote: (id) => select(id, 'map') });
+  $('btn-map').addEventListener('click', () => map.open({ id: router.current().id, opener: $('btn-map') }));
 
   /** Phần đồ thị bị tấm ghi chú che (mép phải trên máy tính, đáy trên điện thoại). */
   function noteInset() {
@@ -177,7 +186,7 @@ async function init() {
       if (n) {
         // focus về đầu ghi chú khi đi từ liên kết trong ghi chú, hoặc khi ngăn kéo mục lục / tìm
         // kiếm vừa đóng lại trên điện thoại (để focus không lạc vào phần đã ẩn)
-        note.open(id, { focus: source === 'note' || (narrow() && (source === 'search' || source === 'tree')) });
+        note.open(id, { focus: source === 'note' || source === 'map' || (narrow() && (source === 'search' || source === 'tree')) });
         atlas.classList.add('has-note');
         graph.setInset(noteInset());
         if (source !== 'tree') tree.highlight(id);
@@ -212,13 +221,13 @@ async function init() {
   window.addEventListener('resize', () => graph.setInset(noteInset()));
   // Esc: đóng ngăn kéo mục lục (điện thoại) trước, rồi mới đến tấm ghi chú
   document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape' || e.defaultPrevented) return;
+    if (e.key !== 'Escape' || e.defaultPrevented || map.isOpen()) return;
     if (drawer.isOpen()) return;
     if (note.isOpen() && !e.target.closest?.('input, textarea, #settings')) router.go(null, 'key');
   });
   router.start();
 
-  Object.assign(window.__lichsu, { store, tree, drawer, graph, card, note, router, search, settings, panel, legend, timeline, ready: true });
+  Object.assign(window.__lichsu, { store, tree, drawer, graph, card, note, router, search, settings, panel, legend, timeline, map, ready: true });
 }
 
 init().catch((err) => {

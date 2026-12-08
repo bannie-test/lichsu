@@ -4,6 +4,9 @@ parent: "[[Văn hóa Đông Sơn]]"
 start: -500
 approx: true
 aliases: ["Trống đồng Ngọc Lũ"]
+where: "Ngọc Lũ (Bình Lục, Hà Nam) — nơi tìm thấy trống đồng Ngọc Lũ"
+where_label: "Hiện vật tiêu biểu"
+loc: [20.48, 106.02]
 ---
 Biểu tượng của văn hóa Đông Sơn và của văn minh Việt cổ; tiêu biểu là trống đồng Ngọc Lũ — giữa mặt trống là ngôi sao 14 cánh, xung quanh là các vành hoa văn người giã gạo, nhà sàn, chim Lạc bay.
 

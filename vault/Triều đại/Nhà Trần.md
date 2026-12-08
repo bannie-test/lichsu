@@ -4,6 +4,8 @@ parent: "[[Thời Lý – Trần – Hồ]]"
 start: 1226
 end: 1400
 aliases: ["Trần triều"]
+where: "Thăng Long (Hà Nội)"
+loc: [21.035, 105.84]
 ---
 Triều đại thành lập khi Lý Chiêu Hoàng nhường ngôi cho Trần Cảnh (cuối năm Ất Dậu, tức đầu năm 1226), trị vì 175 năm; nổi bật với ba lần đánh thắng quân xâm lược Mông – Nguyên (1258, 1285, 1287 – 1288).
 

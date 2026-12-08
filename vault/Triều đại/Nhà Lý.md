@@ -4,6 +4,8 @@ parent: "[[Thời Lý – Trần – Hồ]]"
 start: 1009
 end: 1225
 aliases: ["Lý triều", "Hậu Lý"]
+where: "Thăng Long (Hà Nội)"
+loc: [21.035, 105.84]
 ---
 Triều đại do [[Lý Thái Tổ|Lý Công Uẩn]] lập năm 1009, trị vì 216 năm qua 9 đời vua; năm 1010 dời đô từ [[Hoa Lư]] ra thành Đại La, đổi tên là [[Thăng Long]]; năm 1054 đổi quốc hiệu thành Đại Việt.
 

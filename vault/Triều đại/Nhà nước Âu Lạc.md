@@ -5,6 +5,8 @@ start: -208
 end: -179
 approx: true
 aliases: ["Âu Lạc"]
+where: "Cổ Loa (Đông Anh, Hà Nội)"
+loc: [21.115, 105.873]
 ---
 Nhà nước do Thục Phán – [[An Dương Vương]] lập nên khi hợp nhất người Âu Việt và Lạc Việt sau cuộc kháng chiến chống quân Tần; kinh đô đặt ở Phong Khê với [[Thành Cổ Loa]].
 

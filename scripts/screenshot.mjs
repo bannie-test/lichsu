@@ -284,7 +284,58 @@ const SHOTS = {
     await openNote(page, 'hung-vuong');
     await scrollNoteTo(page, '.note__where', 12);
   },
+
+  // Bản đồ thời Lý – Trần – Hồ (mở bằng nút "Bản đồ" khi đang đọc Trần Hưng Đạo): tên nước theo
+  // thời kỳ, mốc mở cõi, các dấu gom cụm; chọn Trần Hưng Đạo trong danh sách → chú thích nổi.
+  'step-11-ban-do-ly-tran': async (page) => {
+    await openNote(page, 'tran-hung-dao');
+    await openMap(page);
+    await page.locator('.maplist__item[data-pick="tran-hung-dao"]').click();
+    await settle(page, 900);
+  },
+
+  // Kháng chiến chống Mỹ: Miền Bắc – Miền Nam, giới tuyến vĩ tuyến 17, đường Trường Sơn,
+  // Hoàng Sa – Trường Sa (Việt Nam), mũi tên "châu Âu" chỉ Hội nghị Pa-ri.
+  'step-11-ban-do-chong-my': async (page) => {
+    await openMap(page);
+    await page.locator('#map-period').selectOption('khang-chien-chong-my-va-thong-nhat-dat-nuoc');
+    await settle(page, 1000);
+  },
+
+  // Thời Tây Sơn: đường hành quân thần tốc ra Bắc của vua Quang Trung (1788 – 1789).
+  'step-11-ban-do-tay-son': async (page) => {
+    await openMap(page);
+    await page.locator('#map-period').selectOption('thoi-tay-son');
+    await settle(page, 1000);
+    await page.locator('.maplist__item[data-pick="tran-ngoc-hoi-dong-da"]').click();
+    await settle(page, 900);
+  },
+
+  // Từ ghi chú Hội An bấm "Xem trên bản đồ": bản đồ Đại Việt thế kỷ XVI – XVIII, chỉ ngay Hội An;
+  // sông Gianh (ranh giới Đàng Ngoài – Đàng Trong) và các mốc mở cõi phương Nam.
+  'step-11-ban-do-tu-ghi-chu': async (page) => {
+    await openNote(page, 'hoi-an');
+    await page.locator('#note .note__map').click();
+    await page.locator('#map-dialog .mapdlg__callout').waitFor();
+    await settle(page, 1000);
+  },
+
+  // Điện thoại: bản đồ toàn màn hình; chọn trong thẻ "Danh sách" → quay về bản đồ, chú thích neo đáy.
+  'step-11-ban-do-mobile': async (page) => {
+    await openNote(page, 'tran-hung-dao');
+    await openMap(page);
+    await page.locator('.mapdlg__tabs [data-view="list"]').click();
+    await page.locator('.maplist__item[data-pick="tran-bach-dang-nam-1288"]').click();
+    await settle(page, 1100);
+  },
 };
+
+/** Mở hộp bản đồ bằng nút trên thanh công cụ và chờ nền vẽ xong. */
+async function openMap(page) {
+  await page.locator('#btn-map').click();
+  await page.locator('#map-dialog .map__marks .mk').first().waitFor();
+  await settle(page, 700);
+}
 
 /** Mở ghi chú qua địa chỉ #/n/<id> và chờ đồ thị đứng yên. */
 async function openNote(page, id) {

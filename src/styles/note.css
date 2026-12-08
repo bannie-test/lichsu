@@ -153,6 +153,21 @@
   stroke: var(--son-deep);
 }
 
+/* nút mở bản đồ thời kỳ, chỉ ngay vị trí của ghi chú (nếu có toạ độ) */
+.note__mapline {
+  margin: 9px 0 0;
+}
+
+.note__map {
+  gap: 6px;
+}
+
+.note__map .icon {
+  width: 15px;
+  height: 15px;
+  stroke: var(--son-deep);
+}
+
 /* ——— Văn bản ghi chú ——— */
 .prose {
   margin-top: 12px;

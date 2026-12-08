@@ -134,6 +134,9 @@
             <p id="plate-sub">Kéo để di chuyển · cuộn để phóng to · bấm một mảnh giấy để đọc</p>
           </hgroup>
           <div class="plate__toolbar">
+            <button class="btn plate__map" id="btn-map" type="button" aria-haspopup="dialog" aria-controls="map-dialog" title="Bản đồ theo thời kỳ">
+              <svg class="icon" aria-hidden="true"><use href="#i-map" /></svg><span class="plate__map-text">Bản đồ</span>
+            </button>
             <div class="seg" role="group" aria-label="Bố cục đồ thị">
               <button class="btn" id="btn-layout-web" type="button" aria-pressed="true">
                 <svg class="icon"><use href="#i-web" /></svg><span>Mạng lưới</span>
@@ -172,6 +175,9 @@
         <div class="timeline__track" id="timeline-track"></div>
       </footer>
     </div>
+
+    <!-- Bản đồ theo thời kỳ: vị trí tương đối của sự kiện, nhân vật, kinh đô… (dựng trong src/ui/mapview.js) -->
+    <dialog class="mapdlg" id="map-dialog" aria-labelledby="map-title"></dialog>
 
     <script type="module" src="./src/main.js"></script>
   </body>

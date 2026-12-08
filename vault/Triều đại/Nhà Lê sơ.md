@@ -4,6 +4,8 @@ parent: "[[Đại Việt thời Lê sơ]]"
 start: 1428
 end: 1527
 aliases: ["Lê sơ", "Hậu Lê"]
+where: "Đông Kinh (Thăng Long); Tây Kinh ở Lam Sơn (Thanh Hóa)"
+loc: [21.035, 105.84]
 ---
 Triều đại do [[Lê Thái Tổ|Lê Lợi]] lập năm 1428 sau mười năm kháng chiến chống quân Minh, khôi phục quốc hiệu Đại Việt, đóng đô ở Đông Kinh ([[Thăng Long]]).
 

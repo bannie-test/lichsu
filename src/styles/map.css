@@ -1,0 +1,1128 @@
+/* ——— Hộp bản đồ theo thời kỳ ———
+ * Tấm bản đồ là một tờ giấy lớn mở ra trên nền sơn then. Biển là tờ giấy màu ngọc nhạt, đất liền
+ * là giấy dó cắt theo bờ biển, dán chồng lên (có bóng đổ). Sông vẽ nét chàm, biên giới hiện nay
+ * nét mực đứt mảnh. Các dấu là mảnh giấy cùng hình, cùng màu với node trên đồ thị.
+ * Không dùng #000 / #fff: mực nâu thay đen, kem thay trắng.
+ */
+.mapdlg {
+  --sea: #c3d0c8;
+  --sea-ink: #3f5f86;
+  /* bỏ kiểu mặc định của <dialog> (nền trắng, viền, khoảng đệm) */
+  width: min(1240px, calc(100vw - 48px));
+  height: min(860px, calc(100dvh - 48px));
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  overflow: visible;
+}
+
+.mapdlg::backdrop {
+  background: rgb(36 22 15 / 0.64);
+}
+
+.mapdlg[open] {
+  animation: mapdlg-in 0.5s var(--paper-up) both;
+}
+
+.mapdlg[open]::backdrop {
+  animation: mapdlg-fade 0.3s ease-out both;
+}
+
+@keyframes mapdlg-in {
+  from {
+    opacity: 0;
+    transform: translateY(22px) rotate(-0.6deg) scale(0.985);
+  }
+}
+
+@keyframes mapdlg-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.mapdlg__sheet {
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--fibre), var(--page);
+  background-size: var(--fibre-size), auto;
+  box-shadow: var(--cut), 1px 2px 0 var(--edge), 0 3px 4px rgb(18 10 5 / 0.45), 0 22px 48px rgb(18 10 5 / 0.55);
+}
+
+/* ——— Đầu tờ: tên + chọn thời kỳ + đóng ——— */
+.mapdlg__head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  padding: 11px 12px 10px 20px;
+  border-bottom: 1px dashed rgb(var(--ink-rgb) / 0.3);
+}
+
+.mapdlg__title {
+  flex: 1 1 280px;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.mapdlg__icon {
+  width: 22px;
+  height: 22px;
+  align-self: center;
+  stroke: var(--son-deep);
+}
+
+.mapdlg__title .label {
+  font-size: 0.95rem;
+}
+
+.mapdlg__period {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mapdlg__controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.mapdlg__pick {
+  min-width: 0;
+  padding: 0 4px 0 10px;
+}
+
+/* vòng focus chỉ khi dùng bàn phím (hộp vừa mở cũng đặt focus vào ô chọn) */
+.mapdlg__pick:focus-within:not(:has(:focus-visible)) {
+  outline: none;
+}
+
+.mapdlg__select {
+  width: min(360px, 34vw);
+  min-width: 0;
+  padding: 8px 2px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.98rem;
+  cursor: pointer;
+  outline: none;
+  text-overflow: ellipsis;
+}
+
+.mapdlg__select option {
+  background: var(--page);
+  color: var(--ink);
+}
+
+.mapdlg__close .icon {
+  width: 19px;
+  height: 19px;
+}
+
+.mapdlg__tabs .btn {
+  min-height: 32px;
+  padding: 0.45em 0.8em 0.5em;
+}
+
+.mapdlg__tabs .num {
+  font-family: var(--font-body);
+  letter-spacing: 0;
+}
+
+/* ——— Thân: bản đồ + danh sách bên cạnh ——— */
+.mapdlg__body {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 330px;
+}
+
+.mapdlg__stage {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--fibre), radial-gradient(120% 100% at 60% 45%, transparent 55%, rgb(63 95 134 / 0.14) 100%), var(--sea);
+  background-size: var(--fibre-size), auto, auto;
+  /* đường cắt giữa bản đồ và tờ giấy chứa nó */
+  box-shadow: inset 2px 2px 4px rgb(var(--shadow-rgb) / 0.3), inset 0 0 0 1px rgb(var(--shadow-rgb) / 0.5);
+}
+
+.mapdlg__stage:focus {
+  outline: none;
+}
+
+.mapdlg__stage:focus-visible {
+  outline: 2px dashed var(--ink);
+  outline-offset: -6px;
+}
+
+/* vân giấy phủ lên cả đất lẫn biển (để đất liền cũng là giấy thật, không phải mảng màu phẳng) */
+.mapdlg__stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: var(--fibre);
+  background-size: var(--fibre-size);
+  mix-blend-mode: multiply;
+  opacity: 0.55;
+}
+
+.map {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.map:active {
+  cursor: grabbing;
+}
+
+/* nền: đất liền là mảnh giấy dó, bóng đổ ấm lệch xuống-phải */
+.map__shadow {
+  fill: rgb(var(--shadow-rgb) / 0.34);
+}
+
+.map__land {
+  fill: var(--page);
+  stroke: rgb(var(--ink-rgb) / 0.62);
+  stroke-width: 0.9;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.map__lakes,
+.map__sea {
+  fill: var(--sea);
+}
+
+.map__lakes {
+  stroke: rgb(var(--ink-rgb) / 0.35);
+  stroke-width: 0.6;
+  vector-effect: non-scaling-stroke;
+}
+
+.map__rivers {
+  fill: none;
+  stroke: rgb(63 95 134 / 0.5);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.map__borders {
+  fill: none;
+  stroke: rgb(var(--ink-rgb) / 0.42);
+  stroke-width: 1;
+  stroke-dasharray: 5 3.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.map__overlay,
+.map__overlay * {
+  pointer-events: none;
+}
+
+/* hai quần đảo của Việt Nam: viền nét đứt son + tên */
+.map__arch {
+  fill: rgb(168 67 46 / 0.05);
+  stroke: var(--son-deep);
+  stroke-width: 1.3;
+  stroke-dasharray: 6 4;
+  vector-effect: non-scaling-stroke;
+}
+
+.map__islet {
+  fill: var(--page);
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+
+/* ——— Nhãn: chữ in trên giấy, viền giấy để nổi lên trên nét vẽ ——— */
+.lbl {
+  font-family: var(--font-body);
+  fill: var(--ink);
+  paint-order: stroke;
+  stroke: var(--page);
+  stroke-width: 3.2px;
+  stroke-linejoin: round;
+}
+
+.lbl--realm {
+  font-family: var(--font-sc);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  fill: var(--son-deep);
+  stroke-width: 4px;
+}
+
+.lbl--polity {
+  font-family: var(--font-sc);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  fill: rgb(var(--ink-rgb) / 0.74);
+}
+
+.lbl--region {
+  font-size: 14px;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  fill: rgb(var(--ink-rgb) / 0.86);
+}
+
+.lbl--people {
+  font-size: 14px;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  fill: var(--sim);
+}
+
+.lbl--river {
+  font-size: 12.5px;
+  font-style: italic;
+  letter-spacing: 0.05em;
+  fill: var(--sea-ink);
+}
+
+/* tên biển, vịnh in thẳng lên giấy biển, không cần viền */
+.lbl--sea,
+.lbl--bay {
+  font-family: var(--font-sc);
+  font-weight: 500;
+  fill: rgb(63 95 134 / 0.82);
+  stroke: none;
+}
+
+.lbl--sea {
+  font-size: 18px;
+  letter-spacing: 0.3em;
+}
+
+.lbl--bay {
+  font-size: 13px;
+  letter-spacing: 0.14em;
+}
+
+.lbl--arch {
+  font-size: 13px;
+  font-style: italic;
+  font-weight: 400;
+  fill: var(--son-deep);
+}
+
+.lbl--line {
+  font-size: 13px;
+  font-style: italic;
+  font-weight: 400;
+  fill: var(--son-deep);
+}
+
+.lbl__sub {
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0;
+  fill: rgb(var(--ink-rgb) / 0.78);
+}
+
+/* ——— Đường vẽ thêm: ranh giới (nét son đứt), hành quân (nét son đậm), đường mòn (chấm lá tre) ——— */
+.ln {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ln--line {
+  stroke: var(--son-deep);
+  stroke-width: 2.4;
+  stroke-dasharray: 8 4.5;
+}
+
+.ln--route {
+  stroke: var(--son);
+  stroke-width: 3;
+  filter: drop-shadow(1px 1.5px 0 rgb(var(--shadow-rgb) / 0.35));
+}
+
+.ln__head {
+  fill: var(--son);
+}
+
+.ln--trail {
+  stroke: var(--la);
+  stroke-width: 3.2;
+  stroke-dasharray: 0.1 6;
+}
+
+/* ——— Mốc mở cõi: chấm son ven biển + thẻ năm ——— */
+.ms__lead {
+  fill: none;
+  stroke: rgb(var(--ink-rgb) / 0.55);
+  stroke-width: 1;
+}
+
+.ms__dot {
+  fill: var(--son);
+  stroke: var(--core);
+  stroke-width: 1.3;
+}
+
+.ms__tag {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-style: italic;
+  fill: var(--ink);
+  paint-order: stroke;
+  stroke: var(--page);
+  stroke-width: 3.2px;
+  stroke-linejoin: round;
+}
+
+.ms__year {
+  font-style: normal;
+  font-weight: 700;
+  fill: var(--son-deep);
+}
+
+/* ——— Dấu: mảnh giấy cắt theo loại ——— */
+.mk {
+  cursor: pointer;
+}
+
+.mk__shadow {
+  fill: rgb(var(--shadow-rgb) / 0.45);
+}
+
+.mk__paper {
+  stroke: var(--ink);
+  stroke-width: 1.15;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  transition: translate 0.12s;
+}
+
+.mk:hover .mk__paper {
+  translate: -0.6px -1.4px;
+}
+
+.mk--ctx .mk__paper {
+  fill-opacity: 0.45;
+  stroke: rgb(var(--ink-rgb) / 0.8);
+  stroke-dasharray: 2.4 1.8;
+}
+
+.mk--ctx .mk__shadow {
+  opacity: 0.4;
+}
+
+.mk__ring {
+  fill: rgb(224 169 60 / 0.42);
+  stroke: var(--son-deep);
+  stroke-width: 1.6;
+  stroke-dasharray: 4 3;
+}
+
+/* cụm: đĩa giấy, viền màu của dấu đứng đầu cụm, số ở giữa */
+.mk__disc {
+  fill: var(--page);
+  stroke-width: 3;
+}
+
+.mk__count {
+  font: 700 12.5px var(--font-body);
+  fill: var(--ink);
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.mk--cluster:hover .mk__disc {
+  fill: var(--page-2);
+}
+
+/* dấu nằm ngoài khung nhìn: mũi tên son trên mép khung */
+.mk__edge-hit {
+  fill: rgb(239 226 198 / 0.01);
+}
+
+.mk__arrow {
+  fill: var(--son-deep);
+  stroke: var(--core);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+
+.mk__edge-label {
+  font: italic 400 12.5px var(--font-body);
+  fill: var(--son-deep);
+  paint-order: stroke;
+  stroke: var(--page);
+  stroke-width: 3.2px;
+  stroke-linejoin: round;
+}
+
+.mk--edge:hover .mk__edge-label {
+  text-decoration: underline;
+}
+
+/* tên cạnh dấu — phải trùng phông với FONT_MARK trong mapview.js (dùng để đo chữ) */
+.mk__label {
+  font: 700 12.5px var(--font-body);
+  fill: var(--ink);
+  paint-order: stroke;
+  stroke: var(--page);
+  stroke-width: 3.4px;
+  stroke-linejoin: round;
+  cursor: pointer;
+}
+
+.mk__label.is-sel {
+  fill: var(--son-deep);
+}
+
+.mk__label--ctx {
+  font-style: italic;
+  font-weight: 400;
+  fill: rgb(var(--ink-rgb) / 0.72);
+}
+
+/* ——— Các nút trên bản đồ ——— */
+.mapdlg__zoom {
+  position: absolute;
+  z-index: 2;
+  left: 14px;
+  top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mapdlg__loading {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 20px;
+  text-align: center;
+  font-style: italic;
+  color: rgb(var(--ink-rgb) / 0.8);
+}
+
+.mapdlg__scale {
+  position: absolute;
+  z-index: 2;
+  left: 14px;
+  bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 3px 8px 4px;
+  border-radius: 2px 3px 2px 3px;
+  background: rgb(239 226 198 / 0.82);
+  box-shadow: 0 0 0 1px rgb(var(--shadow-rgb) / 0.25);
+  font-size: 0.8rem;
+  pointer-events: none;
+}
+
+.mapdlg__scale-bar {
+  height: 6px;
+  border: 1.5px solid var(--ink);
+  border-top: 0;
+}
+
+/* ô nhỏ Hoàng Sa – Trường Sa: mẩu giấy dán ở góc, bấm để phóng tới */
+.mapdlg__inset {
+  position: absolute;
+  z-index: 2;
+  right: 14px;
+  bottom: 14px;
+  width: 136px;
+  display: grid;
+  gap: 3px;
+  padding: 5px 5px 5px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--fibre), var(--page);
+  background-size: var(--fibre-size), auto;
+  box-shadow: var(--cut), 1px 2px 0 var(--edge), var(--contact), var(--cast-sm);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  rotate: 0.8deg;
+  transition: transform 0.08s;
+}
+
+.mapdlg__inset:hover {
+  transform: translateY(-1px);
+}
+
+.mapdlg__inset:active {
+  transform: translate(1px, 2px);
+}
+
+.map--inset {
+  position: static;
+  width: 100%;
+  height: auto;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgb(var(--shadow-rgb) / 0.45);
+  cursor: inherit;
+}
+
+.mapdlg__inset-cap {
+  font-size: 0.72rem;
+  font-style: italic;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.mapdlg__inset-cap span {
+  display: block;
+  font-style: normal;
+  font-weight: 700;
+  color: var(--son-deep);
+}
+
+/* ——— Chú thích nổi: thẻ giấy nhỏ bên cạnh dấu ——— */
+.mapdlg__callout {
+  position: absolute;
+  z-index: 3;
+  width: 292px;
+  max-height: calc(100% - 20px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 12px 16px 16px;
+  rotate: -0.35deg;
+  animation: callout-in 0.24s var(--pop) both;
+  scrollbar-width: thin;
+}
+
+@keyframes callout-in {
+  from {
+    opacity: 0;
+    scale: 0.92;
+  }
+}
+
+.callout__close {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 30px;
+  height: 30px;
+}
+
+.callout__close .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.callout__type {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-right: 34px;
+  font-size: 0.8rem;
+}
+
+.callout__type .type-icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  overflow: visible;
+}
+
+.callout__ctx {
+  font-family: var(--font-body);
+  font-style: italic;
+  letter-spacing: 0;
+}
+
+.callout__title {
+  margin: 5px 0 2px;
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.callout__years {
+  margin: 0;
+  font-size: 0.92rem;
+}
+
+.callout__where {
+  display: flex;
+  gap: 6px;
+  margin: 8px 0 0;
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+
+.callout__where .label {
+  margin-right: 3px;
+  font-size: 0.74rem;
+}
+
+.callout__pin {
+  width: 15px;
+  height: 15px;
+  margin-top: 2px;
+  stroke: var(--son-deep);
+}
+
+.callout__sum {
+  margin: 8px 0 12px;
+  font-size: 0.92rem;
+  line-height: 1.42;
+  color: rgb(var(--ink-rgb) / 0.9);
+}
+
+.callout__open {
+  min-height: 34px;
+  text-decoration: none;
+}
+
+.callout__list {
+  list-style: none;
+  display: grid;
+  gap: 1px;
+  margin: 8px -6px 0;
+  padding: 0;
+}
+
+.callout__pick {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 6px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.93rem;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+}
+
+.callout__pick:hover {
+  background: rgb(var(--ink-rgb) / 0.07);
+}
+
+.callout__pick .type-icon,
+.maplist .type-icon {
+  width: 18px;
+  height: 18px;
+  overflow: visible;
+}
+
+.callout__pick .num {
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+
+/* ——— Danh sách bên cạnh ——— */
+.mapdlg__side {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 12px 14px 22px 16px;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--ink-rgb) / 0.35) transparent;
+}
+
+.maplegend {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0 0 12px;
+  padding: 0 0 10px;
+  border-bottom: 1px dashed rgb(var(--ink-rgb) / 0.25);
+  font-size: 0.84rem;
+}
+
+.maplegend li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.maplegend .type-icon {
+  width: 15px;
+  height: 15px;
+  overflow: visible;
+}
+
+.maplegend__disc {
+  display: inline-grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: var(--page);
+  box-shadow: inset 0 0 0 2px var(--son), 1px 1px 1px rgb(var(--shadow-rgb) / 0.4);
+  font: 700 0.66rem/1 var(--font-body);
+}
+
+.mapdlg__sec {
+  margin: 0 0 14px;
+}
+
+.mapdlg__sec-title {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0 0 6px;
+  font-size: 0.9rem;
+}
+
+.mapdlg__sec-title .num,
+.mapdlg__sec summary .num {
+  font-family: var(--font-body);
+  font-size: 0.86rem;
+  letter-spacing: 0;
+}
+
+.mapdlg__hint,
+.mapdlg__empty {
+  margin: 0 0 6px;
+  font-size: 0.85rem;
+  font-style: italic;
+  color: rgb(var(--ink-rgb) / 0.74);
+}
+
+.maplist {
+  list-style: none;
+  display: grid;
+  gap: 1px;
+  margin: 0 -6px;
+  padding: 0;
+}
+
+.maplist__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  border-radius: 3px;
+  transition: background-color 0.15s;
+}
+
+.maplist__row:hover {
+  background: rgb(var(--ink-rgb) / 0.05);
+}
+
+.maplist__row:has(> [aria-current='true']) {
+  background: rgb(224 169 60 / 0.3);
+  box-shadow: inset 3px 0 0 var(--son);
+}
+
+.maplist__item {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 8px;
+  width: 100%;
+  min-height: 34px;
+  padding: 6px 4px 3px 8px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.95rem;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+}
+
+.maplist__item:focus-visible,
+.maplist__open:focus-visible {
+  outline-offset: -2px;
+}
+
+.maplist__title {
+  font-weight: 500;
+}
+
+.maplist__years {
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.maplist__open {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin: 2px 2px 0 0;
+  border-radius: 3px;
+  color: var(--son-deep);
+}
+
+.maplist__open:hover {
+  background: rgb(var(--ink-rgb) / 0.09);
+}
+
+.maplist__where {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 0 10px 6px 34px;
+  font-size: 0.8rem;
+  line-height: 1.3;
+  color: rgb(var(--ink-rgb) / 0.76);
+}
+
+.maplist__where .label {
+  margin-right: 3px;
+  font-size: 0.7rem;
+}
+
+.maplist__row.is-ctx .maplist__title {
+  font-style: italic;
+  font-weight: 400;
+}
+
+.mapdlg__sec > summary {
+  padding: 4px 0;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.maplist--plain {
+  margin: 4px 0 0;
+}
+
+.maplist--plain li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+  padding: 3px 6px;
+  font-size: 0.9rem;
+}
+
+.maplist--plain a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.maplist--plain a:hover span {
+  text-decoration: underline;
+}
+
+.maplist--plain .type-icon {
+  width: 15px;
+  height: 15px;
+}
+
+.maplist__where-inline {
+  width: 100%;
+  padding-left: 22px;
+  font-size: 0.78rem;
+  font-style: italic;
+  color: rgb(var(--ink-rgb) / 0.68);
+}
+
+.mapdlg__notes {
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: rgb(var(--ink-rgb) / 0.92);
+}
+
+.mapdlg__notes > p {
+  margin: 6px 0;
+}
+
+.mapdlg__notes ul {
+  margin: 6px 0;
+  padding-left: 1.2em;
+}
+
+.mapdlg__notes li {
+  margin: 4px 0;
+}
+
+.mapdlg__notes a {
+  color: var(--son-deep);
+}
+
+.mapdlg__src-title {
+  margin: 12px 0 0;
+  font-size: 0.8rem;
+}
+
+/* ——— Nút mở bản đồ trên thanh công cụ của tờ đồ thị ——— */
+.plate__map .icon {
+  width: 19px;
+  height: 19px;
+}
+
+/* ——— Màn hình hẹp: bản đồ chiếm cả màn hình; bản đồ / danh sách chuyển bằng thẻ ——— */
+@media (max-width: 860px) {
+  .mapdlg {
+    width: 100vw;
+    height: 100dvh;
+    margin: 0;
+  }
+
+  .mapdlg[open] {
+    animation-name: mapdlg-up;
+  }
+
+  @keyframes mapdlg-up {
+    from {
+      transform: translateY(40px);
+      opacity: 0;
+    }
+  }
+
+  .mapdlg__sheet {
+    border-radius: 0;
+  }
+
+  /* hàng trên: ô chọn thời kỳ (rộng hết cỡ) + nút đóng; hàng dưới: hai thẻ Bản đồ / Danh sách */
+  .mapdlg__head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'pick close'
+      'tabs tabs';
+    gap: 8px;
+    padding: 8px 8px 8px 10px;
+  }
+
+  /* tên hộp chỉ giữ cho trình đọc màn hình: ô chọn đã ghi tên thời kỳ */
+  .mapdlg__title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .mapdlg__controls {
+    display: contents;
+  }
+
+  .mapdlg__pick {
+    grid-area: pick;
+  }
+
+  .mapdlg__select {
+    width: 100%;
+  }
+
+  .mapdlg__close {
+    grid-area: close;
+  }
+
+  .mapdlg__tabs {
+    grid-area: tabs;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .mapdlg__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mapdlg__body[data-view='map'] .mapdlg__side,
+  .mapdlg__body[data-view='list'] .mapdlg__stage {
+    display: none;
+  }
+
+  .mapdlg__zoom {
+    left: 10px;
+    top: 10px;
+    gap: 6px;
+  }
+
+  .mapdlg__inset {
+    right: 10px;
+    bottom: 10px;
+    width: 106px;
+  }
+
+  .mapdlg__scale {
+    left: 10px;
+    bottom: 10px;
+  }
+
+  /* chú thích nổi thành tấm thẻ neo ở đáy bản đồ */
+  .mapdlg__callout.is-docked {
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    width: auto;
+    max-height: 56%;
+    rotate: none;
+  }
+
+  .plate__map-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .plate__map {
+    width: 38px;
+    padding: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mapdlg[open],
+  .mapdlg[open]::backdrop,
+  .mapdlg__callout {
+    animation: none;
+  }
+
+  .mk__paper {
+    transition: none;
+  }
+}

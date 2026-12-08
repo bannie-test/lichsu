@@ -4,6 +4,8 @@ parent: "[[Thời tiền sử]]"
 start: -400000
 approx: true
 role: "Dấu tích người tối cổ"
+where: "núi Đọ (Thiệu Hóa – Đông Sơn, Thanh Hóa)"
+loc: [19.86, 105.74]
 ---
 Di chỉ khảo cổ ở núi Đọ (Thanh Hóa), phát hiện năm 1960, với nhiều công cụ đá ghè đẽo thô sơ — được coi là dấu tích hoạt động của người tối cổ trên đất Việt Nam.
 

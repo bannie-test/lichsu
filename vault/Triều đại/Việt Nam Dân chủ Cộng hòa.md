@@ -4,6 +4,9 @@ parent: "[[Kháng chiến chống thực dân Pháp]]"
 start: 1945
 end: 1976
 aliases: ["VNDCCH", "Nước Việt Nam Dân chủ Cộng hòa"]
+where: "Hà Nội"
+where_label: "Thủ đô"
+loc: [21.037, 105.834]
 ---
 Nhà nước dân chủ nhân dân đầu tiên ở Đông Nam Á, ra đời ngày 2/9/1945 khi Chủ tịch [[Hồ Chí Minh]] đọc Tuyên ngôn độc lập tại Quảng trường Ba Đình, thủ đô Hà Nội ([[Thăng Long]]).
 

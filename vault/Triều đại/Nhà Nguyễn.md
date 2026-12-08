@@ -4,6 +4,8 @@ parent: "[[Việt Nam thời Nguyễn]]"
 start: 1802
 end: 1945
 aliases: ["Triều Nguyễn", "Nguyễn triều"]
+where: "Phú Xuân – Huế"
+loc: [16.47, 107.578]
 ---
 Triều đại quân chủ cuối cùng của Việt Nam, do [[Gia Long|Nguyễn Ánh]] lập năm 1802, đóng đô ở [[Phú Xuân|Huế]], trải 13 đời vua trong 143 năm.
 

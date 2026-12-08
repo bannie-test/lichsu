@@ -6,6 +6,9 @@ end: 1300
 year: 1285
 role: "Quốc công Tiết chế"
 aliases: ["Trần Quốc Tuấn", "Hưng Đạo đại vương"]
+where: "Vạn Kiếp (Chí Linh, Hải Dương)"
+where_label: "Thái ấp, căn cứ"
+loc: [21.09, 106.39]
 ---
 Trần Quốc Tuấn, Hưng Đạo đại vương — Quốc công Tiết chế, tổng chỉ huy quân đội Đại Việt trong hai cuộc kháng chiến chống Nguyên (1285, 1287 – 1288), tác giả [[Hịch tướng sĩ]] và các binh thư.
 

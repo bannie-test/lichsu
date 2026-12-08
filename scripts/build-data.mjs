@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 /**
  * Dựng dữ liệu: vault/ (Obsidian) → public/data/graph.json
+ *               Natural Earth → public/data/basemap.json (nền cho hộp bản đồ)
  *   node scripts/build-data.mjs [--quiet] [--allow-errors]
  * Thất bại (exit 1) nếu vault có lỗi cấu trúc: liên kết hỏng, thiếu cha, kiểu sai...
  */
 import { mkdir, writeFile } from 'node:fs/promises';
 import { readVault, buildGraph } from './lib/vault.mjs';
+import { buildBasemap } from './lib/basemap.mjs';
 import { TYPES, TYPE_ORDER, MAX_YEAR } from '../src/lib/types.js';
 
 const args = new Set(process.argv.slice(2));
@@ -35,10 +37,14 @@ const graph = {
 
 await mkdir('public/data', { recursive: true });
 await writeFile('public/data/graph.json', JSON.stringify(graph));
+const basemap = await buildBasemap();
+await writeFile('public/data/basemap.json', JSON.stringify(basemap));
 
 if (!quiet) {
   const count = Object.fromEntries(TYPE_ORDER.map((t) => [TYPES[t].label, nodes.filter((n) => n.type === t).length]));
   const kinds = links.reduce((a, l) => ((a[l.kind] = (a[l.kind] || 0) + 1), a), {});
   console.log(`✓ public/data/graph.json — ${nodes.length} node, ${links.length} cạnh`, kinds);
   console.table(count);
+  const located = nodes.filter((n) => n.loc).length;
+  console.log(`✓ public/data/basemap.json — ${basemap.width}×${basemap.height}, ${(JSON.stringify(basemap).length / 1024).toFixed(0)} KB · ${located}/${nodes.length} ghi chú có toạ độ`);
 }

@@ -4,6 +4,8 @@ parent: "[[Nhà nước Văn Lang]]"
 start: -218
 end: -208
 approx: true
+where: "vùng núi rừng và trung du phía Bắc (đất Tây Âu – Lạc Việt)"
+where_label: "Địa bàn"
 ---
 Cuộc kháng chiến của người Lạc Việt và Âu Việt chống quân Tần do Đồ Thư chỉ huy tràn xuống phương Nam; người Việt rút vào rừng, bầu Thục Phán làm tướng, đánh du kích suốt nhiều năm và giết được Đồ Thư.
 

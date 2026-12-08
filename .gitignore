@@ -11,3 +11,4 @@ vault/.obsidian/cache
 
 # sinh ra từ vault bởi scripts/build-data.mjs
 public/data/graph.json
+public/data/basemap.json

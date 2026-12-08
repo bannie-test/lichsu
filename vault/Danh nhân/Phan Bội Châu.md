@@ -6,6 +6,8 @@ end: 1940
 year: 1905
 role: "Nhà yêu nước"
 aliases: ["Phan Sào Nam"]
+where: "Đan Nhiễm (Nam Đàn, Nghệ An)"
+loc: [18.7, 105.52]
 ---
 Nhà yêu nước tiêu biểu đầu thế kỷ XX, lập Duy Tân hội (1904), khởi xướng [[Phong trào Đông Du]] đưa thanh niên sang Nhật học, sau lập Việt Nam Quang phục hội (1912) theo đường lối bạo động.
 

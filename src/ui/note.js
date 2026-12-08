@@ -150,7 +150,7 @@ function localGraph(store, n) {
 
 // —————————————————————————— tấm ghi chú
 
-export function mountNote(el, store, { onNavigate, onClose } = {}) {
+export function mountNote(el, store, { onNavigate, onClose, onMap } = {}) {
   el.hidden = false; // ẩn/hiện bằng lớp .is-open để có hoạt ảnh trượt vào
   el.setAttribute('aria-labelledby', 'note-title');
   let current = null;
@@ -186,6 +186,10 @@ export function mountNote(el, store, { onNavigate, onClose } = {}) {
       (n.aliases?.length ? `<p class="note__aka"><span class="label">Còn gọi</span> ${n.aliases.map((a) => `<i>${escapeHtml(a)}</i>`).join(', ')}</p>` : '') +
       (n.where
         ? `<p class="note__where">${inkIcon('pin', 'icon note__pin')}<span class="label">${escapeHtml(whereLabel(n))}</span> <span>${escapeHtml(n.where)}</span></p>`
+        : '') +
+      (onMap
+        ? `<p class="note__mapline"><button class="chip note__map" type="button" data-map="${n.id}">${inkIcon(n.loc ? 'pin' : 'map')}` +
+          `<span>${n.loc ? 'Xem trên bản đồ' : 'Bản đồ thời kỳ'}</span></button></p>`
         : '') +
       `<div class="note__body prose">${n.html}</div>` +
       sourcesSection(n) +
@@ -233,6 +237,11 @@ export function mountNote(el, store, { onNavigate, onClose } = {}) {
   el.addEventListener('click', (e) => {
     if (e.target.closest('.note__close')) {
       onClose?.();
+      return;
+    }
+    const mapBtn = e.target.closest('[data-map]');
+    if (mapBtn) {
+      onMap?.(mapBtn.dataset.map, mapBtn);
       return;
     }
     // số trích dẫn [n] → mục nguồn tương ứng; ↩ → về chỗ trích dẫn đầu tiên
