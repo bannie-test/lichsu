@@ -10,6 +10,68 @@ import { TYPES, PARENT_RULES, MAX_YEAR } from '../../src/lib/types.js';
 // Ký tự Obsidian không cho phép trong tên tệp
 const FORBIDDEN = /[*"\\/<>:|?#^[\]]/;
 const marked = new Marked({ gfm: true, breaks: false });
+marked.use({
+  renderer: {
+    // trong tấm ghi chú, tên ghi chú đã là h2 → "## Mục" của bài viết thành h3, "### …" thành h4
+    heading({ tokens, depth }) {
+      const level = Math.min(6, depth + 1);
+      return `<h${level}>${this.parser.parseInline(tokens)}</h${level}>\n`;
+    },
+    // liên kết ra ngoài (nguồn web): mở thẻ mới, không mang theo trang hiện tại (noopener), báo trước
+    // cho trình đọc màn hình. Liên kết nội bộ ([[wikilink]]) đã thành HTML trước khi tới đây.
+    link({ href, title, tokens }) {
+      if (!/^https?:\/\//i.test(href)) return false;
+      const t = title ? ` title="${escapeHtml(title)}"` : '';
+      return (
+        `<a class="ext" href="${escapeHtml(href)}"${t} target="_blank" rel="noopener noreferrer">` +
+        `${this.parser.parseInline(tokens)}<span class="visually-hidden"> (mở trong thẻ mới)</span></a>`
+      );
+    },
+  },
+});
+
+// Bảng số liệu: bọc trong vùng cuộn ngang (tấm ghi chú hẹp) — vùng cuộn phải nhận được focus
+// bàn phím để người không dùng chuột vẫn cuộn được.
+const wrapTables = (html) =>
+  html
+    .replace(/<table>/g, '<div class="prose__table" role="region" tabindex="0" aria-label="Bảng số liệu"><table>')
+    .replace(/<\/table>/g, '</table></div>');
+
+// —— Chú thích nguồn kiểu Obsidian ——
+// Trong bài:      … năm 938[^toanthu].
+// Cuối bài:       [^toanthu]: Ngô Sĩ Liên…, *Đại Việt sử ký toàn thư*, Bản kỷ, quyển 1.
+// Định nghĩa có thể dài nhiều dòng: các dòng sau thụt vào ≥ 2 dấu cách (hoặc tab).
+// Số thứ tự [1], [2]… đánh theo lần trích dẫn đầu tiên trong bài.
+const FN_DEF = /^\[\^([^\]\s]+)\]:[ \t]?(.*)$/;
+export const FN_REF = /\[\^([^\]\s]+)\]/g;
+
+/** Tách các định nghĩa chú thích khỏi thân bài: { text, defs: Map(id → văn bản), dupes }. */
+export function splitFootnotes(body) {
+  const defs = new Map();
+  const dupes = [];
+  const keep = [];
+  let cur = null;
+  for (const line of String(body).split('\n')) {
+    const m = FN_DEF.exec(line);
+    if (m) {
+      cur = m[1];
+      if (defs.has(cur)) dupes.push(cur);
+      defs.set(cur, m[2].trim());
+      continue;
+    }
+    if (cur && /^( {2,}|\t)\S/.test(line)) {
+      defs.set(cur, `${defs.get(cur)} ${line.trim()}`.trim());
+      continue;
+    }
+    cur = null;
+    keep.push(line);
+  }
+  return { text: keep.join('\n').trim(), defs, dupes };
+}
+
+// Toạ độ: [vĩ độ, kinh độ] (độ thập phân, như Google Maps). Kiểm tra cả việc đảo nhầm thứ tự.
+const validLoc = (v) =>
+  Array.isArray(v) && v.length === 2 && v.every((x) => typeof x === 'number' && Number.isFinite(x)) && Math.abs(v[0]) <= 75 && Math.abs(v[1]) <= 180;
 
 async function walk(dir) {
   const out = [];
@@ -151,28 +213,56 @@ export function buildGraph(notes) {
     if (val < lo || val > hi) warnings.push(`${n.title}: năm ${val} nằm ngoài khoảng của cha "${p.title}" (${p.start}–${p.end})`);
   }
 
-  // —— 4. Nội dung: wikilink → HTML, tóm tắt, liên kết tham chiếu
+  // —— 4. Nội dung: wikilink → HTML, chú thích nguồn, tóm tắt, liên kết tham chiếu
   for (const n of notes) {
     if (!TYPES[n.type]) continue;
     const refs = new Set();
-    const md = n.body.replace(WIKILINK_RE, (raw, target, heading, label) => {
-      const t = byTitle.get(target.trim());
-      const text = escapeHtml((label || target).trim());
-      if (!t) {
-        errors.push(`${n.file}: liên kết hỏng [[${target.trim()}]]`);
-        return `<span class="wikilink is-missing">${text}</span>`;
+    // countRef = false: liên kết trong mục nguồn (vd. tới [[Đại Việt sử ký toàn thư]]) vẫn bấm
+    // được nhưng không thành cạnh đồ thị — nếu không, cuốn sử được trích nhiều nhất sẽ thành
+    // "trung tâm" giả của cả đồ thị.
+    const linkify = (md, countRef) =>
+      md.replace(WIKILINK_RE, (raw, target, heading, label) => {
+        const t = byTitle.get(target.trim());
+        const text = escapeHtml((label || target).trim());
+        if (!t) {
+          errors.push(`${n.file}: liên kết hỏng [[${target.trim()}]]`);
+          return `<span class="wikilink is-missing">${text}</span>`;
+        }
+        if (countRef && t !== n) refs.add(t.id);
+        return `<a class="wikilink" href="#/n/${t.id}" data-id="${t.id}">${text}</a>`;
+      });
+
+    const { text, defs, dupes } = splitFootnotes(n.body);
+    for (const d of dupes) errors.push(`${n.file}: nguồn [^${d}] được định nghĩa hai lần`);
+    const order = new Map(); // id chú thích → số thứ tự
+    const md = linkify(text, true).replace(FN_REF, (raw, id) => {
+      if (!defs.has(id)) {
+        errors.push(`${n.file}: trích dẫn [^${id}] chưa có dòng nguồn tương ứng`);
+        return '';
       }
-      if (t !== n) refs.add(t.id);
-      return `<a class="wikilink" href="#/n/${t.id}" data-id="${t.id}">${text}</a>`;
+      if (!order.has(id)) order.set(id, order.size + 1);
+      const k = order.get(id);
+      return `<sup class="fn"><a class="fn-ref" href="#/n/${n.id}" data-fn="${k}" aria-label="Nguồn ${k}">${k}</a></sup>`;
     });
-    n.html = marked.parse(md).trim();
-    const para = n.body.split(/\n\s*\n/).find((p) => {
+    for (const [id, def] of defs) {
+      if (!order.has(id)) errors.push(`${n.file}: nguồn [^${id}] không được trích dẫn ở đâu trong bài`);
+      if (!def) errors.push(`${n.file}: nguồn [^${id}] để trống`);
+    }
+    n.html = wrapTables(marked.parse(md).trim());
+    n.sources = [...order.keys()].map((id) => marked.parseInline(linkify(defs.get(id), false)).trim());
+
+    const para = text.split(/\n\s*\n/).find((p) => {
       const s = p.trim();
       return s && !/^([-*>#|]|\d+\.)/.test(s);
     });
-    n.summary = para ? stripWikilinks(para).replace(/\s+/g, ' ').trim() : '';
+    n.summary = para ? stripWikilinks(para).replace(FN_REF, '').replace(/\s+/g, ' ').trim() : '';
     if (n.summary.length < 20) errors.push(`${n.file}: thiếu đoạn tóm tắt (đoạn văn đầu tiên)`);
     n.refs = [...refs];
+
+    // vị trí: `where` (chữ) + `loc` ([vĩ độ, kinh độ]) để đặt lên bản đồ
+    const d = n.data;
+    if (d.loc != null && !validLoc(d.loc)) errors.push(`${n.file}: loc phải là [vĩ độ, kinh độ], đang là ${JSON.stringify(d.loc)}`);
+    if (d.loc != null && !d.where) errors.push(`${n.file}: có loc thì cần where (tên nơi chốn)`);
   }
 
   // —— 5. Cạnh: cha-con, kế tiếp (vua nối ngôi / thời kỳ nối nhau), tham chiếu
@@ -240,6 +330,10 @@ export function buildGraph(notes) {
     if (Array.isArray(d.aliases) && d.aliases.length) node.aliases = d.aliases.map(String);
     if (d.short) node.short = String(d.short).normalize('NFC');
     if (Array.isArray(d.tags) && d.tags.length) node.tags = d.tags.map(String);
+    if (n.sources.length) node.sources = n.sources;
+    if (d.where) node.where = String(d.where).normalize('NFC');
+    if (d.where_label) node.whereLabel = String(d.where_label).normalize('NFC');
+    if (validLoc(d.loc)) node.loc = d.loc.map((x) => Math.round(x * 1000) / 1000);
     if (n.prev) node.prev = n.prev;
     if (n.next) node.next = n.next;
     return node;

@@ -253,7 +253,60 @@ const SHOTS = {
     await page.locator('#legend button[data-type="event"]').click();
     await settle(page, 400);
   },
+
+  // Ghi chú Hùng Vương: dòng kinh đô, bảng 18 đời theo thế phả, số trích dẫn [n] trong bài.
+  'step-10-hung-vuong': async (page) => {
+    await openNote(page, 'hung-vuong');
+    await scrollNoteTo(page, '.prose__table', 150);
+  },
+
+  // Bấm một số trích dẫn: tấm ghi chú cuộn xuống mục "Nguồn tham khảo", nguồn tương ứng sáng lên.
+  'step-10-nguon-tham-khao': async (page) => {
+    await openNote(page, 'hung-vuong');
+    await page.locator('.note__body a.fn-ref[data-fn="10"]').first().click();
+    await settle(page, 450);
+  },
+
+  // Thời kỳ chống "Chiến tranh cục bộ": đầu ghi chú — dòng "Địa bàn", tóm tắt có số trích dẫn,
+  // mục "Tính chất và mục đích của Mỹ".
+  'step-10-chien-tranh-cuc-bo': async (page) => {
+    await openNote(page, 'chong-chien-luoc-chien-tranh-cuc-bo-1965-1968');
+  },
+
+  // … và bảng các cuộc phản công của Mỹ: quân số, vũ khí, kết quả — mỗi số liệu có nguồn.
+  'step-10-bang-phan-cong': async (page) => {
+    await openNote(page, 'chong-chien-luoc-chien-tranh-cuc-bo-1965-1968');
+    await scrollNoteTo(page, '.prose__table', 60);
+  },
+
+  // Điện thoại: dòng "Kinh đô", tóm tắt có số trích dẫn, mục "Theo sử cũ và truyền thuyết".
+  'step-10-nguon-mobile': async (page) => {
+    await openNote(page, 'hung-vuong');
+    await scrollNoteTo(page, '.note__where', 12);
+  },
 };
+
+/** Mở ghi chú qua địa chỉ #/n/<id> và chờ đồ thị đứng yên. */
+async function openNote(page, id) {
+  await waitGraphStill(page);
+  await page.evaluate((id) => (location.hash = `#/n/${id}`), id);
+  await settle(page, 300);
+  await waitGraphStill(page);
+  await settle(page, 300);
+}
+
+/** Cuộn khung tấm ghi chú để phần tử `sel` nằm cách mép trên `gap` px. */
+async function scrollNoteTo(page, sel, gap) {
+  await page.evaluate(
+    ([sel, gap]) => {
+      const box = document.querySelector('.note__scroll');
+      const el = box.querySelector(sel);
+      box.scrollTop += el.getBoundingClientRect().top - box.getBoundingClientRect().top - gap;
+    },
+    [sel, gap],
+  );
+  await settle(page, 300);
+}
 
 async function main() {
   if (!names.length) {

@@ -130,6 +130,29 @@
   margin-right: 4px;
 }
 
+/* vị trí: quê quán / kinh đô / địa điểm — ghim mực nhỏ */
+.note__where {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+  margin: 6px 0 0;
+  font-size: 0.95rem;
+  color: rgb(var(--ink-rgb) / 0.88);
+}
+
+.note__where .label {
+  font-size: 0.8rem;
+}
+
+.note__pin {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  align-self: center;
+  stroke: var(--son-deep);
+}
+
 /* ——— Văn bản ghi chú ——— */
 .prose {
   margin-top: 12px;
@@ -211,6 +234,167 @@
 
 .prose strong {
   font-weight: 700;
+}
+
+/* bảng số liệu: kẻ mực mảnh, cột số in nghiêng; cuộn ngang khi tấm ghi chú hẹp */
+.prose__table {
+  margin: 0.7em 0;
+  overflow-x: auto;
+  border-radius: 2px;
+}
+
+.prose__table:focus-visible {
+  outline: 2px dashed var(--ink);
+  outline-offset: 2px;
+}
+
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+
+.prose th,
+.prose td {
+  padding: 4px 7px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid rgb(var(--ink-rgb) / 0.2);
+}
+
+.prose th {
+  font-family: var(--font-sc);
+  font-weight: 500;
+  font-size: 0.84rem;
+  letter-spacing: 0.04em;
+  color: rgb(var(--ink-rgb) / 0.85);
+  border-bottom: 1.5px solid rgb(var(--ink-rgb) / 0.45);
+}
+
+.prose tbody tr:nth-child(even) {
+  background: rgb(var(--ink-rgb) / 0.035);
+}
+
+.prose h3 + p,
+.prose h4 + p {
+  margin-top: 0.2em;
+}
+
+.prose h4 {
+  font-size: 0.94rem;
+}
+
+/* số trích dẫn [1]: chữ nhỏ, son đậm, không gạch chân */
+.prose sup.fn {
+  line-height: 0;
+  font-size: 0.72em;
+  vertical-align: super;
+}
+
+.prose a.fn-ref {
+  padding: 0 1px;
+  font-style: italic;
+  text-decoration: none;
+  border-radius: 2px;
+}
+
+.prose a.fn-ref::before {
+  content: '[';
+}
+
+.prose a.fn-ref::after {
+  content: ']';
+}
+
+.prose a.fn-ref:hover,
+.prose a.fn-ref:focus-visible {
+  background: rgb(var(--ink-rgb) / 0.1);
+}
+
+/* ——— Nguồn tham khảo ——— */
+.note__src-icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  margin-right: -2px;
+}
+
+.sources {
+  margin: 8px 0 0;
+  padding-left: 1.7em;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: rgb(var(--ink-rgb) / 0.92);
+}
+
+.sources li {
+  margin: 0.3em 0;
+  padding: 1px 4px 1px 2px;
+  border-radius: 2px;
+  overflow-wrap: anywhere;
+}
+
+.sources li::marker {
+  font-style: italic;
+  color: var(--son-deep);
+}
+
+.sources a {
+  color: var(--son-deep);
+}
+
+/* nguồn web: mũi tên nhỏ báo hiệu mở trang ngoài (thẻ mới) */
+a.ext {
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+a.ext::after {
+  content: '↗';
+  display: inline-block;
+  margin-left: 2px;
+  font-size: 0.85em;
+  text-decoration: none;
+}
+
+a.ext:hover {
+  text-decoration-style: solid;
+}
+
+.sources em {
+  font-style: italic;
+}
+
+.fn-back {
+  text-decoration: none;
+  padding: 0 3px;
+}
+
+/* đích vừa nhảy tới (mục nguồn / chỗ trích dẫn) sáng lên một nhịp như vệt hồ dán */
+.is-target {
+  animation: ink-flash 2.2s ease-out;
+}
+
+.sources li:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.sources li:focus-visible {
+  outline: 2px dashed var(--ink);
+  outline-offset: 1px;
+}
+
+@keyframes ink-flash {
+  0%,
+  40% {
+    background-color: rgb(224 169 60 / 0.45);
+  }
+  100% {
+    background-color: transparent;
+  }
 }
 
 /* ——— Kế tục: thẻ "trước / sau" ——— */
@@ -424,5 +608,10 @@
   .plate__toolbar,
   .note__step {
     transition: none;
+  }
+
+  .is-target {
+    animation: none;
+    outline: 2px solid var(--hoe);
   }
 }

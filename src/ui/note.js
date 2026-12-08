@@ -10,6 +10,37 @@ import { hrefOf } from '../router.js';
 import { typeIcon, inkIcon } from './icons.js';
 
 const years = (n) => (n.type === 'overview' ? '' : formatRange(n.start, n.end, { approx: n.approx }));
+
+/** Nhãn cho dòng vị trí: quê quán (người), kinh đô (triều đại), địa điểm (sự kiện, trận đánh…). */
+export function whereLabel(n) {
+  if (n.whereLabel) return n.whereLabel;
+  if (n.type === 'person' || n.type === 'ruler') return 'Quê quán';
+  if (n.type === 'dynasty') return 'Kinh đô';
+  if (n.type === 'period') return 'Địa bàn';
+  return 'Địa điểm';
+}
+
+const plain = (html) =>
+  html
+    .replace(/<span class="visually-hidden">.*?<\/span>/g, '')
+    .replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+
+/** Mục "Nguồn tham khảo": danh sách đánh số khớp với các số [1], [2]… trong bài. */
+function sourcesSection(n) {
+  if (!n.sources?.length) return '';
+  const items = n.sources
+    .map(
+      (html, i) =>
+        `<li id="fn-${n.id}-${i + 1}" tabindex="-1">${html} ` +
+        `<a class="fn-back" href="${hrefOf(n.id)}" data-fn-back="${i + 1}" aria-label="Về chỗ trích dẫn ${i + 1} trong bài">↩</a></li>`,
+    )
+    .join('');
+  return (
+    `<section class="note__section note__sources" aria-labelledby="note-sources-title">` +
+    `<h3 class="label note__section-title" id="note-sources-title">${inkIcon('source', 'icon note__src-icon')}Nguồn tham khảo <span class="num">${n.sources.length}</span></h3>` +
+    `<ol class="sources">${items}</ol></section>`
+  );
+}
 const link = (n, inner = escapeHtml(n.title)) => `<a href="${hrefOf(n.id)}" data-id="${n.id}">${inner}</a>`;
 
 /** Một dòng ghi chú trong danh sách: icon loại + tên + năm. */
@@ -153,13 +184,36 @@ export function mountNote(el, store, { onNavigate, onClose } = {}) {
       `<h2 class="note__title" id="note-title" tabindex="-1">${escapeHtml(n.title)}</h2>` +
       (meta.length ? `<p class="note__meta">${meta.map((m, i) => `<span class="${i === 0 && years(n) ? 'num' : ''}">${escapeHtml(m)}</span>`).join(' · ')}</p>` : '') +
       (n.aliases?.length ? `<p class="note__aka"><span class="label">Còn gọi</span> ${n.aliases.map((a) => `<i>${escapeHtml(a)}</i>`).join(', ')}</p>` : '') +
+      (n.where
+        ? `<p class="note__where">${inkIcon('pin', 'icon note__pin')}<span class="label">${escapeHtml(whereLabel(n))}</span> <span>${escapeHtml(n.where)}</span></p>`
+        : '') +
       `<div class="note__body prose">${n.html}</div>` +
+      sourcesSection(n) +
       (prev || next ? `<nav class="note__seq" aria-label="Kế tục">${step(prev, 'prev')}${step(next, 'next')}</nav>` : '') +
       groups.map(([type, list]) => section(TYPES[type].label, list.length, `<ul class="note__list">${list.map(item).join('')}</ul>`)).join('') +
       (back.length ? section('Được nhắc đến trong', back.length, `<ul class="note__list">${back.map(item).join('')}</ul>`) : '') +
       section('Đồ thị cục bộ', 0, localGraph(store, n), 'note__section--local') +
       (n.file ? `<p class="note__file" title="Tệp ghi chú trong vault Obsidian">vault/${escapeHtml(n.file)}</p>` : '') +
       `</div>`;
+  }
+
+  /** Rê chuột / focus vào số trích dẫn: hiện nguồn ngay trong chú thích nổi (title). */
+  function titleFootnotes(n) {
+    for (const a of el.querySelectorAll('.fn-ref')) {
+      const src = n.sources?.[Number(a.dataset.fn) - 1];
+      if (src) a.title = `[${a.dataset.fn}] ${plain(src)}`;
+    }
+  }
+
+  /** Cuộn trong tấm ghi chú tới phần tử, sáng lên một nhịp và nhận focus (không đổi địa chỉ). */
+  function jumpTo(target) {
+    if (!target) return;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    target.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
+    target.classList.remove('is-target');
+    void target.offsetWidth; // chạy lại hoạt ảnh sáng lên
+    target.classList.add('is-target');
+    target.focus({ preventScroll: true });
   }
 
   function renderMissing() {
@@ -179,6 +233,14 @@ export function mountNote(el, store, { onNavigate, onClose } = {}) {
   el.addEventListener('click', (e) => {
     if (e.target.closest('.note__close')) {
       onClose?.();
+      return;
+    }
+    // số trích dẫn [n] → mục nguồn tương ứng; ↩ → về chỗ trích dẫn đầu tiên
+    const fn = e.target.closest('a.fn-ref, a.fn-back');
+    if (fn && e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+      e.preventDefault();
+      if (fn.classList.contains('fn-ref')) jumpTo(el.querySelector(`#fn-${CSS.escape(current)}-${fn.dataset.fn}`));
+      else jumpTo(el.querySelector(`.fn-ref[data-fn="${fn.dataset.fnBack}"]`));
       return;
     }
     const a = e.target.closest('a[data-id]');
@@ -202,6 +264,7 @@ export function mountNote(el, store, { onNavigate, onClose } = {}) {
       if (!n) return this.missing();
       if (current !== id) {
         render(n);
+        titleFootnotes(n);
         current = id;
       }
       show();
