@@ -277,11 +277,16 @@ export function createGraph(canvas, store, { onSelect, onHover, padding, options
     const step = (now) => {
       if (cam !== token) return;
       const p = Math.min(1, (now - start) / duration);
+      if (p >= 1) {
+        // khung cuối đặt đúng đích, không qua nội suy (tránh sai số dấu phẩy động như k = 1.0999…)
+        setTransform(t1);
+        cam = null;
+        return;
+      }
       const [cx, cy, vw] = interp(easeInOut(p));
       const k = w / vw;
       setTransform(zoomIdentity.translate(w / 2 - cx * k, h / 2 - cy * k).scale(k));
-      if (p < 1) requestAnimationFrame(step);
-      else cam = null;
+      requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
   }

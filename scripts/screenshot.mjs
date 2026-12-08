@@ -328,7 +328,44 @@ const SHOTS = {
     await page.locator('.maplist__item[data-pick="tran-bach-dang-nam-1288"]').click();
     await settle(page, 1100);
   },
+
+  // Khởi nghĩa Hai Bà Trưng: bảng diễn biến 40 – 44, mỗi mốc có số trích dẫn (Hậu Hán thư, Toàn thư, SGK).
+  'step-12-hai-ba-trung': async (page) => {
+    await openNote(page, 'khoi-nghia-hai-ba-trung');
+    await scrollNoteTo(page, '.prose__table', 150);
+  },
+
+  // Vương quốc Chăm Pa: bảng kinh đô qua các thời kỳ, kinh tế – xã hội theo SGK.
+  'step-12-cham-pa': async (page) => {
+    await openNote(page, 'vuong-quoc-cham-pa');
+    await scrollNoteTo(page, '.prose__table', 120);
+  },
+
+  // Chế Bồng Nga: mục "Những điểm chưa thống nhất" rồi tới danh mục nguồn (Toàn thư, Minh thực lục, Maspero).
+  'step-12-diem-chua-thong-nhat': async (page) => {
+    await openNote(page, 'che-bong-nga');
+    await scrollNoteToText(page, 'Những điểm chưa thống nhất', 40);
+  },
+
+  // Điện thoại: Phù Nam — truyền thuyết lập nước theo Lương thư, tấm ghi chú kéo từ đáy.
+  'step-12-phu-nam-mobile': async (page) => {
+    await openNote(page, 'vuong-quoc-phu-nam');
+    await scrollNoteToText(page, 'Truyền thuyết lập nước', 12);
+  },
 };
+
+/** Cuộn tấm ghi chú tới tiêu đề mục có chứa `text`. */
+async function scrollNoteToText(page, text, gap) {
+  await page.evaluate(
+    ([text, gap]) => {
+      const box = document.querySelector('.note__scroll');
+      const el = [...box.querySelectorAll('h2, h3, h4')].find((h) => h.textContent.includes(text));
+      box.scrollTop += el.getBoundingClientRect().top - box.getBoundingClientRect().top - gap;
+    },
+    [text, gap],
+  );
+  await settle(page, 300);
+}
 
 /** Mở hộp bản đồ bằng nút trên thanh công cụ và chờ nền vẽ xong. */
 async function openMap(page) {
