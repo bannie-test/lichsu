@@ -117,13 +117,28 @@ test.describe('Nguồn tham khảo và vị trí trong ghi chú', () => {
   });
 
   test('ghi chú chưa có nguồn / vị trí thì không hiện mục trống', async ({ page }) => {
-    const n = byId.get('tran-nhan-tong');
-    expect(n.sources).toBeUndefined();
-    await page.goto('/#/n/tran-nhan-tong');
+    // Các ghi chú lần lượt được bổ sung nguồn, nên bài này tự dựng một ghi chú "trơn" từ dữ liệu
+    // thật: lấy Trần Nhân Tông, bỏ danh sách nguồn, dòng vị trí, toạ độ và các số trích dẫn.
+    const id = 'tran-nhan-tong';
+    expect(byId.get(id)).toBeTruthy();
+    await page.route('**/data/graph.json', async (route) => {
+      const res = await route.fetch();
+      const json = await res.json();
+      const n = json.nodes.find((x) => x.id === id);
+      delete n.sources;
+      delete n.where;
+      delete n.loc;
+      n.html = n.html.replace(/<sup class="fn">.*?<\/sup>/g, '');
+      await route.fulfill({ response: res, json });
+    });
+    await page.goto(`/#/n/${id}`);
     await ready(page);
-    await expect(sheet(page).locator('#note-title')).toHaveText('Trần Nhân Tông');
-    await expect(sheet(page).locator('.note__sources')).toHaveCount(0);
-    await expect(sheet(page).locator('.note__where')).toHaveCount(0);
+    const note = sheet(page);
+    await expect(note.locator('#note-title')).toHaveText('Trần Nhân Tông');
+    await expect(note.locator('.note__body')).not.toBeEmpty();
+    await expect(note.locator('.note__body sup.fn')).toHaveCount(0);
+    await expect(note.locator('.note__sources')).toHaveCount(0);
+    await expect(note.locator('.note__where')).toHaveCount(0);
   });
 });
 

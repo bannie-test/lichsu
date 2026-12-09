@@ -352,6 +352,43 @@ const SHOTS = {
     await openNote(page, 'vuong-quoc-phu-nam');
     await scrollNoteToText(page, 'Truyền thuyết lập nước', 12);
   },
+
+  // Bước 13 — Ngô, Đinh, Tiền Lê, Lý, Trần, Hồ.
+  // Trận Bạch Đằng 938: kế hoạch cắm cọc và diễn biến, mỗi chi tiết có số trích dẫn.
+  'step-13-bach-dang-938': async (page) => {
+    await openNote(page, 'tran-bach-dang-nam-938');
+    await scrollNoteToText(page, 'Kế hoạch và diễn biến', 40);
+  },
+
+  // Nam quốc sơn hà: bảng nguyên văn chữ Hán – phiên âm – dịch thơ.
+  'step-13-nam-quoc-son-ha': async (page) => {
+    await openNote(page, 'nam-quoc-son-ha');
+    await scrollNoteTo(page, '.prose__table', 120);
+  },
+
+  // Nhà Hồ: mục "Nhìn từ sử liệu nhà Minh" — Minh thực lục (bản dịch Geoff Wade) đặt cạnh SGK.
+  'step-13-nha-ho-minh-thuc-luc': async (page) => {
+    await openNote(page, 'nha-ho');
+    await scrollNoteToText(page, 'Nhìn từ sử liệu nhà Minh', 40);
+  },
+
+  // Thành nhà Hồ (Tây Đô): kiến trúc, số liệu khối đá, theo Cục Di sản văn hóa và báo chí.
+  'step-13-thanh-nha-ho': async (page) => {
+    await openNote(page, 'tay-do');
+    await scrollNoteToText(page, 'Kiến trúc', 40);
+  },
+
+  // Cải cách Hồ Quý Ly: niên biểu các chính sách 1392 – 1404.
+  'step-13-cai-cach-ho-quy-ly': async (page) => {
+    await openNote(page, 'cai-cach-ho-quy-ly');
+    await scrollNoteTo(page, '.prose__table', 120);
+  },
+
+  // Điện thoại: Phạm Ngũ Lão — bài "Thuật hoài" (chữ Hán, phiên âm, dịch thơ).
+  'step-13-pham-ngu-lao-mobile': async (page) => {
+    await openNote(page, 'pham-ngu-lao');
+    await scrollNoteToText(page, 'Thơ văn', 12);
+  },
 };
 
 /** Cuộn tấm ghi chú tới tiêu đề mục có chứa `text`. */

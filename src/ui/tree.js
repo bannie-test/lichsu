@@ -63,27 +63,23 @@ export function mountTree(el, store, { onSelect } = {}) {
   const isOpen = (li) => li.getAttribute('aria-expanded') === 'true';
   const parentItem = (li) => li.parentElement.closest('[role="treeitem"]');
 
-  let opened = false; // lần reveal gần nhất có phải mở thêm nhóm nào không (để chờ hoạt ảnh)
-  let scrollTimer = 0;
+  let scrollToken = 0; // mỗi lần chọn mới huỷ lần cuộn còn đang đợi của lần chọn trước
 
   /** Mở các mục cha để node hiện ra; trả về <li> gần nhất có trong cây. */
   function reveal(id) {
-    opened = false;
     let target = items.get(id);
     if (!target) {
       // node không thuộc "xương sống" (danh nhân, sự kiện…) → dừng ở tổ tiên gần nhất có trong cây
       const anc = store.ancestors(id).reverse().find((a) => items.has(a.id));
       target = anc ? items.get(anc.id) : null;
     }
-    for (let p = target && parentItem(target); p; p = parentItem(p)) {
-      if (!isOpen(p)) opened = true;
-      setExpanded(p, true);
-    }
+    for (let p = target && parentItem(target); p; p = parentItem(p)) setExpanded(p, true);
     return target;
   }
 
   /** Đánh dấu mục đang chọn (không phát sự kiện) — dùng khi node được chọn từ nơi khác. */
   function highlight(id, { scroll = true } = {}) {
+    const token = ++scrollToken;
     if (selected) selected.setAttribute('aria-selected', 'false');
     selected = reveal(id);
     if (!selected) return;
@@ -94,12 +90,19 @@ export function mountTree(el, store, { onSelect } = {}) {
       selected.tabIndex = 0;
     }
     if (!scroll) return;
-    // nhóm vừa mở còn đang giãn ra (0.42s) → đợi giãn xong mới cuộn tới đúng chỗ
+    // Các nhóm cha vừa mở còn đang giãn ra → đợi chính các hoạt ảnh giãn ấy chạy xong rồi mới cuộn
+    // tới đúng chỗ. Đợi theo hoạt ảnh thật chứ không theo một khoảng thời gian cố định: khi luồng
+    // chính đang bận (vừa dựng một ghi chú dài) hoạt ảnh bắt đầu muộn hơn lúc gọi, cuộn theo giờ cố
+    // định sẽ cuộn sớm và mục đang chọn bị cắt ở mép dưới. Không có hoạt ảnh (giảm chuyển động,
+    // nhóm đã mở sẵn) thì cuộn ngay.
     const row = selected.querySelector('.tree__row');
-    const wait = opened && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 460 : 0;
-    clearTimeout(scrollTimer);
-    if (wait) scrollTimer = setTimeout(() => row.scrollIntoView({ block: 'nearest' }), wait);
-    else row.scrollIntoView({ block: 'nearest' });
+    const growing = [];
+    for (let p = parentItem(selected); p; p = parentItem(p)) {
+      growing.push(...p.querySelector(':scope > .tree__group').getAnimations());
+    }
+    Promise.all(growing.map((a) => a.finished.catch(() => {}))).then(() => {
+      if (token === scrollToken) row.scrollIntoView({ block: 'nearest' });
+    });
   }
 
   function choose(li) {

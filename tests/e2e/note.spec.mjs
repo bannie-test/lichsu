@@ -39,7 +39,11 @@ test.describe('Tấm ghi chú và định tuyến', () => {
     await expect(note.locator('.note__crumbs li')).toHaveText(['Lịch sử Việt Nam', 'Thời Lý – Trần – Hồ', 'Nhà Trần']);
     await expect(note.locator('.note__meta')).toContainText('1278 – 1293');
     await expect(note.locator('.note__aka')).toContainText('Trần Khâm');
-    await expect(note.locator('.note__body li')).toHaveCount(3);
+    // thân ghi chú dựng đủ mọi mục danh sách có trong dữ liệu (đếm theo dữ liệu, không theo một con số
+    // cố định, vì nội dung ghi chú còn được bổ sung dần)
+    const lis = (byId.get('tran-nhan-tong').html.match(/<li[\s>]/g) || []).length;
+    expect(lis).toBeGreaterThan(0);
+    await expect(note.locator('.note__body li')).toHaveCount(lis);
     // kế tục: vua trước / vua sau
     await expect(note.locator('.note__step--prev .note__step-title')).toHaveText('Trần Thánh Tông');
     await expect(note.locator('.note__step--next .note__step-title')).toHaveText('Trần Anh Tông');
@@ -77,10 +81,11 @@ test.describe('Tấm ghi chú và định tuyến', () => {
     await ready(page);
     const note = sheet(page);
     await expect(note.locator('#note-title')).toHaveText('Nhà Trần');
-    // danh sách các vua (con) theo thời gian
-    const kings = note.locator('.note__list .note__item-title');
-    await expect(kings.first()).toHaveText('Trần Thái Tông');
-    await note.locator('.note__item[data-id="tran-nhan-tong"]').click();
+    // danh sách các vua (con) theo thời gian — là danh sách đầu tiên; một vua còn có thể hiện lại
+    // ở mục "Được nhắc đến trong" nếu ghi chú của vua đó dẫn liên kết về Nhà Trần
+    const kingList = note.locator('.note__list').first();
+    await expect(kingList.locator('.note__item-title').first()).toHaveText('Trần Thái Tông');
+    await kingList.locator('.note__item[data-id="tran-nhan-tong"]').click();
     await expect(page).toHaveURL(/#\/n\/tran-nhan-tong$/);
     await expect(note.locator('#note-title')).toHaveText('Trần Nhân Tông');
     await expect(note.locator('#note-title')).toBeFocused(); // đi từ liên kết trong ghi chú → focus về đầu ghi chú

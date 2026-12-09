@@ -142,6 +142,8 @@
   position: relative;
   min-height: 0;
   min-width: 0;
+  /* thanh công cụ của tờ đồ thị đổi sang dạng gọn theo bề ngang của chính tờ (xem .plate__toolbar) */
+  container: atlas / inline-size;
 }
 
 .plate {
@@ -172,14 +174,68 @@
   overflow: visible;
 }
 
-.plate__toolbar {
+/* Hàng trên cùng của tờ đồ thị: tên tờ bên trái, thanh công cụ bên phải. Tên tờ co lại (dòng phụ
+   đề xuống dòng) nhường chỗ cho thanh công cụ, nên nút không bao giờ đè lên chữ. */
+.plate__top {
   position: absolute;
   top: 24px;
+  left: 30px;
   right: 24px;
   display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.plate__toolbar {
+  display: flex;
+  flex: none;
   gap: 10px;
   align-items: flex-start;
-  z-index: 2;
+  margin-left: auto;
+  pointer-events: auto;
+}
+
+/* Thanh công cụ gọn: chỉ còn biểu tượng; chữ trên nút vẫn còn cho trình đọc màn hình và hiện khi
+   rê chuột (title). Dùng khi tờ đồ thị hẹp, hoặc (máy tính) khi tấm ghi chú mở ra lấy mất phần lớn
+   bề ngang. Ngưỡng tính từ: thanh công cụ đủ chữ rộng ~490px, tên tờ "Đồ thị lịch sử" ~150px, lề
+   và khe ~70px; tấm ghi chú rộng min(410px, 44%) — xem tests/e2e/layout.spec.mjs, bài đo lại ở
+   nhiều cỡ màn hình: không tràn khỏi tờ giấy, không đè tên tờ, không chui xuống dưới tấm ghi chú. */
+@container atlas (width < 720px) {
+  .plate__toolbar .btn > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .plate__toolbar .seg .btn,
+  .plate__toolbar .plate__map {
+    width: 38px;
+    padding: 0;
+  }
+}
+
+@media (min-width: 861px) {
+  @container atlas (width < 980px) {
+    .atlas.has-note .plate__toolbar .btn > span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+
+    .atlas.has-note .plate__toolbar .seg .btn,
+    .atlas.has-note .plate__toolbar .plate__map {
+      width: 38px;
+      padding: 0;
+    }
+  }
 }
 
 .plate__zoom {
@@ -193,16 +249,18 @@
 }
 
 .plate__title {
-  position: absolute;
-  left: 30px;
-  top: 24px;
+  flex: 0 1 auto;
+  min-width: 0;
   margin: 0;
-  pointer-events: none;
-  z-index: 1;
 }
 
 .plate__title .label {
   font-size: 1.05rem;
+  white-space: nowrap;
+  /* chỉ trên màn hình cực hẹp tên tờ mới phải nhường chỗ: cắt bớt bằng dấu "…"; chỉ xén chiều
+     ngang để dấu thanh tiếng Việt phía trên chữ không bị mất */
+  overflow-x: clip;
+  text-overflow: ellipsis;
 }
 
 .plate__title p {
@@ -327,9 +385,14 @@
     height: calc(100% - 16px);
   }
 
-  .plate__toolbar {
+  .plate__top {
     top: 14px;
+    left: 18px;
     right: 14px;
+    gap: 10px;
+  }
+
+  .plate__toolbar {
     gap: 6px;
   }
 
@@ -338,11 +401,6 @@
     left: auto;
     right: 14px;
     bottom: 14px;
-  }
-
-  .plate__title {
-    left: 18px;
-    top: 14px;
   }
 
   .plate__title p,
@@ -383,6 +441,15 @@
 
   .masthead__tools {
     gap: 6px;
+  }
+
+  /* tên tờ đồ thị nhỏ lại một chút để vẫn đủ chỗ cạnh thanh công cụ gọn */
+  .plate__top {
+    gap: 8px;
+  }
+
+  .plate__title .label {
+    font-size: 0.95rem;
   }
 }
 

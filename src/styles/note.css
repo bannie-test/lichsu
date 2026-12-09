@@ -577,12 +577,12 @@ a.ext:hover {
   transform: translateX(calc(6px - var(--note-px, 410px)));
 }
 
-/* dòng hướng dẫn dưới tiêu đề tờ bản đồ nhường chỗ cho thanh công cụ */
-.plate__title p {
+/* tên tờ (cùng dòng hướng dẫn) nhường chỗ cho thanh công cụ đang lùi sang trái */
+.plate__title {
   transition: opacity 0.3s;
 }
 
-.atlas.has-note .plate__title p {
+.atlas.has-note .plate__title {
   opacity: 0;
 }
 
@@ -604,8 +604,13 @@ a.ext:hover {
     transform: none;
   }
 
+  /* tấm ghi chú kéo lên từ đáy: thanh công cụ đứng yên, tên tờ vẫn hiện */
   .atlas.has-note .plate__toolbar {
     transform: none;
+  }
+
+  .atlas.has-note .plate__title {
+    opacity: 1;
   }
 
   .note__title {

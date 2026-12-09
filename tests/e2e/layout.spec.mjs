@@ -65,3 +65,109 @@ test.describe('Khung giao diện', () => {
     expect(offenders).toEqual([]);
   });
 });
+
+// Thanh công cụ của tờ đồ thị (Bản đồ · Mạng lưới / Dòng thời gian · Cài đặt): đủ chữ khi rộng, chỉ
+// còn biểu tượng khi chật — tờ hẹp, hoặc tấm ghi chú lấy mất phần lớn bề ngang. Ở mọi cỡ màn hình:
+// không tràn khỏi tờ giấy, không đè tên tờ đang hiện, không chui xuống dưới tấm ghi chú.
+const ready = (page) => page.waitForFunction(() => window.__lichsu?.ready === true);
+
+/** Đợi mọi chuyển tiếp CSS đang chạy (thanh công cụ lùi sang trái, tên tờ mờ dần…) xong hẳn. */
+const transitionsDone = (page) =>
+  page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a instanceof CSSTransition)
+        .map((a) => a.finished.catch(() => {})),
+    ),
+  );
+
+const toolbarFit = (page) =>
+  page.evaluate(() => {
+    const r = (el) => el.getBoundingClientRect();
+    const plate = r(document.querySelector('.plate'));
+    const tb = r(document.querySelector('.plate__toolbar'));
+    const title = document.querySelector('.plate__title');
+    const titleShown = Number(getComputedStyle(title).opacity) > 0.05;
+    const label = title.querySelector('.label');
+    const sub = title.querySelector('p');
+    // phần chữ nhìn thấy được của tên tờ (bị cắt "…" thì chỉ tới mép hộp chữ)
+    const range = document.createRange();
+    range.selectNodeContents(label);
+    const textRight = Math.min(range.getBoundingClientRect().right, r(label).right);
+    const subRight = getComputedStyle(sub).display === 'none' ? -Infinity : r(sub).right;
+    const note = document.querySelector('#note');
+    const nb = note.classList.contains('is-open') ? r(note) : null;
+    const beside = nb && nb.top < tb.bottom && nb.bottom > tb.top; // tấm ghi chú ở mép phải (máy tính)
+    return {
+      inside: tb.left >= plate.left + 8 && tb.right <= plate.right - 8,
+      clearOfTitle: !titleShown || Math.max(textRight, subRight) <= tb.left,
+      clearOfNote: !beside || tb.right <= nb.left,
+      compact: getComputedStyle(document.querySelector('#btn-layout-web > span')).position === 'absolute',
+      titleCut: label.scrollWidth > label.clientWidth + 1,
+    };
+  });
+
+test.describe('Thanh công cụ của tờ đồ thị luôn vừa chỗ', () => {
+  let errors;
+  test.beforeEach(async ({ page }) => {
+    errors = [];
+    page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+    page.on('pageerror', (e) => errors.push(String(e)));
+  });
+  test.afterEach(() => {
+    expect(errors).toEqual([]);
+  });
+
+  for (const [w, h] of [
+    [900, 800],
+    [1024, 768],
+    [1100, 800],
+    [1280, 800],
+    [1366, 768],
+    [1440, 900],
+    [1680, 1050],
+  ]) {
+    test(`${w}×${h}: không tràn, không đè tên tờ, không chui dưới tấm ghi chú`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: h });
+      await page.goto('/');
+      await ready(page);
+      await page.evaluate(() => document.fonts.ready);
+      await transitionsDone(page);
+      const free = await toolbarFit(page);
+      expect(free).toMatchObject({ inside: true, clearOfTitle: true, titleCut: false });
+      // còn đủ chỗ thì giữ chữ trên nút
+      if (w >= 1100) expect(free.compact).toBe(false);
+
+      await page.evaluate(() => (location.hash = '#/n/nha-tran'));
+      await expect(page.locator('#note')).toHaveClass(/is-open/);
+      await transitionsDone(page);
+      const withNote = await toolbarFit(page);
+      expect(withNote).toMatchObject({ inside: true, clearOfTitle: true, clearOfNote: true });
+      if (w >= 1366) expect(withNote.compact).toBe(false);
+      if (w <= 1280) expect(withNote.compact).toBe(true);
+    });
+  }
+
+  test('điện thoại: thanh công cụ gọn trong tờ, tên tờ vẫn hiện, nút Bản đồ bấm được @mobile', async ({ page }) => {
+    await page.goto('/');
+    await ready(page);
+    await page.evaluate(() => document.fonts.ready);
+    await transitionsDone(page);
+    expect(await toolbarFit(page)).toMatchObject({ inside: true, clearOfTitle: true, compact: true, titleCut: false });
+    await expect(page.locator('.plate__title .label')).toBeVisible();
+    // chữ trên nút đã ẩn nhưng tên nút vẫn còn cho trình đọc màn hình
+    await expect(page.getByRole('button', { name: 'Mạng lưới' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Dòng thời gian' })).toBeVisible();
+    // mở ghi chú (kéo lên từ đáy): thanh công cụ đứng yên, tên tờ không mờ đi
+    await page.evaluate(() => (location.hash = '#/n/nha-tran'));
+    await expect(page.locator('#note')).toHaveClass(/is-open/);
+    await transitionsDone(page);
+    expect(await toolbarFit(page)).toMatchObject({ inside: true, clearOfTitle: true });
+    await expect(page.locator('.plate__title')).toHaveCSS('opacity', '1');
+    await page.evaluate(() => (location.hash = '#/'));
+    await expect(page.locator('#note')).not.toHaveClass(/is-open/);
+    await page.locator('#btn-map').click();
+    await expect(page.locator('#map-dialog')).toHaveAttribute('open', '');
+  });
+});

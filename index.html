@@ -129,25 +129,28 @@
         <div class="plate" id="plate">
           <svg class="plate__frame" id="plate-frame" aria-hidden="true"></svg>
           <canvas class="plate__canvas" id="graph" role="img" aria-label="Đồ thị các thời kỳ, triều đại, nhân vật và sự kiện lịch sử Việt Nam"></canvas>
-          <hgroup class="plate__title">
-            <h1 class="label">Đồ thị lịch sử</h1>
-            <p id="plate-sub">Kéo để di chuyển · cuộn để phóng to · bấm một mảnh giấy để đọc</p>
-          </hgroup>
-          <div class="plate__toolbar">
-            <button class="btn plate__map" id="btn-map" type="button" aria-haspopup="dialog" aria-controls="map-dialog" title="Bản đồ theo thời kỳ">
-              <svg class="icon" aria-hidden="true"><use href="#i-map" /></svg><span class="plate__map-text">Bản đồ</span>
-            </button>
-            <div class="seg" role="group" aria-label="Bố cục đồ thị">
-              <button class="btn" id="btn-layout-web" type="button" aria-pressed="true">
-                <svg class="icon"><use href="#i-web" /></svg><span>Mạng lưới</span>
+          <!-- hàng trên cùng: tên tờ bên trái (co lại, xuống dòng khi chật), thanh công cụ bên phải -->
+          <div class="plate__top">
+            <hgroup class="plate__title">
+              <h1 class="label">Đồ thị lịch sử</h1>
+              <p id="plate-sub">Kéo để di chuyển · cuộn để phóng to · bấm một mảnh giấy để đọc</p>
+            </hgroup>
+            <div class="plate__toolbar">
+              <button class="btn plate__map" id="btn-map" type="button" aria-haspopup="dialog" aria-controls="map-dialog" title="Bản đồ theo thời kỳ">
+                <svg class="icon" aria-hidden="true"><use href="#i-map" /></svg><span class="plate__map-text">Bản đồ</span>
               </button>
-              <button class="btn" id="btn-layout-time" type="button" aria-pressed="false">
-                <svg class="icon"><use href="#i-time" /></svg><span>Dòng thời gian</span>
+              <div class="seg" role="group" aria-label="Bố cục đồ thị">
+                <button class="btn" id="btn-layout-web" type="button" aria-pressed="true" title="Mạng lưới">
+                  <svg class="icon" aria-hidden="true"><use href="#i-web" /></svg><span>Mạng lưới</span>
+                </button>
+                <button class="btn" id="btn-layout-time" type="button" aria-pressed="false" title="Dòng thời gian">
+                  <svg class="icon" aria-hidden="true"><use href="#i-time" /></svg><span>Dòng thời gian</span>
+                </button>
+              </div>
+              <button class="btn btn--icon" id="btn-settings" type="button" aria-label="Cài đặt đồ thị" aria-expanded="false">
+                <svg class="icon" aria-hidden="true"><use href="#i-sliders" /></svg>
               </button>
             </div>
-            <button class="btn btn--icon" id="btn-settings" type="button" aria-label="Cài đặt đồ thị" aria-expanded="false">
-              <svg class="icon"><use href="#i-sliders" /></svg>
-            </button>
           </div>
           <section class="settings panel" id="settings" hidden></section>
           <div class="plate__zoom">
