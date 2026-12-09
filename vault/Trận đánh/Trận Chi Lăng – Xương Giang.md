@@ -29,7 +29,7 @@ Trận Chi Lăng – Xương Giang (tháng 10 – 11/1427) là trận quyết ch
 - Ải Chi Lăng là thung lũng hẹp hình bầu dục dài 4 km, chỗ rộng nhất khoảng 1 km, vách núi dựng đứng; quân Minh gọi là «yết hầu của Giao Chỉ»[^qptd].
 - Trần Lựu (cùng Lê Bôi) giữ cửa ải Pha Lũy, có nhiệm vụ đánh rồi giả thua, lui dần về Ải Lưu, rồi Chi Lăng, để nhử địch[^qptd][^vnsl].
 - Lê Sát, Lưu Nhân Chú, Đinh Liệt… đem 1 vạn quân tinh nhuệ, 5 voi chiến phục ở ải Chi Lăng[^qptd][^vnsl]; Nguyễn Lý (*Việt Nam sử lược* chép Lê Lý), Lê Văn An đem 3 vạn quân phục ở Cần Trạm, phía dưới ải[^qptd][^vnsl]. Phía sau còn thành Xương Giang và thành Thị Cầu trên phòng tuyến sông Thương[^qptd].
-- Nguyễn Trãi gọi thế trận này là «Phục binh giữ hiểm, đập gẫy tiên phong»[^qptd]; *Bình Ngô đại cáo* viết: «Ta trước đã điều binh thủ hiểm, chặt mũi tiên phong; / Ta sau lại sai tướng chọn đường, tuyệt nguồn lương thực»[^bndc].
+- Nguyễn Trãi gọi thế trận này là «Phục binh giữ hiểm, đập gẫy tiên phong»[^qptd]; *Bình Ngô đại cáo* viết: «Ta trước đã điều binh thủ hiểm, chặt mũi tiên phong», rồi sai tướng chặn đường, cắt nguồn lương thực của giặc[^bndc].
 
 ## Diễn biến
 

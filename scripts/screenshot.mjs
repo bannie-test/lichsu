@@ -389,6 +389,13 @@ const SHOTS = {
     await openNote(page, 'pham-ngu-lao');
     await scrollNoteToText(page, 'Thơ văn', 12);
   },
+
+  // Bước 14 — Lam Sơn, Lê sơ, thế kỷ XVI – XVIII, Tây Sơn.
+  // Bình Ngô đại cáo: bảng đối chiếu bản dịch Bùi Kỷ với bản dịch nghĩa trong Việt Nam sử lược.
+  'step-14-binh-ngo-dai-cao': async (page) => {
+    await openNote(page, 'binh-ngo-dai-cao');
+    await scrollNoteToText(page, 'Văn bản và các bản dịch', 40);
+  },
 };
 
 /** Cuộn tấm ghi chú tới tiêu đề mục có chứa `text`. */
