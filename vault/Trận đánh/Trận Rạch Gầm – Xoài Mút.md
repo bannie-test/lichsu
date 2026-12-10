@@ -26,7 +26,7 @@ Trận thủy chiến đêm 19 rạng sáng 20/01/1785 trên đoạn sông Tiề
 
 | Nguồn | Thiệt hại của đối phương |
 |---|---|
-| *Việt Nam sử lược* | Quân Xiêm «chỉ còn được vài nghìn người», chạy theo đường thượng đạo về nước[^vnsl8] |
+| *Việt Nam sử lược*, chương VIII | Quân Xiêm «chỉ còn được vài nghìn người», chạy theo đường thượng đạo về nước[^vnsl8] |
 | *Việt Nam sử lược*, chương XI | Nguyễn Huệ phá hai vạn quân Xiêm, chỉ còn mấy trăm người chạy về nước[^vnsl11] |
 | Cục Di sản văn hóa | Gần 5 vạn quân Xiêm – Nguyễn bị tiêu diệt, hơn 300 chiến thuyền Xiêm bị nhấn chìm; tàn quân chạy bộ qua Chân Lạp[^dsvhrg] |
 

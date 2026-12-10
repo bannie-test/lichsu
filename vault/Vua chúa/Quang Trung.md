@@ -15,7 +15,7 @@ Quang Trung Nguyễn Huệ (sau đổi tên là Nguyễn Quang Bình) là em th�
 | Năm | Diễn biến |
 |---|---|
 | 1771 | Cùng hai anh dấy binh ở Tây Sơn[^vnsl8] |
-| 1775 – 1783 | Được Nguyễn Nhạc sai đánh Tống Phúc Hợp (1775), vào Gia Định (1777, 1782, 1783); *Việt Nam sử lược* tóm lại là ông «bốn lần vào đánh đất Gia Định đều được toàn thắng»[^vnsl8][^vnsl11] |
+| 1777 – 1783 | Được Nguyễn Nhạc sai đánh Tống Phúc Hợp; vào Gia Định (1777, 1782, 1783); *Việt Nam sử lược* tóm lại là ông «bốn lần vào đánh đất Gia Định đều được toàn thắng»[^vnsl8][^vnsl11] |
 | 1778 | Được phong Long Nhương tướng quân khi Nguyễn Nhạc xưng đế[^vnsl8] |
 | 1785 | Phá quân Xiêm ở [[Trận Rạch Gầm – Xoài Mút|Rạch Gầm – Xoài Mút]][^vnsl8][^dsvhrg] |
 | 1786 | Lấy thành Thuận Hóa của chúa Trịnh (tháng 5), rồi với khẩu hiệu «phù Lê diệt Trịnh» tiến ra Thăng Long[^bn21]; vua Lê Hiển Tông phong Nguyên soái Uy quốc công và gả công chúa Ngọc Hân[^vnsl10] |

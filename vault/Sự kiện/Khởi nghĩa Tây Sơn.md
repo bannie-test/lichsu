@@ -25,7 +25,7 @@ Cuộc khởi nghĩa do ba anh em [[Nguyễn Nhạc]], Nguyễn Lữ, Nguyễn H
 | Năm | Diễn biến |
 |---|---|
 | 1771 | Lập đồn trại ở Tây Sơn, chiêu nạp quân sĩ[^vnsl8] |
-| 1774 – 1775 | Quân Trịnh của Hoàng Ngũ Phúc vào lấy Phú Xuân; Tây Sơn đánh nhau với quân Trịnh ở Cẩm Sa rồi tạm hòa, xin làm tiên khu đánh họ Nguyễn[^vnsl8] |
+| Từ 1774 | Quân Trịnh của Hoàng Ngũ Phúc vào lấy Phú Xuân (năm 1774 theo trang *Thời kỳ Trịnh – Nguyễn phân tranh*[^tn2]); Tây Sơn đánh nhau với quân Trịnh ở Cẩm Sa rồi tạm hòa, xin làm tiên khu đánh họ Nguyễn[^vnsl8] |
 | 1776 | Nguyễn Lữ vượt biển đánh lấy thành Sài Côn; Nguyễn Nhạc sửa thành Đồ Bàn, xưng Tây Sơn Vương[^vnsl8] |
 | 1777 | Nguyễn Lữ, Nguyễn Huệ đánh Gia Định; Thái Thượng Vương ([[Nguyễn Phúc Thuần]]) và Tân Chính Vương bị giết, chỉ Nguyễn Phúc Ánh thoát[^vnsl8] |
 | 1778 | Nguyễn Nhạc xưng đế, niên hiệu Thái Đức, lập [[Nhà Tây Sơn]][^vnsl8] |
@@ -54,3 +54,4 @@ Cuộc khởi nghĩa do ba anh em [[Nguyễn Nhạc]], Nguyễn Lữ, Nguyễn H
 [^vnsl11]: Trần Trọng Kim, *Việt Nam sử lược*, Quyển IV, phần «Nhà Hậu Lê», chương XI «Nhà Nguyễn Tây Sơn», đăng lại trên trang của Ủy ban Nhà nước về người Việt Nam ở nước ngoài, 08/08/2005 (nguồn: quehuongonline.vn), [scov.gov.vn](https://scov.gov.vn/dat-nuoc-con-nguoi/viet-nam-su-luoc/tu-chu-thoi-dai-nha-hau-le.-chuong-xi.-nha-nguyen-tay-son.html) (truy cập 12/2026).
 [^dsvhrg]: «Di tích lịch sử Địa điểm chiến thắng Rạch Gầm - Xoài Mút», trang của Cục Di sản văn hóa (Bộ Văn hóa, Thể thao và Du lịch), [dsvh.gov.vn](https://dsvh.gov.vn/di-tich-lich-su-dia-diem-chien-thang-rach-gam-xoai-mut-1209) (truy cập 12/2026).
 [^bdtrg]: «Âm vang Chiến thắng Rạch Gầm - Xoài Mút» (loạt bài hướng tới kỷ niệm 240 năm chiến thắng), *Báo Đồng Tháp*, 21/12/2024, [baodongthap.vn](https://baodongthap.vn/am-vang-chien-thang-rach-gam-xoai-mut-a102666.html) (truy cập 12/2026).
+[^tn2]: «Thời kỳ Trịnh – Nguyễn phân tranh (phần 2)», mục Tóm tắt biên niên sử Việt Nam, trang của Ủy ban Nhà nước về người Việt Nam ở nước ngoài, 26/02/2005 (nguồn: quehuongonline.vn), [scov.gov.vn](https://scov.gov.vn/dat-nuoc-con-nguoi/tom-tat-bien-nien-su-vn/thoi-ky-trinh-nguyen-phan-tranh-phan-2-.html) (truy cập 12/2026).
