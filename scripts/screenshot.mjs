@@ -456,6 +456,36 @@ const SHOTS = {
     await openNote(page, 'nguyen-binh-khiem');
     await scrollNoteToText(page, 'Những lời khuyên', 12);
   },
+
+  // Nhà Lê trung hưng: bảng 16 đời vua và kết cục của từng vua.
+  'step-14-nha-le-trung-hung': async (page) => {
+    await openNote(page, 'nha-le-trung-hung');
+    await scrollNoteToText(page, 'Các đời vua', 40);
+  },
+
+  // Nhà Lê trung hưng: ba thời kỳ của họ Trịnh theo Việt Nam sử lược.
+  'step-14-ba-thoi-ky-ho-trinh': async (page) => {
+    await openNote(page, 'nha-le-trung-hung');
+    await scrollNoteToText(page, 'Ba thời kỳ của họ Trịnh', 40);
+  },
+
+  // Lê Chiêu Thống: cầu viện nhà Thanh và những điểm chưa thống nhất giữa các nguồn.
+  'step-14-le-chieu-thong': async (page) => {
+    await openNote(page, 'le-chieu-thong');
+    await scrollNoteToText(page, 'Cầu viện nhà Thanh', 40);
+  },
+
+  // Lê Quý Đôn: bảng quan lộ 1752 – 1783.
+  'step-14-le-quy-don': async (page) => {
+    await openNote(page, 'le-quy-don');
+    await scrollNoteToText(page, 'Quan lộ', 40);
+  },
+
+  // Điện thoại: Hải Thượng Lãn Ông — chuyến lên kinh năm 1782.
+  'step-14-hai-thuong-lan-ong-mobile': async (page) => {
+    await openNote(page, 'hai-thuong-lan-ong');
+    await scrollNoteToText(page, 'Chuyến lên kinh', 12);
+  },
 };
 
 /** Cuộn tấm ghi chú tới tiêu đề mục có chứa `text`. */
