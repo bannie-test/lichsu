@@ -481,6 +481,24 @@ const SHOTS = {
     await scrollNoteToText(page, 'Quan lộ', 40);
   },
 
+  // Chúa Trịnh: bảng 12 đời chúa, tước hiệu và năm cầm quyền.
+  'step-14-chua-trinh': async (page) => {
+    await openNote(page, 'chua-trinh');
+    await scrollNoteToText(page, 'Các đời chúa', 40);
+  },
+
+  // Trịnh Doanh: bảng đánh dẹp các cuộc khởi nghĩa giữa thế kỷ XVIII.
+  'step-14-trinh-doanh': async (page) => {
+    await openNote(page, 'trinh-doanh');
+    await scrollNoteToText(page, 'Đánh dẹp các cuộc khởi nghĩa', 40);
+  },
+
+  // Điện thoại: Trịnh Khải — loạn kiêu binh và Tây Sơn ra Bắc năm 1786.
+  'step-14-trinh-khai-mobile': async (page) => {
+    await openNote(page, 'trinh-khai');
+    await scrollNoteToText(page, 'Loạn kiêu binh', 12);
+  },
+
   // Điện thoại: Hải Thượng Lãn Ông — chuyến lên kinh năm 1782.
   'step-14-hai-thuong-lan-ong-mobile': async (page) => {
     await openNote(page, 'hai-thuong-lan-ong');

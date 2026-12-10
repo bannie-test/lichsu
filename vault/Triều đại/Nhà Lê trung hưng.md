@@ -77,6 +77,7 @@ Bảng dưới theo *Tóm tắt biên niên sử Việt Nam*[^bn20]; năm làm v
 
 - **Số năm.** *Tóm tắt biên niên sử Việt Nam* ghi «255 năm (1533-1788)»[^bn20]; *Việt Nam sử lược* tính nhà Lê (cả Lê sơ và Lê trung hưng) «360 năm (1428 - 1788)», tức đều lấy năm 1788 làm năm cuối[^vnsl10]. Lê Chiêu Thống chỉ rời Thăng Long sau trận Tết Kỷ Dậu (1789)[^bn20].
 - **Năm lập vua đầu tiên.** *Tóm tắt biên niên sử Việt Nam* ghi năm Quý Tỵ 1533[^bn20]; bản *Việt Nam sử lược* đăng trên mạng ghi «Quí Tỵ (1532)»[^vnsl2].
+- **Lục phiên.** Trang *Thời kỳ Trịnh – Nguyễn phân tranh* ghi Trịnh Tùng đã lập phủ liêu «gồm đủ cả lục phiên»[^tn1]; *Việt Nam sử lược* ghi năm Mậu Tuất (1718) Trịnh Cương mới «đặt ra Lục phiên ở bên phủ chúa»[^vnsl5].
 - **Năm lấy Tây Đô.** 1543 theo *Tóm tắt biên niên sử Việt Nam* và *Việt Nam sử lược*[^bn20][^vnsl2]; 1542 theo trang *Thời kỳ Trịnh – Nguyễn phân tranh*[^tn2].
 
 ## Ghi chú về niên đại
