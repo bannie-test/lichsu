@@ -517,6 +517,24 @@ const SHOTS = {
     await scrollNoteToText(page, 'Lũy Trường Dục và lũy Thầy', 12);
   },
 
+  // Tây Sơn: vua Quang Trung — bảng việc nước.
+  'step-14-quang-trung': async (page) => {
+    await openNote(page, 'quang-trung');
+    await scrollNoteToText(page, 'Việc nước', 40);
+  },
+
+  // Tây Sơn: trận Ngọc Hồi – Đống Đa — tiến quân và các điểm chưa thống nhất.
+  'step-14-ngoc-hoi-dong-da': async (page) => {
+    await openNote(page, 'tran-ngoc-hoi-dong-da');
+    await scrollNoteToText(page, 'Cuộc tiến quân của vua Quang Trung', 40);
+  },
+
+  // Điện thoại: Rạch Gầm – Xoài Mút — bảng kết quả theo từng nguồn.
+  'step-14-rach-gam-mobile': async (page) => {
+    await openNote(page, 'tran-rach-gam-xoai-mut');
+    await scrollNoteToText(page, 'Kết quả', 12);
+  },
+
   // Điện thoại: Hải Thượng Lãn Ông — chuyến lên kinh năm 1782.
   'step-14-hai-thuong-lan-ong-mobile': async (page) => {
     await openNote(page, 'hai-thuong-lan-ong');
