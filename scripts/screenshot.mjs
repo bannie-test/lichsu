@@ -426,6 +426,36 @@ const SHOTS = {
     await openNote(page, 'quoc-trieu-hinh-luat');
     await scrollNoteToText(page, 'Vân Đồn', 12);
   },
+
+  // Nhà Mạc: bảng các đời vua (năm trị vì, niên hiệu, thụy hiệu) và Dương Kinh.
+  'step-14-nha-mac': async (page) => {
+    await openNote(page, 'nha-mac');
+    await scrollNoteToText(page, 'Các đời vua', 40);
+  },
+
+  // Mạc Thái Tổ: việc ra hàng nhà Minh ở cửa Nam Quan (1540) và lời bình của các nguồn.
+  'step-14-mac-thai-to-nam-quan': async (page) => {
+    await openNote(page, 'mac-thai-to');
+    await scrollNoteToText(page, 'Hàng nhà Minh', 40);
+  },
+
+  // Chiến tranh Nam – Bắc triều: bảng diễn biến 1527 – 1593.
+  'step-14-nam-bac-trieu': async (page) => {
+    await openNote(page, 'chien-tranh-nam-bac-trieu');
+    await scrollNoteToText(page, 'Diễn biến chính', 40);
+  },
+
+  // Mạc Mậu Hợp: bảng ba cách chép về cái chết của ông (cuối năm 1592).
+  'step-14-mac-mau-hop': async (page) => {
+    await openNote(page, 'mac-mau-hop');
+    await scrollNoteTo(page, '.prose__table', 260);
+  },
+
+  // Điện thoại: Nguyễn Bỉnh Khiêm — bảng những lời khuyên được truyền tụng, ghi rõ nguồn.
+  'step-14-nguyen-binh-khiem-mobile': async (page) => {
+    await openNote(page, 'nguyen-binh-khiem');
+    await scrollNoteToText(page, 'Những lời khuyên', 12);
+  },
 };
 
 /** Cuộn tấm ghi chú tới tiêu đề mục có chứa `text`. */
