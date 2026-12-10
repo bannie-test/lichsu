@@ -40,7 +40,7 @@ Lê Trang Tông, tên húy là Duy Ninh, là con vua [[Lê Chiêu Tông]], mẹ 
 ## Những điểm chưa thống nhất
 
 - **Năm lên ngôi.** *Tóm tắt biên niên sử Việt Nam* và niên biểu Lam Kinh ghi năm 1533[^bn20][^ldlk]. Bản *Việt Nam sử lược* đăng trên mạng ghi «năm Quí Tỵ (1532)»[^vnsl2].
-- **Năm lấy Tây Đô.** *Tóm tắt biên niên sử Việt Nam* và *Việt Nam sử lược* ghi năm 1543[^bn20][^vnsl2]. Trang *Thời kỳ Trịnh – Nguyễn phân tranh* ghi «nǎm l542 chiếm được Tây Đô»[^tn2].
+- **Năm lấy Tây Đô.** *Tóm tắt biên niên sử Việt Nam* và *Việt Nam sử lược* ghi năm 1543[^bn20][^vnsl2]. Trang *Thời kỳ Trịnh – Nguyễn phân tranh* ghi năm 1542[^tn2].
 - **Tên và nơi ở.** *Tóm tắt biên niên sử Việt Nam* ghi tên húy Duy Ninh và nơi hành tại ở Sầm Hà[^bn20]. Niên biểu Lam Kinh ghi tên Lê Ninh[^ldlk]; *Việt Nam sử lược* ghi Sầm Châu[^vnsl2].
 
 ## Ghi chú về niên đại

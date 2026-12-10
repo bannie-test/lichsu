@@ -499,6 +499,24 @@ const SHOTS = {
     await scrollNoteToText(page, 'Loạn kiêu binh', 12);
   },
 
+  // Chúa Nguyễn — bảng 9 đời chúa và thể chế Đàng Trong.
+  'step-14-chua-nguyen': async (page) => {
+    await openNote(page, 'chua-nguyen');
+    await scrollNoteToText(page, 'Các đời chúa', 40);
+  },
+
+  // Chiến tranh Trịnh – Nguyễn — bảng bảy lần giao tranh 1627 – 1672.
+  'step-14-chien-tranh-trinh-nguyen': async (page) => {
+    await openNote(page, 'chien-tranh-trinh-nguyen');
+    await scrollNoteToText(page, 'Bảy lần giao tranh', 40);
+  },
+
+  // Điện thoại: Đào Duy Từ — lũy Trường Dục và lũy Thầy.
+  'step-14-dao-duy-tu-mobile': async (page) => {
+    await openNote(page, 'dao-duy-tu');
+    await scrollNoteToText(page, 'Lũy Trường Dục và lũy Thầy', 12);
+  },
+
   // Điện thoại: Hải Thượng Lãn Ông — chuyến lên kinh năm 1782.
   'step-14-hai-thuong-lan-ong-mobile': async (page) => {
     await openNote(page, 'hai-thuong-lan-ong');
