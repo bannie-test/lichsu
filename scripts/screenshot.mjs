@@ -396,6 +396,36 @@ const SHOTS = {
     await openNote(page, 'binh-ngo-dai-cao');
     await scrollNoteToText(page, 'Văn bản và các bản dịch', 40);
   },
+
+  // Nhà Lê sơ: bảng 10 đời vua (theo Việt Nam sử lược), niên hiệu và mốc trị vì.
+  'step-14-nha-le-so': async (page) => {
+    await openNote(page, 'nha-le-so');
+    await scrollNoteToText(page, 'Các đời vua', 40);
+  },
+
+  // Lê Cung Hoàng: bảng những người tuẫn tiết năm 1527 cùng chức vụ, theo Việt Nam sử lược.
+  'step-14-le-cung-hoang-tuan-tiet': async (page) => {
+    await openNote(page, 'le-cung-hoang');
+    await scrollNoteToText(page, 'Những người tuẫn tiết', 40);
+  },
+
+  // Lương Thế Vinh: Đại thành toán pháp, thơ Nôm dạy toán, bàn tính gẩy.
+  'step-14-luong-the-vinh': async (page) => {
+    await openNote(page, 'luong-the-vinh');
+    await scrollNoteToText(page, 'Đại thành toán pháp', 40);
+  },
+
+  // Đại Việt sử ký toàn thư: các lần biên soạn từ Lê Văn Hưu (1272) đến bản khắc 1697.
+  'step-14-toan-thu': async (page) => {
+    await openNote(page, 'dai-viet-su-ky-toan-thu');
+    await scrollNoteToText(page, 'Các lần biên soạn', 40);
+  },
+
+  // Điện thoại: Quốc triều hình luật — bảng điều luật về buôn bán ở Vân Đồn (điều 612 – 616).
+  'step-14-quoc-trieu-hinh-luat-mobile': async (page) => {
+    await openNote(page, 'quoc-trieu-hinh-luat');
+    await scrollNoteToText(page, 'Vân Đồn', 12);
+  },
 };
 
 /** Cuộn tấm ghi chú tới tiêu đề mục có chứa `text`. */
