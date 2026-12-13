@@ -669,6 +669,26 @@ const SHOTS = {
     await openNote(page, 'phong-trao-yeu-nuoc-dau-the-ky-xx');
     await scrollNoteToText(page, 'Các sự kiện chính', 12);
   },
+  'step-15-yeu-sach-cua-nhan-dan-an-nam': async (page) => {
+    await openNote(page, 'yeu-sach-cua-nhan-dan-an-nam');
+    await scrollNoteToText(page, 'Tám điểm yêu sách', 16);
+  },
+  'step-15-thanh-lap-dang-cong-san-viet-nam': async (page) => {
+    await openNote(page, 'thanh-lap-dang-cong-san-viet-nam');
+    await scrollNoteToText(page, 'Cương lĩnh chính trị đầu tiên', 16);
+  },
+  'step-15-khoi-nghia-yen-bai': async (page) => {
+    await openNote(page, 'khoi-nghia-yen-bai');
+    await scrollNoteToText(page, 'Diễn biến đêm 9', 16);
+  },
+  'step-15-duong-kach-menh': async (page) => {
+    await openNote(page, 'duong-kach-menh');
+    await scrollNoteToText(page, 'Tư cách người cách mệnh', 16);
+  },
+  'step-15-phong-trao-dan-toc-dan-chu-1919-1930-mobile': async (page) => {
+    await openNote(page, 'phong-trao-dan-toc-dan-chu-1919-1930');
+    await scrollNoteToText(page, 'Các sự kiện chính', 12);
+  },
 };
 
 /** Cuộn tấm ghi chú tới tiêu đề mục có chứa `text`. */
