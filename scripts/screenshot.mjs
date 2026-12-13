@@ -606,6 +606,30 @@ const SHOTS = {
     await openNote(page, 'truyen-kieu');
     await scrollNoteToText(page, 'Văn bản và lưu truyền', 12);
   },
+  'step-15-chieu-can-vuong': async (page) => {
+    await openNote(page, 'chieu-can-vuong');
+    await scrollNoteToText(page, 'Hưởng ứng', 16);
+  },
+  'step-15-ham-nghi': async (page) => {
+    await openNote(page, 'ham-nghi');
+    await scrollNoteToText(page, 'Bị bắt và lưu đày', 16);
+  },
+  'step-15-ton-that-thuyet': async (page) => {
+    await openNote(page, 'ton-that-thuyet');
+    await scrollNoteToText(page, 'Phụ chính đại thần', 16);
+  },
+  'step-15-phan-cong-kinh-thanh-hue': async (page) => {
+    await openNote(page, 'cuoc-phan-cong-o-kinh-thanh-hue');
+    await scrollNoteToText(page, 'Diễn biến', 16);
+  },
+  'step-15-bao-dai': async (page) => {
+    await openNote(page, 'bao-dai');
+    await scrollNoteToText(page, 'Thoái vị', 16);
+  },
+  'step-15-hiep-uoc-patenotre-mobile': async (page) => {
+    await openNote(page, 'hiep-uoc-patenotre');
+    await scrollNoteToText(page, 'Nội dung', 12);
+  },
 };
 
 /** Cuộn tấm ghi chú tới tiêu đề mục có chứa `text`. */
