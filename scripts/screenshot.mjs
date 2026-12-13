@@ -540,6 +540,42 @@ const SHOTS = {
     await openNote(page, 'hai-thuong-lan-ong');
     await scrollNoteToText(page, 'Chuyến lên kinh', 12);
   },
+  // Bước 15 — nhà Nguyễn, Pháp thuộc, 1930 – 1945.
+  // Nhà Nguyễn: bảng 13 đời vua (niên hiệu, tên húy, năm trị vì).
+  'step-15-nha-nguyen': async (page) => {
+    await openNote(page, 'nha-nguyen');
+    await scrollNoteToText(page, 'Mười ba đời vua', 40);
+  },
+
+  // Minh Mạng: bảng cải cách bộ máy nhà nước (1820 – 1839).
+  'step-15-minh-mang': async (page) => {
+    await openNote(page, 'minh-mang');
+    await scrollNoteToText(page, 'Cải cách bộ máy', 40);
+  },
+
+  // Tự Đức: bảng diễn tiến thực dân Pháp xâm lược (1856 – 1883) kèm chú thích «lấy cớ».
+  'step-15-tu-duc-phap-xam-luoc': async (page) => {
+    await openNote(page, 'tu-duc');
+    await scrollNoteToText(page, 'Pháp xâm lược', 40);
+  },
+
+  // Hiệp ước Nhâm Tuất: các điều khoản bất bình đẳng và các con số bồi thường chưa thống nhất.
+  'step-15-hiep-uoc-nham-tuat': async (page) => {
+    await openNote(page, 'hiep-uoc-nham-tuat');
+    await scrollNoteToText(page, 'Các điều khoản chính', 40);
+  },
+
+  // Hoàng Diệu: giữ thành Hà Nội năm 1882.
+  'step-15-hoang-dieu': async (page) => {
+    await openNote(page, 'hoang-dieu');
+    await scrollNoteToText(page, 'Giữ thành Hà Nội', 40);
+  },
+
+  // Điện thoại: Hoàng Việt luật lệ — quá trình soạn và ban hành (1811 – 1815).
+  'step-15-hoang-viet-luat-le-mobile': async (page) => {
+    await openNote(page, 'hoang-viet-luat-le');
+    await scrollNoteToText(page, 'Quá trình soạn', 12);
+  },
 };
 
 /** Cuộn tấm ghi chú tới tiêu đề mục có chứa `text`. */
