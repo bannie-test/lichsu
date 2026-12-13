@@ -113,7 +113,7 @@ test.describe('Tấm ghi chú và định tuyến', () => {
     await expect(page).toHaveURL(new RegExp(`#/n/${target.id}$`));
     await expect(sheet(page).locator('#note-title')).toHaveText(target.title);
     // và ghi chú đích liệt kê ghi chú nguồn trong "Được nhắc đến trong"
-    await expect(sheet(page).locator(`.note__section .note__item[data-id="${withLink.id}"]`)).toBeVisible();
+    await expect(sheet(page).locator(`.note__section--back .note__item[data-id="${withLink.id}"]`)).toBeVisible();
   });
 
   test('đóng bằng nút ✕ và bằng phím Esc', async ({ page }) => {

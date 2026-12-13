@@ -629,6 +629,25 @@ const SHOTS = {
   'step-15-hiep-uoc-patenotre-mobile': async (page) => {
     await openNote(page, 'hiep-uoc-patenotre');
     await scrollNoteToText(page, 'Nội dung', 12);
+  },  'step-15-khoi-nghia-ba-dinh': async (page) => {
+    await openNote(page, 'khoi-nghia-ba-dinh');
+    await scrollNoteToText(page, 'Diễn biến', 16);
+  },
+  'step-15-khoi-nghia-huong-khe': async (page) => {
+    await openNote(page, 'khoi-nghia-huong-khe');
+    await scrollNoteToText(page, '15 quân thứ', 16);
+  },
+  'step-15-cao-thang': async (page) => {
+    await openNote(page, 'cao-thang');
+    await scrollNoteToText(page, 'Chế tạo súng trường', 16);
+  },
+  'step-15-khoi-nghia-yen-the': async (page) => {
+    await openNote(page, 'khoi-nghia-yen-the');
+    await scrollNoteToText(page, 'Hai lần giảng hòa', 16);
+  },
+  'step-15-phong-trao-can-vuong-mobile': async (page) => {
+    await openNote(page, 'phong-trao-can-vuong');
+    await scrollNoteToText(page, 'Những cuộc khởi nghĩa tiêu biểu', 12);
   },
 };
 

@@ -195,7 +195,7 @@ export function mountNote(el, store, { onNavigate, onClose, onMap } = {}) {
       sourcesSection(n) +
       (prev || next ? `<nav class="note__seq" aria-label="Kế tục">${step(prev, 'prev')}${step(next, 'next')}</nav>` : '') +
       groups.map(([type, list]) => section(TYPES[type].label, list.length, `<ul class="note__list">${list.map(item).join('')}</ul>`)).join('') +
-      (back.length ? section('Được nhắc đến trong', back.length, `<ul class="note__list">${back.map(item).join('')}</ul>`) : '') +
+      (back.length ? section('Được nhắc đến trong', back.length, `<ul class="note__list">${back.map(item).join('')}</ul>`, 'note__section--back') : '') +
       section('Đồ thị cục bộ', 0, localGraph(store, n), 'note__section--local') +
       (n.file ? `<p class="note__file" title="Tệp ghi chú trong vault Obsidian">vault/${escapeHtml(n.file)}</p>` : '') +
       `</div>`;
