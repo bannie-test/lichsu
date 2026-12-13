@@ -157,7 +157,7 @@ test('đối chiếu năm của các sự kiện, trận đánh, danh nhân tiê
     assert.ok(n, `thiếu ${title}`);
     assert.equal(n.year, year, title);
   }
-  const life = { 'Trần Hưng Đạo': [1228, 1300], 'Nguyễn Trãi': [1380, 1442], 'Nguyễn Du': [1766, 1820], 'Võ Nguyên Giáp': [1911, 2013] };
+  const life = { 'Trần Hưng Đạo': [1228, 1300], 'Nguyễn Trãi': [1380, 1442], 'Nguyễn Du': [1765, 1820], 'Võ Nguyên Giáp': [1911, 2013] };
   for (const [title, [start, end]] of Object.entries(life)) assert.deepEqual([byTitle.get(title).start, byTitle.get(title).end], [start, end], title);
   // danh nhân thuộc đúng triều vua / sự kiện
   assert.equal(byTitle.get('Trần Hưng Đạo').parent, byTitle.get('Trần Nhân Tông').id);

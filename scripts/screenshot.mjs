@@ -576,6 +576,36 @@ const SHOTS = {
     await openNote(page, 'hoang-viet-luat-le');
     await scrollNoteToText(page, 'Quá trình soạn', 12);
   },
+
+  // Nguyễn Trung Trực: trận Nhật Tảo đốt tàu Espérance (10/12/1861).
+  'step-15-nguyen-trung-truc': async (page) => {
+    await openNote(page, 'nguyen-trung-truc');
+    await scrollNoteToText(page, 'Trận Nhật Tảo', 40);
+  },
+
+  // Nguyễn Đình Chiểu: thơ văn chống Pháp (1859 – 1888).
+  'step-15-nguyen-dinh-chieu': async (page) => {
+    await openNote(page, 'nguyen-dinh-chieu');
+    await scrollNoteToText(page, 'Thơ văn chống Pháp', 40);
+  },
+
+  // Văn tế nghĩa sĩ Cần Giuộc: các số liệu chưa thống nhất giữa các nguồn.
+  'step-15-van-te-can-giuoc': async (page) => {
+    await openNote(page, 'van-te-nghia-si-can-giuoc');
+    await scrollNoteToText(page, 'Những điểm chưa thống nhất', 40);
+  },
+
+  // Lê Văn Duyệt: Tổng trấn Gia Định thành.
+  'step-15-le-van-duyet': async (page) => {
+    await openNote(page, 'le-van-duyet');
+    await scrollNoteToText(page, 'Tổng trấn Gia Định', 40);
+  },
+
+  // Điện thoại: Truyện Kiều — văn bản và lưu truyền.
+  'step-15-truyen-kieu-mobile': async (page) => {
+    await openNote(page, 'truyen-kieu');
+    await scrollNoteToText(page, 'Văn bản và lưu truyền', 12);
+  },
 };
 
 /** Cuộn tấm ghi chú tới tiêu đề mục có chứa `text`. */
