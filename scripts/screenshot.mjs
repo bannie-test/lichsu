@@ -689,6 +689,26 @@ const SHOTS = {
     await openNote(page, 'phong-trao-dan-toc-dan-chu-1919-1930');
     await scrollNoteToText(page, 'Các sự kiện chính', 12);
   },
+  'step-15-tran-phu': async (page) => {
+    await openNote(page, 'tran-phu');
+    await scrollNoteToText(page, 'Luận cương chính trị tháng 10/1930', 16);
+  },
+  'step-15-mat-tran-viet-minh': async (page) => {
+    await openNote(page, 'mat-tran-viet-minh');
+    await scrollNoteToText(page, 'Mười chính sách', 16);
+  },
+  'step-15-nan-doi-at-dau': async (page) => {
+    await openNote(page, 'nan-doi-nam-at-dau');
+    await scrollNoteToText(page, 'Nguyên nhân', 16);
+  },
+  'step-15-cach-mang-thang-tam': async (page) => {
+    await openNote(page, 'cach-mang-thang-tam');
+    await scrollNoteToText(page, 'Hà Nội, 19/8', 16);
+  },
+  'step-15-cuoc-van-dong-1930-1945-mobile': async (page) => {
+    await openNote(page, 'cuoc-van-dong-giai-phong-dan-toc-1930-1945');
+    await scrollNoteToText(page, '1939 – 1945', 12);
+  },
 };
 
 /** Cuộn tấm ghi chú tới tiêu đề mục có chứa `text`. */
