@@ -649,6 +649,26 @@ const SHOTS = {
     await openNote(page, 'phong-trao-can-vuong');
     await scrollNoteToText(page, 'Những cuộc khởi nghĩa tiêu biểu', 12);
   },
+  'step-15-phan-boi-chau': async (page) => {
+    await openNote(page, 'phan-boi-chau');
+    await scrollNoteToText(page, 'Bị bắt và những năm ở Bến Ngự', 16);
+  },
+  'step-15-phong-trao-dong-du': async (page) => {
+    await openNote(page, 'phong-trao-dong-du');
+    await scrollNoteToText(page, 'Tổ chức và học tập', 16);
+  },
+  'step-15-phan-chau-trinh': async (page) => {
+    await openNote(page, 'phan-chau-trinh');
+    await scrollNoteToText(page, 'Án chém và Côn Đảo', 16);
+  },
+  'step-15-khoi-nghia-thai-nguyen': async (page) => {
+    await openNote(page, 'khoi-nghia-thai-nguyen');
+    await scrollNoteToText(page, 'Quang Phục quân', 16);
+  },
+  'step-15-phong-trao-yeu-nuoc-dau-the-ky-xx-mobile': async (page) => {
+    await openNote(page, 'phong-trao-yeu-nuoc-dau-the-ky-xx');
+    await scrollNoteToText(page, 'Các sự kiện chính', 12);
+  },
 };
 
 /** Cuộn tấm ghi chú tới tiêu đề mục có chứa `text`. */

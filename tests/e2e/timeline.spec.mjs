@@ -41,6 +41,8 @@ test.afterEach(() => {
 
 test.describe('Bố cục dòng thời gian', () => {
   test('nút "Dòng thời gian": node xếp theo năm, mỗi loại một làn; được nhớ khi tải lại; đổi về mạng lưới', async ({ page }) => {
+    // ba lần chờ đồ thị đứng yên và một lần tải lại: khi chạy song song với các bài khác cần nhiều thời gian hơn
+    test.setTimeout(90_000);
     await page.goto('/');
     await ready(page);
     await settled(page);
