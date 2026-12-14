@@ -802,6 +802,15 @@ const SHOTS = {
     await page.locator('.maplist__item[data-pick="tran-hung-dao"]').click();
     await settle(page, 900);
   },
+
+  // Chim Lạc bay ngang nền (máy tính) — gọi bay ngay rồi chụp khi chim tới giữa khung hình.
+  'step-19-chim-lac': async (page) => {
+    await page.evaluate(() => {
+      window.__lichsu.lac.fly();
+      window.__lichsu.lac.element.style.setProperty('--lac-y', '22vh');
+    });
+    await settle(page, 7600);
+  },
 };
 
 /** Cuộn tấm ghi chú tới tiêu đề mục có chứa `text`. */
@@ -874,6 +883,8 @@ async function main() {
       page.on('pageerror', (e) => errors.push(String(e)));
       await page.goto(url + (opt('--hash', '') || ''), { waitUntil: 'networkidle' });
       await waitReady(page);
+      // chim Lạc chỉ bay trong ảnh dành riêng cho nó (ảnh khác chụp lúc nào cũng giống nhau)
+      await page.evaluate(() => window.__lichsu.lac?.stop());
       await page.evaluate(() => document.fonts.ready);
       await waitGraphStill(page);
       await shot(page);

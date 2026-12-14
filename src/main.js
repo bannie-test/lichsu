@@ -9,6 +9,7 @@ import './styles/timeline.css';
 import './styles/note.css';
 import './styles/settings.css';
 import './styles/map.css';
+import './styles/lac.css';
 import { applyPaper } from './paper/fibre.js';
 import { deckleAll } from './paper/deckle.js';
 import { mountPlateFrame } from './ui/plate-frame.js';
@@ -20,6 +21,7 @@ import { createGraph } from './graph/graph.js';
 import { createHoverCard } from './ui/hovercard.js';
 import { mountNote } from './ui/note.js';
 import { createRouter } from './router.js';
+import { mountLac } from './ui/lac.js';
 import { createSettings } from './data/settings.js';
 import { mountSearch } from './ui/search.js';
 import { mountSettings } from './ui/settings.js';
@@ -238,7 +240,8 @@ async function init() {
   });
   router.start();
 
-  Object.assign(window.__lichsu, { store, tree, drawer, graph, card, note, router, search, settings, panel, legend, timeline, map, ready: true });
+  const lac = mountLac();
+  Object.assign(window.__lichsu, { lac, store, tree, drawer, graph, card, note, router, search, settings, panel, legend, timeline, map, ready: true });
 }
 
 init().catch((err) => {
