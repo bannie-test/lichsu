@@ -4,6 +4,8 @@
 }
 
 .note-sheet {
+  /* cô lập dàn trang: đổi nội dung ghi chú không bắt cả trang tính lại bố cục */
+  contain: layout style;
   position: absolute;
   z-index: 6;
   top: 8px;
@@ -460,6 +462,28 @@ a.ext:hover {
 /* ——— Các mục: con, liên kết ngược, đồ thị cục bộ ——— */
 .note__section {
   margin-top: 20px;
+}
+
+/* Hiệu năng: các mục nằm dưới thân bài (nguồn, danh sách con, liên kết ngược, đồ thị cục bộ)
+   chỉ được dàn trang khi cuộn tới gần — mở một ghi chú dài không phải tính hết mọi thứ ngay */
+.note__section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 260px;
+}
+
+/* đang tải thân bài: tóm tắt hiện trước, mờ, kèm dòng chữ nghiêng */
+.note__loading {
+  margin: 4px 0 8px;
+  font-style: italic;
+  color: rgb(var(--ink-rgb) / 0.62);
+}
+
+.note__loading-sum {
+  color: rgb(var(--ink-rgb) / 0.7);
+}
+
+.note__loading.is-error {
+  color: var(--son-deep);
 }
 
 .note__section-title {

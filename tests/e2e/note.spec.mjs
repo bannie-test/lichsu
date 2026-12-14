@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs';
 // Bước 5 — tấm ghi chú + định tuyến #/n/<slug>: mở bằng địa chỉ, bằng đồ thị, bằng mục lục,
 // bằng liên kết trong ghi chú; Back/Forward; đóng bằng nút hoặc Esc; slug lạ; điện thoại.
 const data = JSON.parse(readFileSync('public/data/graph.json', 'utf8'));
+// graph.json chỉ có khung đồ thị; nội dung + nguồn của từng ghi chú nằm ở data/notes/<id>.json
+for (const n of data.nodes) Object.assign(n, JSON.parse(readFileSync(`public/data/notes/${n.id}.json`, 'utf8')));
 const byId = new Map(data.nodes.map((n) => [n.id, n]));
 
 const ready = (page) => page.waitForFunction(() => window.__lichsu?.ready === true);
@@ -154,6 +156,47 @@ test.describe('Tấm ghi chú và định tuyến', () => {
     expect(await local.locator('a.local__node').count()).toBeGreaterThanOrEqual(expected);
     await local.locator(`a.local__node[data-id="${n.parent}"]`).click();
     await expect(page).toHaveURL(new RegExp(`#/n/${n.parent}$`));
+  });
+});
+
+test.describe('Nội dung ghi chú tải riêng từng trang', () => {
+  test('đồ thị tải nhẹ (không kèm nội dung); mở ghi chú mới tải trang đó; trang đã tải mở lại ngay', async ({ page }) => {
+    const graphRaw = readFileSync('public/data/graph.json', 'utf8');
+    expect(graphRaw.length).toBeLessThan(1_000_000);
+    expect(graphRaw).not.toContain('"html"');
+    const asked = [];
+    page.on('request', (r) => {
+      const m = r.url().match(/\/data\/notes\/([^/]+)\.json$/);
+      if (m) asked.push(decodeURIComponent(m[1]));
+    });
+    await page.goto('/#/n/tran-hung-dao');
+    await ready(page);
+    await expect(sheet(page).locator('.note__body h2, .note__body p').first()).toBeVisible();
+    await expect(sheet(page).locator('.note__body')).not.toHaveAttribute('aria-busy', 'true');
+    expect(asked).toContain('tran-hung-dao');
+    // chỉ trang đang mở và vài trang kề (trước / sau / cha / con) — không tải cả kho
+    expect(asked.length).toBeLessThan(15);
+    // ghi chú đã tải trước thì mở lại là có ngay, không chờ mạng
+    await page.evaluate(() => window.__lichsu.router.go('nha-tran'));
+    await expect(sheet(page).locator('#note-title')).toHaveText('Nhà Trần');
+    await page.evaluate(() => window.__lichsu.router.go('tran-hung-dao'));
+    await expect(sheet(page).locator('.note__body .note__loading')).toHaveCount(0);
+    await expect(sheet(page).locator('.note__body')).not.toBeEmpty();
+  });
+
+  test('mạng lỗi khi tải nội dung → báo lỗi và nút "Thử lại" tải lại được', async ({ page }) => {
+    let fail = true;
+    await page.route('**/data/notes/ly-thuong-kiet.json', (route) => (fail ? route.abort() : route.continue()));
+    await page.goto('/#/n/ly-thuong-kiet');
+    await ready(page);
+    const note = sheet(page);
+    await expect(note.locator('#note-title')).toHaveText('Lý Thường Kiệt');
+    const alert = note.locator('.note__loading.is-error');
+    await expect(alert).toBeVisible();
+    fail = false;
+    await alert.getByRole('button', { name: 'Thử lại' }).click();
+    await expect(alert).toHaveCount(0);
+    await expect(note.locator('.note__body sup.fn').first()).toBeVisible();
   });
 });
 

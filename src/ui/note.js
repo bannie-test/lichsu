@@ -26,9 +26,9 @@ const plain = (html) =>
     .replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>');
 
 /** Mục "Nguồn tham khảo": danh sách đánh số khớp với các số [1], [2]… trong bài. */
-function sourcesSection(n) {
-  if (!n.sources?.length) return '';
-  const items = n.sources
+function sourcesSection(n, sources) {
+  if (!sources?.length) return '';
+  const items = sources
     .map(
       (html, i) =>
         `<li id="fn-${n.id}-${i + 1}" tabindex="-1">${html} ` +
@@ -37,7 +37,7 @@ function sourcesSection(n) {
     .join('');
   return (
     `<section class="note__section note__sources" aria-labelledby="note-sources-title">` +
-    `<h3 class="label note__section-title" id="note-sources-title">${inkIcon('source', 'icon note__src-icon')}Nguồn tham khảo <span class="num">${n.sources.length}</span></h3>` +
+    `<h3 class="label note__section-title" id="note-sources-title">${inkIcon('source', 'icon note__src-icon')}Nguồn tham khảo <span class="num">${sources.length}</span></h3>` +
     `<ol class="sources">${items}</ol></section>`
   );
 }
@@ -154,8 +154,29 @@ export function mountNote(el, store, { onNavigate, onClose, onMap } = {}) {
   el.hidden = false; // ẩn/hiện bằng lớp .is-open để có hoạt ảnh trượt vào
   el.setAttribute('aria-labelledby', 'note-title');
   let current = null;
+  let body = null; // { html, sources } của ghi chú đang mở (khi đã tải xong)
 
-  function render(n) {
+  /** Thân bài + nguồn; khi chưa tải xong là một dòng "đang mở" giữ chỗ. */
+  function mainHtml(n, b) {
+    if (!b) {
+      return (
+        `<div class="note__body prose is-loading" aria-busy="true">` +
+        `<p class="note__loading">Đang mở trang sử…</p>` +
+        (n.summary ? `<p class="note__loading-sum">${escapeHtml(n.summary)}</p>` : '') +
+        `</div>`
+      );
+    }
+    return `<div class="note__body prose">${b.html}</div>` + sourcesSection(n, b.sources);
+  }
+
+  function fill(n, b) {
+    body = b;
+    const main = el.querySelector('.note__main');
+    if (main) main.innerHTML = mainHtml(n, b);
+    if (b) titleAll();
+  }
+
+  function render(n, b) {
     const t = TYPES[n.type];
     const crumbs = store.ancestors(n.id);
     const meta = [years(n), n.role, n.date && n.date !== years(n) ? n.date : null].filter(Boolean);
@@ -191,8 +212,7 @@ export function mountNote(el, store, { onNavigate, onClose, onMap } = {}) {
         ? `<p class="note__mapline"><button class="chip note__map" type="button" data-map="${n.id}">${inkIcon(n.loc ? 'pin' : 'map')}` +
           `<span>${n.loc ? 'Xem trên bản đồ' : 'Bản đồ thời kỳ'}</span></button></p>`
         : '') +
-      `<div class="note__body prose">${n.html}</div>` +
-      sourcesSection(n) +
+      `<div class="note__main">${mainHtml(n, b)}</div>` +
       (prev || next ? `<nav class="note__seq" aria-label="Kế tục">${step(prev, 'prev')}${step(next, 'next')}</nav>` : '') +
       groups.map(([type, list]) => section(TYPES[type].label, list.length, `<ul class="note__list">${list.map(item).join('')}</ul>`)).join('') +
       (back.length ? section('Được nhắc đến trong', back.length, `<ul class="note__list">${back.map(item).join('')}</ul>`, 'note__section--back') : '') +
@@ -201,12 +221,29 @@ export function mountNote(el, store, { onNavigate, onClose, onMap } = {}) {
       `</div>`;
   }
 
-  /** Rê chuột / focus vào số trích dẫn: hiện nguồn ngay trong chú thích nổi (title). */
-  function titleFootnotes(n) {
-    for (const a of el.querySelectorAll('.fn-ref')) {
-      const src = n.sources?.[Number(a.dataset.fn) - 1];
-      if (src) a.title = `[${a.dataset.fn}] ${plain(src)}`;
-    }
+  /**
+   * Rê chuột / focus vào số trích dẫn: hiện nguồn ngay trong chú thích nổi (title). Đặt khi cần
+   * (lần đầu chạm tới số đó) thay vì cho tất cả số ngay lúc mở — ghi chú dài có hàng trăm số.
+   */
+  function titleFootnote(e) {
+    const a = e.target.closest?.('.fn-ref');
+    if (!a || a.title || !body) return;
+    const src = body.sources?.[Number(a.dataset.fn) - 1];
+    if (src) a.title = `[${a.dataset.fn}] ${plain(src)}`;
+  }
+  el.addEventListener('pointerover', titleFootnote);
+  el.addEventListener('focusin', titleFootnote);
+  // gắn sẵn chú thích nổi cho mọi số trích dẫn lúc trình duyệt rảnh (không chặn khung hình đầu)
+  const whenIdle = window.requestIdleCallback || ((f) => setTimeout(f, 200));
+  function titleAll() {
+    const b = body;
+    whenIdle(
+      () => {
+        if (body !== b) return;
+        for (const a of el.querySelectorAll('.note__body .fn-ref:not([title])')) titleFootnote({ target: a });
+      },
+      { timeout: 600 },
+    );
   }
 
   /** Cuộn trong tấm ghi chú tới phần tử, sáng lên một nhịp và nhận focus (không đổi địa chỉ). */
@@ -239,6 +276,12 @@ export function mountNote(el, store, { onNavigate, onClose, onMap } = {}) {
       onClose?.();
       return;
     }
+    if (e.target.closest('[data-retry]')) {
+      const id = current;
+      current = null;
+      reopen(id);
+      return;
+    }
     const mapBtn = e.target.closest('[data-map]');
     if (mapBtn) {
       onMap?.(mapBtn.dataset.map, mapBtn);
@@ -265,16 +308,34 @@ export function mountNote(el, store, { onNavigate, onClose, onMap } = {}) {
   });
   el.inert = true;
 
-  return {
+  const api = {
     el,
     /** Mở ghi chú `id`; `focus` = chuyển focus tới tiêu đề (khi người dùng đi từ liên kết trong ghi chú). */
     open(id, { focus = false } = {}) {
       const n = store.get(id);
       if (!n) return this.missing();
       if (current !== id) {
-        render(n);
-        titleFootnotes(n);
         current = id;
+        body = store.peekBody(id);
+        render(n, body);
+        if (body) titleAll();
+        else {
+          store.body(id).then(
+            (b) => current === id && fill(n, b),
+            () => {
+              if (current !== id) return;
+              const main = el.querySelector('.note__main');
+              if (main)
+                main.innerHTML =
+                  `<p class="note__loading is-error" role="alert">Không tải được nội dung trang sử này. ` +
+                  `<button class="chip" type="button" data-retry>Thử lại</button></p>`;
+            },
+          );
+        }
+        // tải trước các ghi chú kề bên — bấm "Trước / Sau", cha, con sẽ mở tức thì
+        const kids = (store.children.get(id) || []).slice(0, 6).map((k) => k.id);
+        const idle = window.requestIdleCallback || ((f) => setTimeout(f, 300));
+        idle(() => store.prefetch([n.prev, n.next, n.parent, ...kids]));
       }
       show();
       el.querySelector('.note__scroll').scrollTop = 0;
@@ -282,6 +343,7 @@ export function mountNote(el, store, { onNavigate, onClose, onMap } = {}) {
     },
     missing() {
       current = null;
+      body = null;
       renderMissing();
       show();
     },
@@ -290,10 +352,13 @@ export function mountNote(el, store, { onNavigate, onClose, onMap } = {}) {
       el.classList.remove('is-open');
       el.inert = true;
       current = null;
+      body = null;
     },
     isOpen: () => el.classList.contains('is-open'),
     get current() {
       return current;
     },
   };
+  const reopen = (id) => api.open(id);
+  return api;
 }

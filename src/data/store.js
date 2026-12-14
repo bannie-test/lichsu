@@ -9,7 +9,41 @@ export function byTime(a, b) {
   return ya - yb || TYPES[a.type].rank - TYPES[b.type].rank || a.title.localeCompare(b.title, 'vi');
 }
 
-export function createStore(graph) {
+/**
+ * Bộ nạp thân bài: mỗi ghi chú một tệp data/notes/<id>.json ({ html, sources }), tải khi cần và
+ * giữ trong bộ nhớ. `peek` trả ngay bản đã có (để mở lại ghi chú không nháy "đang tải").
+ */
+export function createBodies(base) {
+  const done = new Map();
+  const pending = new Map();
+  const load = (id) => {
+    if (done.has(id)) return Promise.resolve(done.get(id));
+    if (!pending.has(id)) {
+      const p = fetch(new URL(`${encodeURIComponent(id)}.json`, base))
+        .then((r) => {
+          if (!r.ok) throw new Error(`Không tải được ghi chú ${id} (${r.status})`);
+          return r.json();
+        })
+        .then((b) => {
+          done.set(id, b);
+          return b;
+        })
+        .finally(() => pending.delete(id));
+      pending.set(id, p);
+    }
+    return pending.get(id);
+  };
+  return {
+    load,
+    peek: (id) => done.get(id) || null,
+    /** Tải trước (không báo lỗi) — khi rê chuột lên node / liên kết, hoặc các ghi chú kề bên. */
+    prefetch(ids) {
+      for (const id of [].concat(ids)) if (id && !done.has(id) && !pending.has(id)) load(id).catch(() => {});
+    },
+  };
+}
+
+export function createStore(graph, bodies = null) {
   const { nodes, links, meta } = graph;
   const byId = new Map(nodes.map((n) => [n.id, n]));
   const children = new Map(nodes.map((n) => [n.id, []]));
@@ -65,11 +99,17 @@ export function createStore(graph) {
     degree: (id) => neighbors.get(id)?.size ?? 0,
     subtreeSize: (id) => subtree.get(id) ?? 0,
     ancestors,
+    /** Thân bài { html, sources } của ghi chú (Promise). */
+    body: (id) => (bodies ? bodies.load(id) : Promise.resolve(byId.get(id) || { html: '', sources: [] })),
+    /** Thân bài đã có sẵn trong bộ nhớ, hoặc null. */
+    peekBody: (id) => (bodies ? bodies.peek(id) : byId.get(id) || null),
+    prefetch: (ids) => bodies?.prefetch(ids),
   };
 }
 
 export async function loadGraph(url = 'data/graph.json') {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`Không tải được dữ liệu (${res.status} ${res.statusText})`);
-  return createStore(await res.json());
+  const base = new URL('notes/', new URL(url, location.href));
+  return createStore(await res.json(), createBodies(base));
 }

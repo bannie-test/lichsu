@@ -66,7 +66,10 @@ async function init() {
   const card = createHoverCard($('plate'));
   const graph = createGraph($('graph'), store, {
     onSelect: (id) => document.dispatchEvent(new CustomEvent('lichsu:select', { detail: { id, source: 'graph' } })),
-    onHover: (d, pos) => card.update(d, pos),
+    onHover: (d, pos) => {
+      card.update(d, pos);
+      if (d) store.prefetch(d.id); // rê chuột lên node: tải trước thân bài, bấm vào là mở ngay
+    },
     options: settings.get(),
     hidden: settings.get().hidden,
   });
@@ -218,6 +221,14 @@ async function init() {
   });
 
   document.addEventListener('lichsu:select', (e) => router.go(e.detail.id, e.detail.source));
+  // rê chuột / focus lên bất kỳ liên kết tới ghi chú (mục lục, kết quả tìm, liên kết trong bài)
+  // → tải trước thân bài của ghi chú đó
+  const warm = (e) => {
+    const a = e.target.closest?.('[data-id]');
+    if (a?.dataset.id) store.prefetch(a.dataset.id);
+  };
+  document.addEventListener('pointerover', warm, { passive: true });
+  document.addEventListener('focusin', warm);
   window.addEventListener('resize', () => graph.setInset(noteInset()));
   // Esc: đóng ngăn kéo mục lục (điện thoại) trước, rồi mới đến tấm ghi chú
   document.addEventListener('keydown', (e) => {

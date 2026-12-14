@@ -383,7 +383,9 @@ export function drawGraph(ctx, s) {
   const { id: fid, neighbors, t: ft, strength } = s.focus;
   const lit = (id) => !fid || id === fid || neighbors.has(id);
   const dim = (id) => (lit(id) ? 1 : 1 - 0.7 * ft * strength);
-  const pattern = fibrePattern(ctx);
+  // khi camera đang chuyển động (s.fast) bỏ vân sợi phủ toàn khung và vệt sáng mép cắt (mỗi node
+  // một lần clip) — mắt không kịp thấy khi đang lướt; khung đứng yên vẽ lại đầy đủ
+  const pattern = s.fast ? null : fibrePattern(ctx);
   const { unit, inner } = paths();
   const o = s.opts || {};
   const nodeScale = o.nodeSize ?? 1;
@@ -540,7 +542,7 @@ export function drawGraph(ctx, s) {
     const sc = dpr * rd;
     ctx.globalAlpha = dim(n.id);
     ctx.setTransform(sc, 0, 0, sc, dpr * fx, dpr * fy);
-    if (rd >= 5) {
+    if (rd >= 5 && !s.fast) {
       ctx.save();
       ctx.clip(path);
       ctx.setTransform(sc, 0, 0, sc, dpr * (fx + 1), dpr * (fy + 1));

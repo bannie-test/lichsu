@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs';
 // Bước 10 — trích dẫn nguồn và vị trí trong tấm ghi chú: số [n] nhảy tới nguồn, ↩ quay lại chỗ
 // trích, chú thích nổi khi rê chuột, nguồn web mở thẻ mới, dòng "Kinh đô / Địa bàn", bảng số liệu.
 const data = JSON.parse(readFileSync('public/data/graph.json', 'utf8'));
+// graph.json chỉ có khung đồ thị; nội dung + nguồn của từng ghi chú nằm ở data/notes/<id>.json
+for (const n of data.nodes) Object.assign(n, JSON.parse(readFileSync(`public/data/notes/${n.id}.json`, 'utf8')));
 const byId = new Map(data.nodes.map((n) => [n.id, n]));
 
 const ready = (page) => page.waitForFunction(() => window.__lichsu?.ready === true);
@@ -125,10 +127,16 @@ test.describe('Nguồn tham khảo và vị trí trong ghi chú', () => {
       const res = await route.fetch();
       const json = await res.json();
       const n = json.nodes.find((x) => x.id === id);
-      delete n.sources;
       delete n.where;
       delete n.loc;
-      n.html = n.html.replace(/<sup class="fn">.*?<\/sup>/g, '');
+      n.nsrc = 0;
+      await route.fulfill({ response: res, json });
+    });
+    await page.route(`**/data/notes/${id}.json`, async (route) => {
+      const res = await route.fetch();
+      const json = await res.json();
+      json.sources = [];
+      json.html = json.html.replace(/<sup class="fn">.*?<\/sup>/g, '');
       await route.fulfill({ response: res, json });
     });
     await page.goto(`/#/n/${id}`);

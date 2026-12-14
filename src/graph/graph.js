@@ -113,6 +113,30 @@ export function createGraph(canvas, store, { onSelect, onHover, padding, options
     .force('y', pullY)
     .alphaDecay(0.022)
     .stop();
+  // Tự chạy mô phỏng theo thời gian thực thay cho bộ hẹn giờ của d3 (một nhịp / khung hình):
+  // khi khung hình thưa (máy yếu, trang đang dựng ghi chú) thì bù thêm nhịp, nên bố cục vẫn
+  // ổn định sau chừng ấy giây chứ không kéo dài theo số khung hình.
+  const TICK_MS = 1000 / 60;
+  let simRaf = 0;
+  let simLast = 0;
+  function runSim() {
+    if (simRaf) return;
+    simLast = 0;
+    simRaf = requestAnimationFrame(simStep);
+  }
+  function simStep(now) {
+    simRaf = 0;
+    const n = simLast ? Math.min(4, Math.max(1, Math.round((now - simLast) / TICK_MS))) : 1;
+    simLast = now;
+    // luôn ít nhất một nhịp (như d3): khi kéo node, alphaTarget nâng alpha lên lại từ đây
+    for (let i = 0; i < n; i++) {
+      sim.tick();
+      if (sim.alpha() < sim.alphaMin()) break;
+    }
+    requestDraw();
+    if (sim.alpha() < sim.alphaMin()) simEnd();
+    else simRaf = requestAnimationFrame(simStep);
+  }
 
   // —— trạng thái hiển thị
   const view = { width: 0, height: 0, dpr: 1, transform: zoomIdentity };
@@ -133,6 +157,7 @@ export function createGraph(canvas, store, { onSelect, onHover, padding, options
     decor: drum,
     opts,
     cap: null, // "Đến năm": node bắt đầu sau năm này chỉ còn nét in chìm
+    fast: false, // camera đang chuyển động: bỏ các lớp trang trí tốn kém, vẽ đủ khi dừng lại
     get hover() {
       return hover;
     },
@@ -248,12 +273,23 @@ export function createGraph(canvas, store, { onSelect, onHover, padding, options
     .clickDistance(4)
     .on('zoom', (e) => {
       view.transform = e.transform;
+      moving();
       if (e.sourceEvent) {
         touched = true;
         cam = null;
       }
       requestDraw();
     });
+  // đang kéo / phóng / bay camera → vẽ bản nhẹ; 140 ms sau khung cuối thì vẽ lại bản đầy đủ
+  let still = 0;
+  function moving() {
+    state.fast = true;
+    clearTimeout(still);
+    still = setTimeout(() => {
+      state.fast = false;
+      requestDraw();
+    }, 140);
+  }
   const sel = select(canvas);
   const setTransform = (t) => sel.call(zoomer.transform, t);
 
@@ -271,11 +307,14 @@ export function createGraph(canvas, store, { onSelect, onHover, padding, options
       [(w / 2 - t1.x) / t1.k, (h / 2 - t1.y) / t1.k, w / t1.k],
     );
     const duration = Math.min(1400, Math.max(ms, interp.duration * 0.55));
-    const start = performance.now();
+    // mốc bắt đầu = khung hình đầu tiên (không phải lúc gọi): nếu khung đầu đến muộn vì trang
+    // đang dựng ghi chú, camera vẫn chạy từ đầu chứ không nhảy cóc một đoạn
+    let start = null;
     const token = { t1 }; // giữ đích đến để các lần phóng liên tiếp cộng dồn
     cam = token;
     const step = (now) => {
       if (cam !== token) return;
+      start ??= now;
       const p = Math.min(1, (now - start) / duration);
       if (p >= 1) {
         // khung cuối đặt đúng đích, không qua nội suy (tránh sai số dấu phẩy động như k = 1.0999…)
@@ -418,7 +457,7 @@ export function createGraph(canvas, store, { onSelect, onHover, padding, options
     })
     .on('start', (e) => {
       const n = e.subject.node;
-      if (!reduceMotion()) sim.alphaTarget(0.25).restart();
+      if (!reduceMotion()) (sim.alphaTarget(0.25), runSim());
       n.fx = n.x;
       n.fy = n.y;
       canvas.style.cursor = 'grabbing';
@@ -541,7 +580,8 @@ export function createGraph(canvas, store, { onSelect, onHover, padding, options
       return;
     }
     refit = !touched;
-    sim.alpha(Math.max(sim.alpha(), 0.6)).restart();
+    sim.alpha(Math.max(sim.alpha(), 0.6));
+    runSim();
   }
 
   /**
@@ -593,7 +633,7 @@ export function createGraph(canvas, store, { onSelect, onHover, padding, options
   // —— chạy mô phỏng
   let settledOnce = false;
   let pendingFocus = null; // node cần bay tới khi bố cục đã ổn định (mở trang bằng địa chỉ #/n/…)
-  sim.on('tick', requestDraw).on('end', () => {
+  function simEnd() {
     if (!settledOnce) {
       settledOnce = true;
       if (pendingFocus) focusOn(pendingFocus);
@@ -602,7 +642,7 @@ export function createGraph(canvas, store, { onSelect, onHover, padding, options
     } else if (refit && !touched) fit();
     refit = false;
     requestDraw();
-  });
+  }
 
   applyHidden(); // bộ lọc đã lưu từ lần trước
   new ResizeObserver(resize).observe(canvas);
@@ -615,7 +655,7 @@ export function createGraph(canvas, store, { onSelect, onHover, padding, options
   } else {
     sim.tick(30); // làm ấm vài nhịp để khung đầu tiên đã có hình
     fit({ animate: false });
-    sim.restart();
+    runSim();
   }
   document.fonts?.ready.then(() => {
     for (const n of nodes) n._lines = null; // đo lại nhãn bằng font thật
@@ -715,7 +755,10 @@ export function createGraph(canvas, store, { onSelect, onHover, padding, options
         sim.alpha(1);
         sim.tick(Math.ceil(Math.log(sim.alphaMin()) / Math.log(1 - sim.alphaDecay())));
         requestDraw();
-      } else sim.alpha(1).restart();
+      } else {
+        sim.alpha(1);
+        runSim();
+      }
     },
     get layout() {
       return layout;
