@@ -8,7 +8,7 @@
 //    vòng mực son vẽ tay. Phần không liên quan in chìm (blind print, alpha ≈ 0.3).
 //  · Nhãn: tổng quan và thời kỳ lớn có thẻ giấy nhỏ; các nhãn khác là chữ mực viền màu giấy.
 import { TYPES } from '../lib/types.js';
-import { SHAPES } from '../lib/shapes.js';
+import { SHAPES, GLYPHS } from '../lib/shapes.js';
 import { fibreCanvas } from '../paper/fibre.js';
 import { hashString } from '../paper/rng.js';
 import { formatYear } from '../lib/text.js';
@@ -69,42 +69,19 @@ export const smoothstep = (lo, hi, v) => {
 // —————————————————————————— tài nguyên vẽ (tạo một lần)
 
 let P = null;
-/** Path2D đơn vị cho từng hình + lớp giấy nhỏ chồng bên trong mỗi hình. */
+/** Path2D đơn vị cho từng hình mảnh giấy + hình tượng phân loại in chồng lên. */
 function paths() {
   if (P) return P;
   const unit = Object.fromEntries(Object.entries(SHAPES).map(([k, d]) => [k, new Path2D(d)]));
-  const circle = (r, cx = 0, cy = 0) => {
-    const p = new Path2D();
-    p.arc(cx, cy, r, 0, TAU);
-    return p;
-  };
-  const scaled = (p, s, deg = 0) => {
-    const q = new Path2D();
-    q.addPath(p, new DOMMatrix().rotate(deg).scale(s));
-    return q;
-  };
-  const lines = (...segs) => {
-    const p = new Path2D();
-    for (const [x1, y1, x2, y2] of segs) {
-      p.moveTo(x1, y1);
-      p.lineTo(x2, y2);
-    }
-    return p;
-  };
-  // [path, cách vẽ] — tô = mảnh giấy dán chồng; nét = đường cắt/in trên mặt giấy
-  const inner = {
-    compass: [scaled(unit.compass, 0.5, 22.5), 'fill'],
-    sun: [circle(0.42), 'fill'],
-    octagon: [scaled(unit.octagon, 0.6), 'stroke'],
-    scallop: [circle(0.34), 'fill'],
-    medal: [circle(0.6), 'stroke'],
-    diamond: [scaled(unit.diamond, 0.42), 'fill'],
-    star4: [circle(0.26), 'fill'],
-    hexagon: [scaled(unit.hexagon, 0.55), 'stroke'],
-    scroll: [lines([-0.48, -0.18, 0.48, -0.18], [-0.48, 0.16, 0.26, 0.16]), 'stroke'],
-    pin: [circle(0.3, 0, -0.24), 'fill'],
-  };
-  P = { unit, inner };
+  // hình tượng phân loại (người, con ấn, trống đồng, hai thanh kiếm…) đã đặt sẵn cỡ / vị trí
+  const glyph = Object.fromEntries(
+    Object.entries(GLYPHS).map(([k, g]) => {
+      const q = new Path2D();
+      q.addPath(new Path2D(g.d), new DOMMatrix().translate(0, g.dy || 0).scale(g.s));
+      return [k, [q, g.rule || 'nonzero']];
+    }),
+  );
+  P = { unit, glyph };
   return P;
 }
 
@@ -386,7 +363,7 @@ export function drawGraph(ctx, s) {
   // khi camera đang chuyển động (s.fast) bỏ vân sợi phủ toàn khung và vệt sáng mép cắt (mỗi node
   // một lần clip) — mắt không kịp thấy khi đang lướt; khung đứng yên vẽ lại đầy đủ
   const pattern = s.fast ? null : fibrePattern(ctx);
-  const { unit, inner } = paths();
+  const { unit, glyph } = paths();
   const o = s.opts || {};
   const nodeScale = o.nodeSize ?? 1;
   const linkScale = o.linkWidth ?? 1;
@@ -505,22 +482,15 @@ export function drawGraph(ctx, s) {
     ctx.setTransform(sc, 0, 0, sc, dpr * fx, dpr * fy);
     ctx.fillStyle = t.color;
     ctx.fill(path);
-    // lớp giấy nhỏ chồng bên trong (chỉ khi đủ lớn để thấy)
+    // hình tượng phân loại cắt giấy dán chồng (chỉ khi đủ lớn để thấy): bóng mảnh rồi mặt màu
     if (rd >= 5) {
-      const [p, mode] = inner[t.shape];
-      if (mode === 'fill') {
-        ctx.setTransform(sc, 0, 0, sc, dpr * (fx + 0.5), dpr * (fy + 0.8));
-        ctx.fillStyle = `rgb(${SHADE} / 0.35)`;
-        ctx.fill(p);
-        ctx.setTransform(sc, 0, 0, sc, dpr * fx, dpr * fy);
-        ctx.fillStyle = t.accent;
-        ctx.fill(p);
-      } else {
-        ctx.lineWidth = Math.max(0.08, 1.2 / rd);
-        ctx.lineCap = 'round';
-        ctx.strokeStyle = t.accent;
-        ctx.stroke(p);
-      }
+      const [p, rule] = glyph[t.glyph];
+      ctx.setTransform(sc, 0, 0, sc, dpr * (fx + 0.4 + 0.02 * rd), dpr * (fy + 0.6 + 0.03 * rd));
+      ctx.fillStyle = `rgb(${SHADE} / 0.4)`;
+      ctx.fill(p, rule);
+      ctx.setTransform(sc, 0, 0, sc, dpr * fx, dpr * fy);
+      ctx.fillStyle = t.accent;
+      ctx.fill(p, rule);
     }
   }
   ctx.globalAlpha = 1;

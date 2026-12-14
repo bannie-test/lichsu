@@ -263,12 +263,17 @@
 }
 
 /* loại đang bị bộ lọc ẩn trên đồ thị: vẫn mở được ghi chú, icon chỉ còn viền */
-.result.is-filtered .type-icon path:first-child {
+.result.is-filtered .type-icon .ti-shadow {
   opacity: 0;
 }
 
-.result.is-filtered .type-icon path:last-child {
+.result.is-filtered .type-icon .ti-paper {
   fill: var(--page-2);
+}
+
+.result.is-filtered .type-icon .ti-glyph {
+  fill: rgb(var(--ink-rgb) / 0.6);
+  opacity: 0.45;
 }
 
 .result__text {

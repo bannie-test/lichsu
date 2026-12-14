@@ -183,13 +183,18 @@
 }
 
 /* đang ẩn: mảnh giấy đã gỡ khỏi bản đồ, chỉ còn nét chì viền hình */
-.legend__item[aria-pressed='false'] .type-icon path:first-child {
+.legend__item[aria-pressed='false'] .type-icon .ti-shadow {
   opacity: 0;
 }
 
-.legend__item[aria-pressed='false'] .type-icon path:last-child {
+.legend__item[aria-pressed='false'] .type-icon .ti-paper {
   fill: var(--page-2);
   stroke-dasharray: 0.18 0.12;
+}
+
+.legend__item[aria-pressed='false'] .type-icon .ti-glyph {
+  fill: rgb(var(--ink-rgb) / 0.6);
+  opacity: 0.45;
 }
 
 .legend__item[aria-pressed='false'] .legend__label {

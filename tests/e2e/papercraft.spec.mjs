@@ -54,16 +54,17 @@ test.describe('Đồ thị giấy thủ công', () => {
     expect(errors).toEqual([]);
   });
 
-  test('mảnh giấy đúng màu theo loại, có lớp giấy chồng bên trong', async ({ page }) => {
+  test('mảnh giấy đúng màu theo loại, có hình tượng phân loại dán chồng', async ({ page }) => {
     await page.evaluate(() => window.__lichsu.graph.focusOn('thoi-tay-son', { k: 3 }));
     await settled(page);
-    // thời kỳ: sao 14 cánh màu son, tâm dán giấy vàng hoa hòe (như tâm mặt trống đồng)
+    // thời kỳ: mặt trời 14 tia màu son, giữa dán con ấn bằng giấy vàng hoa hòe
     expect(near(await sampleAt(page, 'thoi-tay-son', 0, 0), hex('#e0a93c'))).toBe(true);
-    expect(near(await sampleAt(page, 'thoi-tay-son', 0, 0.75), hex('#a8432e'))).toBe(true);
-    // triều đại: ấn triện vuông màu hoàng thổ
+    expect(near(await sampleAt(page, 'thoi-tay-son', 0.6, 0.6), hex('#a8432e'))).toBe(true);
+    // triều đại: ấn vuông màu hoàng thổ, giữa là mái đình màu son
     await page.evaluate(() => window.__lichsu.graph.focusOn('nha-tay-son', { k: 3 }));
     await settled(page);
-    expect(near(await sampleAt(page, 'nha-tay-son', 0, 0), hex('#c48a2e'))).toBe(true);
+    expect(near(await sampleAt(page, 'nha-tay-son', 0, 0), hex('#94371f'))).toBe(true);
+    expect(near(await sampleAt(page, 'nha-tay-son', 0, 0.7), hex('#c48a2e'))).toBe(true);
   });
 
   test('rê chuột nhấc mảnh giấy lên, rời chuột thì đặt xuống', async ({ page }) => {

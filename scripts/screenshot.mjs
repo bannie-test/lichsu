@@ -779,6 +779,29 @@ const SHOTS = {
     await openNote(page, 'ho-chi-minh');
     await scrollNoteToText(page, 'Ra đi tìm đường cứu nước', 12);
   },
+
+  // Bước 19 — icon phân loại: con ấn (thời kỳ), mái đình (triều đại), mũ miện (vua chúa),
+  // tượng người (danh nhân), lá cờ (sự kiện), hai thanh kiếm (trận đánh), trống đồng (văn hóa)…
+  'step-19-icon-toan-canh': async () => {},
+  'step-19-icon-can-canh': async (page) => {
+    await page.evaluate(() => {
+      const g = window.__lichsu.graph;
+      g.select('nha-tran');
+      g.focusOn('nha-tran', { k: 2.8 });
+    });
+    await waitGraphStill(page);
+    await settle(page, 900);
+  },
+  'step-19-icon-ghi-chu': async (page) => {
+    await openNote(page, 'thoi-ly-tran-ho');
+    await settle(page, 900);
+  },
+  'step-19-icon-ban-do': async (page) => {
+    await openNote(page, 'tran-hung-dao');
+    await openMap(page);
+    await page.locator('.maplist__item[data-pick="tran-hung-dao"]').click();
+    await settle(page, 900);
+  },
 };
 
 /** Cuộn tấm ghi chú tới tiêu đề mục có chứa `text`. */

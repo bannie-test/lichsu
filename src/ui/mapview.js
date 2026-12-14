@@ -10,7 +10,7 @@ import { TYPES } from '../lib/types.js';
 import { SHAPES } from '../lib/shapes.js';
 import { escapeHtml, formatRange } from '../lib/text.js';
 import { byTime } from '../data/store.js';
-import { typeIcon, inkIcon } from './icons.js';
+import { typeIcon, inkIcon, glyphPath } from './icons.js';
 import { whereLabel } from './note.js';
 import { createProjection, projectBox } from '../map/projection.js';
 import { clusterPoints, edgePoint, spreadVertically } from '../map/cluster.js';
@@ -451,6 +451,7 @@ export function mountMap(dialog, store, { onOpenNote } = {}) {
       (sel ? `<circle class="mk__ring" r="${r + 7}"/>` : '') +
       `<path class="mk__shadow" d="${d}" transform="translate(1.3 1.8) scale(${r})"/>` +
       `<path class="mk__paper" d="${d}" transform="scale(${r})" fill="${ty.color}"/>` +
+      `<g class="mk__glyph" transform="scale(${r})">${glyphPath(m.n.type, `fill="${ty.accent}"`, 1.12)}</g>` +
       `</g>`
     );
   }

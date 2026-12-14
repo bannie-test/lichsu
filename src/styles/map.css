@@ -433,8 +433,18 @@
   transition: translate 0.12s;
 }
 
-.mk:hover .mk__paper {
+.mk:hover .mk__paper,
+.mk:hover .mk__glyph {
   translate: -0.6px -1.4px;
+}
+
+.mk__glyph {
+  pointer-events: none;
+  transition: translate 0.12s;
+}
+
+.mk--ctx .mk__glyph {
+  opacity: 0.5;
 }
 
 .mk--ctx .mk__paper {
@@ -1108,7 +1118,8 @@
     animation: none;
   }
 
-  .mk__paper {
+  .mk__paper,
+  .mk__glyph {
     transition: none;
   }
 }

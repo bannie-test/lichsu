@@ -7,7 +7,7 @@ import { SHAPES } from '../lib/shapes.js';
 import { escapeHtml, formatRange } from '../lib/text.js';
 import { byTime } from '../data/store.js';
 import { hrefOf } from '../router.js';
-import { typeIcon, inkIcon } from './icons.js';
+import { typeIcon, inkIcon, glyphPath } from './icons.js';
 
 const years = (n) => (n.type === 'overview' ? '' : formatRange(n.start, n.end, { approx: n.approx }));
 
@@ -106,7 +106,8 @@ function localGraph(store, n) {
     const d = SHAPES[t.shape];
     return (
       `<path d="${d}" transform="translate(${(x + r * 0.14).toFixed(1)} ${(y + r * 0.2).toFixed(1)}) scale(${r})" fill="rgb(74 44 34 / 0.38)"/>` +
-      `<path d="${d}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${r})" fill="${t.color}" stroke="#4a2c20" stroke-width="1" vector-effect="non-scaling-stroke" stroke-linejoin="round" ${extra}/>`
+      `<path d="${d}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${r})" fill="${t.color}" stroke="#4a2c20" stroke-width="1" vector-effect="non-scaling-stroke" stroke-linejoin="round" ${extra}/>` +
+      `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${r})" pointer-events="none">${glyphPath(type, `fill="${t.accent}"`, r < 10 ? 1.1 : 1)}</g>`
     );
   };
   const text = (s, x, y, cls = '') => {
