@@ -709,6 +709,21 @@ const SHOTS = {
     await openNote(page, 'cuoc-van-dong-giai-phong-dan-toc-1930-1945');
     await scrollNoteToText(page, '1939 – 1945', 12);
   },
+  'step-16-tong-tuyen-cu': async (page) => {
+    await openNote(page, 'tong-tuyen-cu-bau-quoc-hoi-khoa-i');
+  },
+  'step-16-hiep-dinh-so-bo': async (page) => {
+    await openNote(page, 'hiep-dinh-so-bo-1946');
+    await scrollNoteToText(page, 'Nội dung', 16);
+  },
+  'step-16-doi-vntt-giai-phong-quan': async (page) => {
+    await openNote(page, 'doi-viet-nam-tuyen-truyen-giai-phong-quan');
+    await scrollNoteToText(page, 'Trận đầu', 16);
+  },
+  'step-16-giu-vung-chinh-quyen-mobile': async (page) => {
+    await openNote(page, 'giu-vung-chinh-quyen-cach-mang-1945-1946');
+    await scrollNoteToText(page, 'Chống nạn mù chữ', 12);
+  },
 };
 
 /** Cuộn tấm ghi chú tới tiêu đề mục có chứa `text`. */
