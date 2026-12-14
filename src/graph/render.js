@@ -374,7 +374,7 @@ export function drawGraph(ctx, s) {
 
   // —— nền: mặt trống đồng (mạng lưới) hoặc các dải thời kỳ (dòng thời gian)
   if (timeline) drawTimeBands(ctx, s.decor, k);
-  else if (s.decor && o.drum !== false) drawDrum(ctx, s.decor, k);
+  else if (s.decor && o.drum !== false && !s.scene) drawDrum(ctx, s.decor, k); // có nền cảnh thì nhường chỗ
 
   // —— cạnh: nét mực cong nhẹ; nối tiếp là chỉ khâu, tham chiếu là hàng chấm. Ở dòng thời gian
   // quan hệ cha – con đã hiện qua làn và năm, nên cạnh chỉ in mờ — rõ lên khi rê chuột / chọn node

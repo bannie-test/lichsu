@@ -1,0 +1,180 @@
+/* ——— Nền cảnh chuyển động cho một số trang sử (Nam quốc sơn hà, Tuyên ngôn Độc lập) ——— */
+.scene {
+  position: absolute;
+  inset: 14px;
+  overflow: hidden;
+  pointer-events: none;
+  border-radius: 2px;
+}
+
+.scene__art {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+
+.scene__art.is-on {
+  opacity: 1;
+}
+
+.scene__svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* chưa bật thì không chạy hoạt ảnh nào (tiết kiệm CPU) */
+.scene__art:not(.is-on) * {
+  animation-play-state: paused !important;
+}
+
+/* lớp giấy mờ phủ lên tranh để mảnh giấy và nhãn của đồ thị vẫn đọc rõ */
+.scene::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--fibre), linear-gradient(rgb(239 226 198 / 0.16), rgb(239 226 198 / 0.36));
+  background-size: var(--fibre-size), auto;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+
+.plate.has-scene .scene::after {
+  opacity: 1;
+}
+
+/* cảnh đêm: phủ giấy dày hơn để nét mực của đồ thị vẫn nổi trên nền tối */
+.scene:has(.scene__art--night.is-on)::after {
+  background: var(--fibre), linear-gradient(rgb(239 226 198 / 0.4), rgb(239 226 198 / 0.48));
+  background-size: var(--fibre-size), auto;
+}
+
+.scene__caption {
+  position: absolute;
+  left: 104px;
+  bottom: 26px;
+  z-index: 2;
+  max-width: min(560px, calc(100% - 140px));
+  margin: 0;
+  padding: 6px 12px;
+  font-size: 13.5px;
+  font-style: italic;
+  line-height: 1.35;
+  color: var(--ink);
+  background: rgb(239 226 198 / 0.9);
+  box-shadow: var(--cut), var(--cast-sm);
+  border-radius: var(--radius);
+  pointer-events: none;
+}
+
+.atlas.has-note .scene__caption {
+  max-width: min(460px, calc(56% - 150px));
+}
+
+/* —— đêm Như Nguyệt */
+.sc-night { fill: #34425e; }
+.sc-stars circle { fill: #efe2c6; }
+.sc-moon { fill: #efe2c6; }
+.sc-ridge-far { fill: #3a4762; }
+.sc-ridge { fill: #45526b; }
+.sc-roof { fill: #6e2a1f; stroke: #24160f; stroke-width: 2; }
+.sc-wall { fill: #8f3c2a; stroke: #24160f; stroke-width: 2; }
+.sc-door { fill: #4a2c20; }
+.sc-lamp { fill: #e0a93c; }
+.sc-bank-far { fill: #3b3f45; }
+.sc-river { fill: #34506f; }
+.sc-wave-line { fill: none; stroke: #7d97b2; stroke-width: 3; stroke-linecap: round; opacity: 0.6; }
+.sc-bank { fill: #4e3d2a; }
+.sc-spear, .sc-pole--dark { stroke: #24160f; stroke-width: 4; stroke-linecap: round; }
+.sc-tip { fill: #c9c0a8; stroke: #24160f; stroke-width: 1.5; }
+.sc-troop { fill: #3a2a1e; }
+.sc-banner { fill: #c48a2e; stroke: #24160f; stroke-width: 2; }
+.sc-flame { fill: #e0a93c; stroke: #a8432e; stroke-width: 3; }
+.sc-cape { fill: #6e2a1f; stroke: #24160f; stroke-width: 2; }
+.sc-robe { fill: #a8432e; stroke: #24160f; stroke-width: 2.5; stroke-linejoin: round; }
+.sc-armor { fill: #c48a2e; stroke: #24160f; stroke-width: 2; }
+.sc-trim { fill: #e0a93c; }
+.sc-boot, .sc-helmet { fill: #3a2a1e; }
+.sc-plume { fill: #a8432e; stroke: #24160f; stroke-width: 1.5; }
+.sc-face { fill: #d9a77e; stroke: #24160f; stroke-width: 2; }
+.sc-beard, .sc-hair { fill: #3a2a1e; }
+.sc-arm { fill: #a8432e; stroke: #24160f; stroke-width: 2; }
+.sc-paper { fill: #efe2c6; stroke: #4a2c20; stroke-width: 2; }
+.sc-rod { fill: #6e2a1f; }
+.sc-han {
+  font-family: 'Noto Serif CJK SC', 'Noto Serif CJK TC', 'Source Han Serif', 'Songti SC', 'SimSun', 'MingLiU', 'WenQuanYi Zen Hei', serif;
+  font-size: 17px;
+  font-weight: 700;
+  fill: #4a2c20;
+  text-anchor: middle;
+}
+.sc-voice path { fill: none; stroke: #e0a93c; stroke-width: 4; stroke-linecap: round; opacity: 0; }
+
+/* —— Ba Đình, 2/9/1945 */
+.sc-day { fill: #d6e0d8; }
+.sc-sun { fill: #f0d68c; }
+.sc-cloud { fill: #efe2c6; stroke: #d3bd90; stroke-width: 2; }
+.sc-tree { fill: #66804f; stroke: #3f5233; stroke-width: 2; }
+.sc-tree--b { fill: #577048; }
+.sc-lawn { fill: #a9a46a; }
+.sc-pole { stroke: #4a2c20; stroke-width: 3; stroke-linecap: round; }
+.sc-pole--tall { stroke-width: 6; }
+.sc-flag { fill: #c8331f; stroke: #6e2a1f; stroke-width: 1.5; stroke-linejoin: round; }
+.sc-star { fill: #f2c230; }
+.sc-platform { fill: #b07a45; stroke: #4a2c20; stroke-width: 3; }
+.sc-drape { fill: #c8331f; stroke: #6e2a1f; stroke-width: 2; }
+.sc-step { fill: #95653a; stroke: #4a2c20; stroke-width: 2; }
+.sc-rail { fill: none; stroke: #4a2c20; stroke-width: 4; }
+.sc-jacket, .sc-trousers { fill: #c8b48a; stroke: #4a2c20; stroke-width: 2.5; stroke-linejoin: round; }
+.sc-sheet { fill: #efe2c6; stroke: #4a2c20; stroke-width: 1.5; }
+.sc-mic { fill: #3a2a1e; stroke: #3a2a1e; stroke-width: 3; }
+.sc-hat { fill: #e3cf9a; stroke: #8a6a4a; stroke-width: 1.2; }
+.sc-head { fill: #3a2a1e; }
+.sc-stick { stroke: #4a2c20; stroke-width: 1.6; }
+
+/* —— chuyển động */
+.sc-wave { animation: sc-flutter 1.8s ease-in-out var(--d, 0s) infinite alternate; }
+.sc-wave--small { animation-duration: 1.2s; }
+.sc-wave--big { animation-duration: 2.4s; }
+.sc-wave-line { animation: sc-flow var(--s, 10s) linear var(--d, 0s) infinite; }
+.sc-twinkle { animation: sc-twinkle 3.2s ease-in-out var(--d, 0s) infinite alternate; }
+.sc-flicker { transform-box: fill-box; transform-origin: 50% 100%; animation: sc-flicker 0.5s ease-in-out infinite alternate; }
+.sc-cape { transform-box: fill-box; transform-origin: 80% 0; animation: sc-cape 2.6s ease-in-out infinite alternate; }
+.sc-han { opacity: 0; animation: sc-ink 0.5s ease-out var(--d, 0s) forwards; }
+.sc-voice path { animation: sc-voice 2.4s ease-out var(--d, 0s) infinite; }
+.sc-hero, .sc-scroll { transform-box: fill-box; transform-origin: 50% 100%; animation: sc-breathe 3.4s ease-in-out infinite alternate; }
+.sc-cloud { animation: sc-drift var(--s, 70s) linear var(--d, 0s) infinite; }
+.sc-sway { animation: sc-sway 2.8s ease-in-out var(--d, 0s) infinite alternate; }
+.sc-speaker { transform-box: fill-box; transform-origin: 50% 100%; animation: sc-breathe 3s ease-in-out infinite alternate; }
+
+@keyframes sc-flutter { from { transform: skewY(-3deg) scaleX(1); } to { transform: skewY(4deg) scaleX(0.94); } }
+@keyframes sc-flow { from { transform: translateX(0); } to { transform: translateX(120px); } }
+@keyframes sc-twinkle { from { opacity: 0.25; } to { opacity: 0.95; } }
+@keyframes sc-flicker { from { transform: scale(1, 1); opacity: 0.85; } to { transform: scale(0.9, 1.12); opacity: 1; } }
+@keyframes sc-cape { from { transform: rotate(0deg); } to { transform: rotate(6deg); } }
+@keyframes sc-ink { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sc-voice { 0% { opacity: 0; transform: translateX(0); } 25% { opacity: 0.85; } 100% { opacity: 0; transform: translateX(46px); } }
+@keyframes sc-breathe { from { transform: translateY(0); } to { transform: translateY(-3px); } }
+@keyframes sc-drift { from { transform: translateX(-200px); } to { transform: translateX(1800px); } }
+@keyframes sc-sway { from { transform: translateY(0); } to { transform: translateY(-5px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .scene__art,
+  .scene::after {
+    transition: none;
+  }
+
+  .scene__svg * {
+    animation: none !important;
+  }
+
+  /* chữ trên tờ thơ hiện đủ ngay, tiếng đọc vẽ tĩnh */
+  .sc-han {
+    opacity: 1;
+  }
+
+  .sc-voice path {
+    opacity: 0.6;
+  }
+}

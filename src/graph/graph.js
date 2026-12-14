@@ -798,6 +798,11 @@ export function createGraph(canvas, store, { onSelect, onHover, padding, options
       const n = byId.get(id);
       return n ? screenPos(n) : null;
     },
+    /** Đang có nền cảnh phía sau (tranh minh họa) → không in mặt trống đồng. */
+    setScene(on) {
+      state.scene = !!on;
+      requestDraw();
+    },
     isSettled: () => sim.alpha() < sim.alphaMin() && !cam && !reflow,
     stats,
   };

@@ -811,6 +811,20 @@ const SHOTS = {
     });
     await settle(page, 7600);
   },
+
+  // Nền cảnh chuyển động: Nam quốc sơn hà (sông Như Nguyệt) và Tuyên ngôn Độc lập (Ba Đình 2/9/1945)
+  'step-19-nen-nam-quoc-son-ha': async (page) => {
+    await openNote(page, 'nam-quoc-son-ha');
+    await settle(page, 6000);
+  },
+  'step-19-nen-tuyen-ngon-doc-lap': async (page) => {
+    await openNote(page, 'tuyen-ngon-doc-lap');
+    await settle(page, 2500);
+  },
+  'step-19-nen-tuyen-ngon-mobile': async (page) => {
+    await openNote(page, 'tuyen-ngon-doc-lap');
+    await settle(page, 2500);
+  },
 };
 
 /** Cuộn tấm ghi chú tới tiêu đề mục có chứa `text`. */

@@ -10,6 +10,7 @@ import './styles/note.css';
 import './styles/settings.css';
 import './styles/map.css';
 import './styles/lac.css';
+import './styles/scenes.css';
 import { applyPaper } from './paper/fibre.js';
 import { deckleAll } from './paper/deckle.js';
 import { mountPlateFrame } from './ui/plate-frame.js';
@@ -22,6 +23,7 @@ import { createHoverCard } from './ui/hovercard.js';
 import { mountNote } from './ui/note.js';
 import { createRouter } from './router.js';
 import { mountLac } from './ui/lac.js';
+import { mountScenes } from './ui/scenes.js';
 import { createSettings } from './data/settings.js';
 import { mountSearch } from './ui/search.js';
 import { mountSettings } from './ui/settings.js';
@@ -185,9 +187,12 @@ async function init() {
     return { right: Math.max(0, c.right - left + 12) };
   }
 
+  // nền cảnh chuyển động cho vài trang sử đặc biệt (thay mặt trống đồng phía sau đồ thị)
+  const scenes = mountScenes($('plate'), { onChange: (key) => graph.setScene(!!key) });
   const router = createRouter({
     onRoute: ({ id, bad }, source) => {
       const n = id && store.get(id);
+      scenes.show(n ? id : null);
       if (n) {
         // focus về đầu ghi chú khi đi từ liên kết trong ghi chú, hoặc khi ngăn kéo mục lục / tìm
         // kiếm vừa đóng lại trên điện thoại (để focus không lạc vào phần đã ẩn)
@@ -241,7 +246,7 @@ async function init() {
   router.start();
 
   const lac = mountLac();
-  Object.assign(window.__lichsu, { lac, store, tree, drawer, graph, card, note, router, search, settings, panel, legend, timeline, map, ready: true });
+  Object.assign(window.__lichsu, { lac, scenes, store, tree, drawer, graph, card, note, router, search, settings, panel, legend, timeline, map, ready: true });
 }
 
 init().catch((err) => {
