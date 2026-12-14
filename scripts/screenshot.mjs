@@ -760,6 +760,25 @@ const SHOTS = {
     await openNote(page, 'ton-duc-thang');
     await scrollNoteToText(page, 'Mười lăm năm ở Côn Đảo', 12);
   },
+  'step-16-vo-nguyen-giap': async (page) => {
+    await openNote(page, 'vo-nguyen-giap');
+  },
+  'step-16-le-duc-tho': async (page) => {
+    await openNote(page, 'le-duc-tho');
+    await scrollNoteToText(page, 'Trong kháng chiến chống Mỹ', 16);
+  },
+  'step-16-vo-thi-sau': async (page) => {
+    await openNote(page, 'vo-thi-sau');
+    await scrollNoteToText(page, 'Những điểm chưa thống nhất', 16);
+  },
+  'step-16-nha-tu-con-dao': async (page) => {
+    await openNote(page, 'nha-tu-con-dao');
+    await scrollNoteToText(page, 'Hệ thống trại giam', 16);
+  },
+  'step-16-ho-chi-minh-mobile': async (page) => {
+    await openNote(page, 'ho-chi-minh');
+    await scrollNoteToText(page, 'Ra đi tìm đường cứu nước', 12);
+  },
 };
 
 /** Cuộn tấm ghi chú tới tiêu đề mục có chứa `text`. */
