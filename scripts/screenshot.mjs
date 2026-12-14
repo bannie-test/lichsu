@@ -740,6 +740,26 @@ const SHOTS = {
     await openNote(page, 'quoc-gia-viet-nam');
     await scrollNoteToText(page, 'Các bước thành lập', 12);
   },
+  'step-16-chien-tranh-cuc-bo': async (page) => {
+    await openNote(page, 'chong-chien-luoc-chien-tranh-cuc-bo-1965-1968');
+    await scrollNoteToText(page, 'Tính chất và mục đích của Mỹ', 16);
+  },
+  'step-16-dien-bien-phu-tren-khong': async (page) => {
+    await openNote(page, 'dien-bien-phu-tren-khong');
+    await scrollNoteToText(page, 'Diễn biến', 16);
+  },
+  'step-16-duong-9-nam-lao': async (page) => {
+    await openNote(page, 'chien-dich-duong-9-nam-lao');
+    await scrollNoteToText(page, 'Những điểm chưa thống nhất', 16);
+  },
+  'step-16-khang-chien-chong-my': async (page) => {
+    await openNote(page, 'khang-chien-chong-my-va-thong-nhat-dat-nuoc');
+    await scrollNoteToText(page, 'Các giai đoạn', 16);
+  },
+  'step-16-ton-duc-thang-mobile': async (page) => {
+    await openNote(page, 'ton-duc-thang');
+    await scrollNoteToText(page, 'Mười lăm năm ở Côn Đảo', 12);
+  },
 };
 
 /** Cuộn tấm ghi chú tới tiêu đề mục có chứa `text`. */
