@@ -724,6 +724,22 @@ const SHOTS = {
     await openNote(page, 'giu-vung-chinh-quyen-cach-mang-1945-1946');
     await scrollNoteToText(page, 'Chống nạn mù chữ', 12);
   },
+  'step-16-viet-bac-1947': async (page) => {
+    await openNote(page, 'chien-dich-viet-bac-thu-dong-1947');
+    await scrollNoteToText(page, 'Diễn biến', 16);
+  },
+  'step-16-dien-bien-phu': async (page) => {
+    await openNote(page, 'chien-dich-dien-bien-phu');
+    await scrollNoteToText(page, 'Ba đợt tiến công', 16);
+  },
+  'step-16-hiep-dinh-geneve': async (page) => {
+    await openNote(page, 'hiep-dinh-geneve-1954');
+    await scrollNoteToText(page, 'Diễn biến đàm phán', 16);
+  },
+  'step-16-quoc-gia-viet-nam-mobile': async (page) => {
+    await openNote(page, 'quoc-gia-viet-nam');
+    await scrollNoteToText(page, 'Các bước thành lập', 12);
+  },
 };
 
 /** Cuộn tấm ghi chú tới tiêu đề mục có chứa `text`. */
