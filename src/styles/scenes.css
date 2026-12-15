@@ -1,4 +1,4 @@
-/* ——— Nền cảnh chuyển động cho một số trang sử (Nam quốc sơn hà, Tuyên ngôn Độc lập) ——— */
+/* ——— Nền tranh / ảnh tĩnh cho một số trang sử (Nam quốc sơn hà, Tuyên ngôn Độc lập) ——— */
 .scene {
   position: absolute;
   inset: 14px;
@@ -24,9 +24,13 @@
   display: block;
 }
 
-/* chưa bật thì không chạy hoạt ảnh nào (tiết kiệm CPU) */
-.scene__art:not(.is-on) * {
-  animation-play-state: paused !important;
+/* ảnh tư liệu thật: phủ kín khung, đã chỉnh sang tông giấy nâu */
+.scene__photo {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: 42% 30%;
 }
 
 /* lớp giấy mờ phủ lên tranh để mảnh giấy và nhãn của đồ thị vẫn đọc rõ */
@@ -66,6 +70,11 @@
   box-shadow: var(--cut), var(--cast-sm);
   border-radius: var(--radius);
   pointer-events: none;
+}
+
+.scene__caption a {
+  pointer-events: auto;
+  color: var(--son-deep);
 }
 
 .atlas.has-note .scene__caption {
@@ -109,72 +118,8 @@
   fill: #4a2c20;
   text-anchor: middle;
 }
-.sc-voice path { fill: none; stroke: #e0a93c; stroke-width: 4; stroke-linecap: round; opacity: 0; }
+.sc-voice path { fill: none; stroke: #e0a93c; stroke-width: 4; stroke-linecap: round; }
 
-/* —— Ba Đình, 2/9/1945 */
-.sc-day { fill: #d6e0d8; }
-.sc-sun { fill: #f0d68c; }
-.sc-cloud { fill: #efe2c6; stroke: #d3bd90; stroke-width: 2; }
-.sc-tree { fill: #66804f; stroke: #3f5233; stroke-width: 2; }
-.sc-tree--b { fill: #577048; }
-.sc-lawn { fill: #a9a46a; }
-.sc-pole { stroke: #4a2c20; stroke-width: 3; stroke-linecap: round; }
-.sc-pole--tall { stroke-width: 6; }
-.sc-flag { fill: #c8331f; stroke: #6e2a1f; stroke-width: 1.5; stroke-linejoin: round; }
-.sc-star { fill: #f2c230; }
-.sc-platform { fill: #b07a45; stroke: #4a2c20; stroke-width: 3; }
-.sc-drape { fill: #c8331f; stroke: #6e2a1f; stroke-width: 2; }
-.sc-step { fill: #95653a; stroke: #4a2c20; stroke-width: 2; }
-.sc-rail { fill: none; stroke: #4a2c20; stroke-width: 4; }
-.sc-jacket, .sc-trousers { fill: #c8b48a; stroke: #4a2c20; stroke-width: 2.5; stroke-linejoin: round; }
-.sc-sheet { fill: #efe2c6; stroke: #4a2c20; stroke-width: 1.5; }
-.sc-mic { fill: #3a2a1e; stroke: #3a2a1e; stroke-width: 3; }
-.sc-hat { fill: #e3cf9a; stroke: #8a6a4a; stroke-width: 1.2; }
-.sc-head { fill: #3a2a1e; }
-.sc-stick { stroke: #4a2c20; stroke-width: 1.6; }
-
-/* —— chuyển động */
-.sc-wave { animation: sc-flutter 1.8s ease-in-out var(--d, 0s) infinite alternate; }
-.sc-wave--small { animation-duration: 1.2s; }
-.sc-wave--big { animation-duration: 2.4s; }
-.sc-wave-line { animation: sc-flow var(--s, 10s) linear var(--d, 0s) infinite; }
-.sc-twinkle { animation: sc-twinkle 3.2s ease-in-out var(--d, 0s) infinite alternate; }
-.sc-flicker { transform-box: fill-box; transform-origin: 50% 100%; animation: sc-flicker 0.5s ease-in-out infinite alternate; }
-.sc-cape { transform-box: fill-box; transform-origin: 80% 0; animation: sc-cape 2.6s ease-in-out infinite alternate; }
-.sc-han { opacity: 0; animation: sc-ink 0.5s ease-out var(--d, 0s) forwards; }
-.sc-voice path { animation: sc-voice 2.4s ease-out var(--d, 0s) infinite; }
-.sc-hero, .sc-scroll { transform-box: fill-box; transform-origin: 50% 100%; animation: sc-breathe 3.4s ease-in-out infinite alternate; }
-.sc-cloud { animation: sc-drift var(--s, 70s) linear var(--d, 0s) infinite; }
-.sc-sway { animation: sc-sway 2.8s ease-in-out var(--d, 0s) infinite alternate; }
-.sc-speaker { transform-box: fill-box; transform-origin: 50% 100%; animation: sc-breathe 3s ease-in-out infinite alternate; }
-
-@keyframes sc-flutter { from { transform: skewY(-3deg) scaleX(1); } to { transform: skewY(4deg) scaleX(0.94); } }
-@keyframes sc-flow { from { transform: translateX(0); } to { transform: translateX(120px); } }
-@keyframes sc-twinkle { from { opacity: 0.25; } to { opacity: 0.95; } }
-@keyframes sc-flicker { from { transform: scale(1, 1); opacity: 0.85; } to { transform: scale(0.9, 1.12); opacity: 1; } }
-@keyframes sc-cape { from { transform: rotate(0deg); } to { transform: rotate(6deg); } }
-@keyframes sc-ink { from { opacity: 0; } to { opacity: 1; } }
-@keyframes sc-voice { 0% { opacity: 0; transform: translateX(0); } 25% { opacity: 0.85; } 100% { opacity: 0; transform: translateX(46px); } }
-@keyframes sc-breathe { from { transform: translateY(0); } to { transform: translateY(-3px); } }
-@keyframes sc-drift { from { transform: translateX(-200px); } to { transform: translateX(1800px); } }
-@keyframes sc-sway { from { transform: translateY(0); } to { transform: translateY(-5px); } }
-
-@media (prefers-reduced-motion: reduce) {
-  .scene__art,
-  .scene::after {
-    transition: none;
-  }
-
-  .scene__svg * {
-    animation: none !important;
-  }
-
-  /* chữ trên tờ thơ hiện đủ ngay, tiếng đọc vẽ tĩnh */
-  .sc-han {
-    opacity: 1;
-  }
-
-  .sc-voice path {
-    opacity: 0.6;
-  }
-}
+/* tranh tĩnh: chữ trên tờ thơ và vệt tiếng đọc hiện sẵn */
+.sc-han { opacity: 1; }
+.sc-voice path { opacity: 0.7; }

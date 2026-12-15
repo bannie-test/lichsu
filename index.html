@@ -22,6 +22,8 @@
         <circle cx="8.5" cy="14.5" r="1.9" style="fill: var(--page)" />
       </symbol>
       <symbol id="i-fit" viewBox="0 0 20 20"><path d="M3 7.5V3h4.5M12.5 3H17v4.5M17 12.5V17h-4.5M7.5 17H3v-4.5" /></symbol>
+      <!-- khung hiển thị: tờ giấy chia ô, các ô bên gập lại -->
+      <symbol id="i-panels" viewBox="0 0 20 20"><path d="M3 4h14v12H3zM3 7.5h14M7 7.5V16M3 12.8h4" /></symbol>
       <symbol id="i-plus" viewBox="0 0 20 20"><path d="M10 4v12M4 10h12" /></symbol>
       <symbol id="i-minus" viewBox="0 0 20 20"><path d="M4 10h12" /></symbol>
       <symbol id="i-play" viewBox="0 0 20 20"><path d="M6.5 4.3v11.4l9-5.7z" style="fill: currentColor" /></symbol>
@@ -147,12 +149,16 @@
                   <svg class="icon" aria-hidden="true"><use href="#i-time" /></svg><span>Dòng thời gian</span>
                 </button>
               </div>
+              <button class="btn btn--icon" id="btn-view" type="button" aria-label="Khung hiển thị — ẩn bớt để mở rộng phần nhìn (phím F: tập trung)" title="Khung hiển thị (F: tập trung)" aria-expanded="false" aria-controls="viewmenu" aria-pressed="false">
+                <svg class="icon" aria-hidden="true"><use href="#i-panels" /></svg>
+              </button>
               <button class="btn btn--icon" id="btn-settings" type="button" aria-label="Cài đặt đồ thị" aria-expanded="false">
                 <svg class="icon" aria-hidden="true"><use href="#i-sliders" /></svg>
               </button>
             </div>
           </div>
           <section class="settings panel" id="settings" hidden></section>
+          <section class="viewmenu panel" id="viewmenu" hidden></section>
           <div class="plate__zoom">
             <button class="btn btn--icon" id="btn-zoom-in" type="button" aria-label="Phóng to"><svg class="icon"><use href="#i-plus" /></svg></button>
             <button class="btn btn--icon" id="btn-zoom-out" type="button" aria-label="Thu nhỏ"><svg class="icon"><use href="#i-minus" /></svg></button>
@@ -161,6 +167,10 @@
         </div>
         <!-- Tấm ghi chú trượt vào từ phải (trên điện thoại: kéo lên từ đáy) -->
         <section class="note-sheet panel" id="note" hidden></section>
+        <!-- tấm ghi chú đã thu gọn: mẩu giấy ở mép, bấm để mở lại -->
+        <button class="note-tab" id="note-tab" type="button" aria-label="Mở lại tấm ghi chú">
+          <svg class="icon" aria-hidden="true"><use href="#i-back" /></svg><span class="note-tab__label">Ghi chú</span><span class="note-tab__title"></span>
+        </button>
         <p class="visually-hidden" id="status" role="status" aria-live="polite"></p>
       </main>
 

@@ -1,36 +1,16 @@
-// Nền cảnh chuyển động cho một vài trang sử đặc biệt: khi mở ghi chú đó, mặt trống đồng phía sau
-// đồ thị nhường chỗ cho một bức tranh giấy cắt có chuyển động nhẹ (CSS). Tranh là minh họa,
-// có dòng chú thích nói rõ; khi người dùng giảm chuyển động, tranh đứng yên.
+// Nền tranh / ảnh tĩnh cho một vài trang sử đặc biệt: khi mở ghi chú đó, mặt trống đồng phía sau
+// đồ thị nhường chỗ cho tranh minh họa giấy cắt (Nam quốc sơn hà) hoặc ảnh tư liệu thật
+// (Tuyên ngôn Độc lập). Dòng chú thích nói rõ đâu là minh họa, đâu là ảnh thật và nguồn ảnh.
 
 const VB = '0 0 1600 1000';
 
 // —— tiện ích vẽ
 const f = (n) => +n.toFixed(1);
-function star(cx, cy, r, inner = 0.38) {
-  let d = '';
-  for (let i = 0; i < 10; i++) {
-    const a = -Math.PI / 2 + (i * Math.PI) / 5;
-    const rr = i % 2 ? r * inner : r;
-    d += `${i ? 'L' : 'M'}${f(cx + Math.cos(a) * rr)} ${f(cy + Math.sin(a) * rr)}`;
-  }
-  return d + 'Z';
-}
 // số giả ngẫu nhiên cố định — tranh lần nào cũng giống nhau
 function rng(seed) {
   let s = seed;
   return () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
 }
-/** Cờ đỏ sao vàng trên cán: (x, y) là đỉnh cán, w = bề ngang lá cờ. */
-function flag(x, y, w, cls = '', delay = 0) {
-  const h = w * 0.66;
-  return (
-    `<path class="sc-pole" d="M${f(x)} ${f(y)}L${f(x)} ${f(y + h * 2.6)}"/>` +
-    `<g class="sc-wave ${cls}" style="--d:${delay}s;transform-origin:${f(x)}px ${f(y + h / 2)}px">` +
-    `<path class="sc-flag" d="M${f(x)} ${f(y)}L${f(x + w)} ${f(y)}L${f(x + w)} ${f(y + h)}L${f(x)} ${f(y + h)}Z"/>` +
-    `<path class="sc-star" d="${star(x + w / 2, y + h / 2, h * 0.32)}"/></g>`
-  );
-}
-
 // —— Như Nguyệt, đêm 1077: Lý Thường Kiệt cầm tờ thơ đọc bên bờ sông (theo cách hiểu phổ biến)
 const POEM = ['南國山河南帝居', '截然定分在天書', '如何逆虜來侵犯', '汝等行看取敗虛'];
 
@@ -140,77 +120,13 @@ function nhuNguyet() {
 </svg>`;
 }
 
-// —— Quảng trường Ba Đình, ngày 2/9/1945: Chủ tịch Hồ Chí Minh đọc Tuyên ngôn Độc lập
+// —— Quảng trường Ba Đình, ngày 2/9/1945: ảnh tư liệu thật (TTXVN), chỉnh sang tông giấy nâu
+const BA_DINH_PHOTO = {
+  src: 'scenes/ba-dinh-2-9-1945.jpg',
+  href: 'https://nvsk.vnanet.vn/photo-quang-truong-ba-dinh-trong-thoi-khac-lich-su-1-110098.vna',
+};
 function baDinh() {
-  const r = rng(29);
-  // đám đông: nhiều hàng người, nón lá, cờ đỏ sao vàng giơ cao
-  let crowd = '';
-  for (let row = 0; row < 7; row++) {
-    const y = 700 + row * 46;
-    const s = 0.8 + row * 0.12;
-    let g = '';
-    for (let x = -20 + (row % 2) * 18; x < 1640; x += 30 * s + r() * 10) {
-      const yy = y + r() * 12;
-      const tone = ['#6b4a32', '#7d5a3a', '#5b3f2c', '#8a6a4a'][Math.floor(r() * 4)];
-      g += `<path fill="${tone}" d="M${f(x - 13 * s)} ${f(yy + 60 * s)}C${f(x - 13 * s)} ${f(yy + 14 * s)} ${f(x - 8 * s)} ${f(yy + 8 * s)} ${f(x)} ${f(yy + 8 * s)}C${f(x + 8 * s)} ${f(yy + 8 * s)} ${f(x + 13 * s)} ${f(yy + 14 * s)} ${f(x + 13 * s)} ${f(yy + 60 * s)}Z"/>`;
-      if (r() < 0.45) g += `<path class="sc-hat" d="M${f(x - 15 * s)} ${f(yy + 2 * s)}L${f(x)} ${f(yy - 12 * s)}L${f(x + 15 * s)} ${f(yy + 2 * s)}Z"/>`;
-      else g += `<circle class="sc-head" cx="${f(x)}" cy="${f(yy - 2 * s)}" r="${f(8 * s)}"/>`;
-      if (r() < 0.16) {
-        const fx = x + 6 * s;
-        const fy = yy - 70 * s;
-        g +=
-          `<path class="sc-stick" d="M${f(fx)} ${f(fy)}L${f(fx)} ${f(yy + 6 * s)}"/>` +
-          `<g class="sc-wave sc-wave--small" style="--d:${f(r() * 2)}s;transform-origin:${f(fx)}px ${f(fy + 8 * s)}px">` +
-          `<path class="sc-flag" d="M${f(fx)} ${f(fy)}h${f(26 * s)}v${f(17 * s)}h${f(-26 * s)}Z"/>` +
-          `<path class="sc-star" d="${star(fx + 13 * s, fy + 8.5 * s, 5.5 * s)}"/></g>`;
-      }
-    }
-    crowd += `<g class="sc-sway" style="--d:${f(row * -0.7)}s">${g}</g>`;
-  }
-  let trees = '';
-  for (let i = 0; i < 16; i++) {
-    const x = i * 108 + r() * 30;
-    const h = 120 + r() * 70;
-    trees += `<path class="${i % 2 ? 'sc-tree' : 'sc-tree sc-tree--b'}" d="M${f(x - 60)} 560C${f(x - 70)} ${f(560 - h)} ${f(x + 70)} ${f(560 - h)} ${f(x + 60)} 560Z"/>`;
-  }
-  let clouds = '';
-  for (let i = 0; i < 5; i++) {
-    const x = r() * 1600;
-    const y = 70 + r() * 200;
-    const w = 120 + r() * 120;
-    clouds += `<path class="sc-cloud" style="--d:${f(i * -14)}s;--s:${f(60 + r() * 30)}s" d="M${f(x)} ${f(y)}c${f(w * 0.2)} -40 ${f(w * 0.5)} -40 ${f(w * 0.6)} -6c${f(w * 0.2)} -24 ${f(w * 0.5)} -10 ${f(w * 0.4)} 14h${f(-w)}Z"/>`;
-  }
-  return `
-<svg class="scene__svg" viewBox="${VB}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-  <rect class="sc-day" width="1600" height="1000"/>
-  <circle class="sc-sun" cx="1320" cy="150" r="58"/>
-  <g class="sc-clouds">${clouds}</g>
-  <g>${trees}</g>
-  <path class="sc-lawn" d="M0 540L1600 540L1600 1000L0 1000Z"/>
-  <!-- lễ đài -->
-  <g class="sc-stage">
-    <path class="sc-pole sc-pole--tall" d="M420 150L420 560"/>
-    <g class="sc-wave sc-wave--big" style="--d:0s;transform-origin:420px 205px">
-      <path class="sc-flag" d="M420 150L590 150L590 262L420 262Z"/>
-      <path class="sc-star" d="${star(505, 206, 38)}"/>
-    </g>
-    <path class="sc-platform" d="M320 470L760 470L780 600L300 600Z"/>
-    <path class="sc-drape" d="M320 470L760 470L756 500C700 520 640 500 580 518C520 500 460 520 400 500C360 516 330 506 324 500Z"/>
-    <path class="sc-step" d="M440 600L640 600L652 640L428 640Z"/>
-    <path class="sc-rail" d="M330 470L330 430M760 470L760 430M330 430L760 430"/>
-    <!-- người đọc Tuyên ngôn: dáng mảnh, áo ka-ki, tay cầm bản Tuyên ngôn -->
-    <g class="sc-speaker">
-      <path class="sc-jacket" d="M520 352C534 342 562 342 576 352L586 440L510 440Z"/>
-      <path class="sc-trousers" d="M512 440L584 440L582 470L514 470Z"/>
-      <circle class="sc-face" cx="548" cy="326" r="20"/>
-      <path class="sc-hair" d="M530 318C532 300 566 300 568 318C560 310 538 310 530 318Z"/>
-      <path class="sc-beard" d="M542 340C544 354 552 354 554 340Z"/>
-      <path class="sc-sheet" d="M574 384L606 378L610 410L578 416Z"/>
-    </g>
-    <path class="sc-mic" d="M630 470L630 380M622 372h16v14h-16Z"/>
-  </g>
-  <g class="sc-crowd">${crowd}</g>
-</svg>`;
+  return `<img class="scene__photo" src="${BA_DINH_PHOTO.src}" alt="" decoding="async">`;
 }
 
 export const SCENES = {
@@ -218,12 +134,14 @@ export const SCENES = {
     draw: nhuNguyet,
     tone: 'night',
     caption:
-      'Minh họa: Lý Thường Kiệt đọc «Nam quốc sơn hà» bên phòng tuyến sông Như Nguyệt (1077), theo cách hiểu phổ biến — tác giả bài thơ còn chưa thống nhất, xem trong ghi chú.',
+      'Tranh minh họa: Lý Thường Kiệt đọc «Nam quốc sơn hà» bên phòng tuyến sông Như Nguyệt (1077), theo cách hiểu phổ biến — tác giả bài thơ còn chưa thống nhất, xem trong ghi chú.',
   },
   'tuyen-ngon-doc-lap': {
     draw: baDinh,
-    tone: 'day',
-    caption: 'Minh họa: Quảng trường Ba Đình (Hà Nội), ngày 2/9/1945 — Chủ tịch Hồ Chí Minh đọc bản Tuyên ngôn Độc lập.',
+    tone: 'photo',
+    caption:
+      'Ảnh tư liệu: Chủ tịch Hồ Chí Minh đọc Tuyên ngôn Độc lập tại Quảng trường Ba Đình (Hà Nội), ngày 2/9/1945. ' +
+      `Nguồn: <a href="${BA_DINH_PHOTO.href}" target="_blank" rel="noopener noreferrer">Tư liệu TTXVN</a>.`,
   },
 };
 
@@ -265,7 +183,7 @@ export function mountScenes(plate, { onChange = () => {} } = {}) {
       }
       fit(el);
       el.classList.add('is-on');
-      cap.textContent = sc.caption;
+      cap.innerHTML = sc.caption; // chú thích do mã viết sẵn (không lấy từ dữ liệu ngoài)
       cap.hidden = false;
     } else cap.hidden = true;
     plate.classList.toggle('has-scene', !!sc);

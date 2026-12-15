@@ -1,0 +1,213 @@
+/* ——— Đóng / mở các khung để mở rộng phần nhìn đồ thị ——— */
+.app.hide-head .masthead,
+.app.hide-time .timeline {
+  display: none;
+}
+
+/* bỏ khoảng trống trên cùng khi không còn dải tiêu đề */
+.app.hide-head {
+  padding-top: 16px;
+}
+
+@media (min-width: 861px) {
+  .app.hide-side {
+    grid-template-columns: 0 minmax(0, 1fr);
+    column-gap: 0;
+  }
+
+  .app.hide-side .sidebar {
+    display: none;
+  }
+}
+
+/* điện thoại: mục lục vốn là ngăn kéo, không có cột để ẩn */
+@media (max-width: 860px) {
+  .viewmenu__wide {
+    display: none;
+  }
+}
+
+/* tấm ghi chú thu gọn: trượt ra khỏi mép như khi đóng, chỉ để lại mẩu giấy ở mép */
+.atlas.note-folded .note-sheet.is-open {
+  transform: translateX(calc(100% + 40px)) rotate(2deg);
+  visibility: hidden;
+  transition:
+    transform 0.55s var(--sheet-ease),
+    visibility 0s linear 0.55s;
+}
+
+.note-tab {
+  position: absolute;
+  z-index: 6;
+  top: 50%;
+  right: 0;
+  display: none;
+  align-items: center;
+  gap: 6px;
+  max-width: 46px;
+  padding: 14px 8px;
+  writing-mode: vertical-rl;
+  font: 600 0.9rem/1.1 var(--font-sc);
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  background: var(--fibre), var(--page);
+  background-size: var(--fibre-size), auto;
+  border: 0;
+  border-radius: 6px 0 0 6px;
+  box-shadow: var(--cut), var(--cast-sm);
+  translate: 0 -50%;
+  rotate: -1deg;
+  cursor: pointer;
+}
+
+.note-tab .icon {
+  width: 16px;
+  height: 16px;
+  rotate: 90deg;
+}
+
+.note-tab__title {
+  max-height: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-body);
+  font-style: italic;
+  font-weight: 400;
+  color: var(--son-deep);
+}
+
+.note-tab:hover {
+  translate: -3px -50%;
+}
+
+.note-tab:focus-visible {
+  outline: 2px dashed var(--ink);
+  outline-offset: 2px;
+}
+
+.atlas.note-folded .note-tab {
+  display: flex;
+}
+
+@media (max-width: 860px) {
+  .atlas.note-folded .note-sheet.is-open {
+    transform: translateY(calc(100% + 30px)) rotate(-1deg);
+  }
+
+  .note-tab {
+    position: fixed;
+    top: auto;
+    right: 50%;
+    bottom: 0;
+    max-width: calc(100vw - 32px);
+    padding: 10px 16px 12px;
+    writing-mode: horizontal-tb;
+    border-radius: 6px 6px 0 0;
+    translate: 50% 0;
+    rotate: 0deg;
+  }
+
+  .note-tab .icon {
+    rotate: 90deg;
+  }
+
+  .note-tab:hover {
+    translate: 50% -2px;
+  }
+
+  .note-tab__title {
+    max-width: 52vw;
+  }
+}
+
+/* —— bảng "Khung hiển thị": tấm thẻ bật ra dưới nút, như bảng cài đặt */
+.viewmenu {
+  position: absolute;
+  z-index: 4;
+  top: 76px;
+  right: 22px;
+  width: 286px;
+  padding: 14px 16px 16px;
+  rotate: 0.3deg;
+  transition: translate 0.55s var(--sheet-ease);
+}
+
+.atlas.has-note .viewmenu {
+  translate: calc(4px - var(--note-px, 410px)) 0;
+}
+
+.viewmenu__title {
+  margin: 0 0 2px;
+}
+
+.viewmenu__lead {
+  margin: 0 0 10px;
+  font-size: 0.88rem;
+  font-style: italic;
+  color: rgb(var(--ink-rgb) / 0.8);
+}
+
+.viewmenu__list {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.viewmenu .check {
+  padding-left: 0;
+}
+
+.viewmenu .check__label {
+  display: flex;
+  flex-direction: column;
+}
+
+.viewmenu .check__label small {
+  font-size: 0.8rem;
+  font-style: italic;
+  color: rgb(var(--ink-rgb) / 0.72);
+}
+
+.viewmenu__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.viewmenu kbd {
+  margin-left: 4px;
+  padding: 0 5px;
+  font: 600 0.75rem/1.4 var(--font-body);
+  border: 1px solid rgb(var(--ink-rgb) / 0.4);
+  border-radius: 3px;
+}
+
+#btn-view[aria-pressed='true'] {
+  color: var(--son-deep);
+}
+
+@media (max-width: 860px) {
+  /* nổi trên tấm ghi chú kéo từ đáy (tấm ghi chú cũng cố định, z-index 15) */
+  .viewmenu {
+    position: fixed;
+    z-index: 18;
+    top: 78px;
+    right: 14px;
+    width: min(286px, calc(100vw - 28px));
+  }
+
+  .atlas.has-note .viewmenu {
+    translate: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atlas.note-folded .note-sheet.is-open,
+  .viewmenu {
+    transition: none;
+  }
+}

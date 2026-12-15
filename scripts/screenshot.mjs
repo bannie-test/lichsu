@@ -825,6 +825,33 @@ const SHOTS = {
     await openNote(page, 'tuyen-ngon-doc-lap');
     await settle(page, 2500);
   },
+
+  // Bước 20 — đóng / mở các khung; chế độ tập trung; nền ảnh tư liệu / tranh tĩnh
+  'step-20-khung-hien-thi': async (page) => {
+    await openNote(page, 'tran-hung-dao');
+    await page.locator('#btn-view').click();
+    await page.locator('#viewmenu label', { hasText: 'Mục lục' }).click();
+    await page.locator('#viewmenu label', { hasText: 'Dòng thời gian' }).click();
+    await settle(page, 1200);
+  },
+  'step-20-tap-trung': async (page) => {
+    await openNote(page, 'tran-hung-dao');
+    await page.keyboard.press('f');
+    await settle(page, 1400);
+  },
+  'step-20-tuyen-ngon-anh-that': async (page) => {
+    await openNote(page, 'tuyen-ngon-doc-lap');
+    await settle(page, 1500);
+  },
+  'step-20-nam-quoc-son-ha-tinh': async (page) => {
+    await openNote(page, 'nam-quoc-son-ha');
+    await settle(page, 1500);
+  },
+  'step-20-tap-trung-mobile': async (page) => {
+    await openNote(page, 'tuyen-ngon-doc-lap');
+    await page.evaluate(() => window.__lichsu.view.toggleFocus());
+    await settle(page, 1400);
+  },
 };
 
 /** Cuộn tấm ghi chú tới tiêu đề mục có chứa `text`. */

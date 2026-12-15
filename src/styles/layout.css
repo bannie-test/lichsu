@@ -199,9 +199,17 @@
 
 /* Thanh công cụ gọn: chỉ còn biểu tượng; chữ trên nút vẫn còn cho trình đọc màn hình và hiện khi
    rê chuột (title). Dùng khi tờ đồ thị hẹp, hoặc (máy tính) khi tấm ghi chú mở ra lấy mất phần lớn
-   bề ngang. Ngưỡng tính từ: thanh công cụ đủ chữ rộng ~490px, tên tờ "Đồ thị lịch sử" ~150px, lề
+   bề ngang. Ngưỡng tính từ: thanh công cụ đủ chữ rộng ~490–535px, tên tờ "Đồ thị lịch sử" ~150px, lề
    và khe ~70px; tấm ghi chú rộng min(410px, 44%) — xem tests/e2e/layout.spec.mjs, bài đo lại ở
    nhiều cỡ màn hình: không tràn khỏi tờ giấy, không đè tên tờ, không chui xuống dưới tấm ghi chú. */
+/* Có thêm nút "Khung hiển thị" nên thanh công cụ đủ chữ rộng ~535px: ở tờ hơi hẹp (720–800px)
+   khép khe giữa các nút lại để tên tờ không bị cắt mà vẫn giữ chữ trên nút. */
+@container atlas (width < 800px) {
+  .plate__toolbar {
+    gap: 6px;
+  }
+}
+
 @container atlas (width < 720px) {
   .plate__toolbar .btn > span {
     position: absolute;

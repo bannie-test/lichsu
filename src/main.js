@@ -11,6 +11,7 @@ import './styles/settings.css';
 import './styles/map.css';
 import './styles/lac.css';
 import './styles/scenes.css';
+import './styles/viewmode.css';
 import { applyPaper } from './paper/fibre.js';
 import { deckleAll } from './paper/deckle.js';
 import { mountPlateFrame } from './ui/plate-frame.js';
@@ -24,6 +25,7 @@ import { mountNote } from './ui/note.js';
 import { createRouter } from './router.js';
 import { mountLac } from './ui/lac.js';
 import { mountScenes } from './ui/scenes.js';
+import { mountViewMode } from './ui/viewmode.js';
 import { createSettings } from './data/settings.js';
 import { mountSearch } from './ui/search.js';
 import { mountSettings } from './ui/settings.js';
@@ -176,7 +178,7 @@ async function init() {
 
   /** Phần đồ thị bị tấm ghi chú che (mép phải trên máy tính, đáy trên điện thoại). */
   function noteInset() {
-    if (!note.isOpen()) return {};
+    if (!note.isOpen() || !view.state.note) return {};
     atlas.style.setProperty('--note-px', `${note.el.offsetWidth}px`);
     const c = $('graph').getBoundingClientRect();
     if (narrow()) {
@@ -185,6 +187,35 @@ async function init() {
     }
     const left = atlas.getBoundingClientRect().left + note.el.offsetLeft;
     return { right: Math.max(0, c.right - left + 12) };
+  }
+
+  // Bước 20: đóng / mở các khung (tiêu đề, mục lục, dòng thời gian, ghi chú) để mở rộng phần nhìn
+  const view = mountViewMode({
+    app: $('app'),
+    button: $('btn-view'),
+    panel: $('viewmenu'),
+    tab: $('note-tab'),
+    noteTitle: () => (note.isOpen() ? $('note-title')?.textContent || '' : ''),
+    onChange: () => {
+      syncNote();
+      // khung đồ thị vừa rộng / hẹp lại: chờ canvas đổi cỡ rồi đưa node đang chọn (hoặc toàn cảnh)
+      // về giữa phần nhìn mới
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          const id = graph.selected;
+          if (id) graph.select(id, { center: true });
+          else graph.fit();
+        }),
+      );
+    },
+  });
+  /** Tấm ghi chú đang mở và đang hiện (không thu gọn) → khung đồ thị nhường chỗ cho nó. */
+  function syncNote() {
+    const open = note.isOpen();
+    atlas.classList.toggle('has-note', open && view.state.note);
+    atlas.classList.toggle('note-folded', open && !view.state.note);
+    view.refresh();
+    graph.setInset(noteInset());
   }
 
   // nền cảnh chuyển động cho vài trang sử đặc biệt (thay mặt trống đồng phía sau đồ thị)
@@ -197,8 +228,7 @@ async function init() {
         // focus về đầu ghi chú khi đi từ liên kết trong ghi chú, hoặc khi ngăn kéo mục lục / tìm
         // kiếm vừa đóng lại trên điện thoại (để focus không lạc vào phần đã ẩn)
         note.open(id, { focus: source === 'note' || source === 'map' || (narrow() && (source === 'search' || source === 'tree')) });
-        atlas.classList.add('has-note');
-        graph.setInset(noteInset());
+        syncNote();
         if (source !== 'tree') tree.highlight(id);
         search.setCurrent(id);
         if (narrow() && panel.isOpen()) panel.close({ restoreFocus: false });
@@ -214,13 +244,11 @@ async function init() {
       graph.select(null);
       if (id || bad) {
         note.missing();
-        atlas.classList.add('has-note');
-        graph.setInset(noteInset());
+        syncNote();
       } else {
         if (note.isOpen() && note.el.contains(document.activeElement)) $('graph').focus({ preventScroll: true });
         note.close();
-        atlas.classList.remove('has-note');
-        graph.setInset({});
+        syncNote();
         if (source !== 'route') status.textContent = 'Đã đóng ghi chú';
       }
       document.title = 'Sơ đồ Lịch sử Việt Nam — từ thời dựng nước đến năm 1975';
@@ -246,7 +274,7 @@ async function init() {
   router.start();
 
   const lac = mountLac();
-  Object.assign(window.__lichsu, { lac, scenes, store, tree, drawer, graph, card, note, router, search, settings, panel, legend, timeline, map, ready: true });
+  Object.assign(window.__lichsu, { lac, scenes, view, store, tree, drawer, graph, card, note, router, search, settings, panel, legend, timeline, map, ready: true });
 }
 
 init().catch((err) => {
