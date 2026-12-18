@@ -8,6 +8,10 @@ role: "Danh tướng nhà Lý"
 aliases: ["Ngô Tuấn"]
 where: "phường Thái Hòa, kinh thành Thăng Long"
 loc: [21.03, 105.85]
+image: "images/ly-thuong-kiet-tuong.jpg"
+image_alt: "Tượng đồng Thái úy Lý Thường Kiệt tay cầm cuộn thư, đặt trước sân một khu đền thờ"
+image_caption: "Tượng Thái úy Lý Thường Kiệt (1019 – 1105)"
+image_credit: "Báo Dân trí"
 ---
 Danh tướng, đại thần nhà Lý, vốn họ Ngô tên Tuấn, Thường Kiệt là tên tự; được ban quốc tính (mang họ vua) nên gọi là Lý Thường Kiệt[^tctoa]. Ông làm quan dưới ba triều vua Thái Tông, Thánh Tông, Nhân Tông[^nqs]; năm 1069 làm tiên phong theo [[Lý Thánh Tông]] đánh Chăm Pa; năm 1075 – 1077 là người chỉ huy cuộc kháng chiến chống Tống — đánh trước vào các căn cứ Khâm, Liêm, Ung Châu rồi lập phòng tuyến sông Như Nguyệt đánh bại quân xâm lược[^kntt7][^sggp].
 

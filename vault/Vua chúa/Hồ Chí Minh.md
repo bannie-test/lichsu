@@ -7,6 +7,10 @@ role: "Chủ tịch nước Việt Nam Dân chủ Cộng hòa"
 aliases: ["Nguyễn Sinh Cung", "Nguyễn Tất Thành", "Nguyễn Ái Quốc", "Bác Hồ"]
 where: "làng Kim Liên (Nam Đàn, Nghệ An)"
 loc: [18.7, 105.55]
+image: "images/ho-chi-minh.jpg"
+image_alt: "Ảnh chân dung đen trắng Chủ tịch Hồ Chí Minh"
+image_caption: "Chân dung Chủ tịch Hồ Chí Minh"
+image_credit: "Tư liệu"
 ---
 Chủ tịch Hồ Chí Minh, lúc nhỏ tên là Nguyễn Sinh Cung, khi đi học tên là Nguyễn Tất Thành, trong nhiều năm hoạt động cách mạng lấy tên là Nguyễn Ái Quốc, sinh ngày 19/5/1890 tại làng Hoàng Trù (còn gọi là Làng Chùa), xã Chung Cự, tổng Lâm Thịnh, nay thuộc xã Kim Liên, huyện Nam Đàn, tỉnh Nghệ An; thân phụ là cụ Phó bảng Nguyễn Sinh Sắc, thân mẫu là cụ Hoàng Thị Loan[^bthcm129]. Người sáng lập [[Thành lập Đảng Cộng sản Việt Nam|Đảng Cộng sản Việt Nam]] (1930)[^bthcm129], đọc [[Tuyên ngôn độc lập]] khai sinh nước [[Việt Nam Dân chủ Cộng hòa]] ngày 2/9/1945[^btlstndl], và qua đời ngày 2/9/1969[^bcpdichuc].
 

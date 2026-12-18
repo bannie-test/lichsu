@@ -149,3 +149,33 @@ test('ghi chú mẫu "Chiến tranh cục bộ": tính chất, mục đích, cá
   assert.equal(max, n.sources.length);
   assert.ok(n.sources.some((s) => /class="ext"/.test(s)), 'có nguồn web bấm được');
 });
+
+test('ảnh ghi chú: image + alt + credit được xuất; thiếu alt/credit hoặc đường dẫn lạ là lỗi', () => {
+  const ok = build(
+    note('Người M', {
+      type: 'person', parent: '[[Nhà B]]', start: 1020,
+      image: 'images/nguoi-m.jpg', image_alt: 'Chân dung người M', image_caption: 'Người M', image_credit: 'Ảnh tư liệu',
+    }),
+  );
+  assert.deepEqual(ok.errors, []);
+  assert.deepEqual(get(ok, 'nguoi-m').image, { src: 'images/nguoi-m.jpg', alt: 'Chân dung người M', caption: 'Người M', credit: 'Ảnh tư liệu' });
+
+  const bad = build(
+    note('Người N', { type: 'person', parent: '[[Nhà B]]', start: 1021, image: 'images/n.jpg' }),
+    note('Người O', { type: 'person', parent: '[[Nhà B]]', start: 1022, image: 'https://x.vn/o.jpg', image_alt: 'O', image_credit: 'X' }),
+  );
+  assert.equal(bad.errors.filter((e) => /image_alt/.test(e)).length, 1);
+  assert.equal(bad.errors.filter((e) => /image_credit/.test(e)).length, 1);
+  assert.equal(bad.errors.filter((e) => /image phải là/.test(e)).length, 1);
+  assert.equal(get(bad, 'nguoi-o').image, undefined);
+});
+
+test('vault thật: ảnh của Lý Thường Kiệt và Hồ Chí Minh có tệp, mô tả và nguồn', async () => {
+  const { existsSync } = await import('node:fs');
+  const r = buildGraph(await readVault('vault'));
+  for (const id of ['ly-thuong-kiet', 'ho-chi-minh']) {
+    const im = get(r, id).image;
+    assert.ok(im && im.alt && im.credit, id);
+    assert.ok(existsSync(`public/${im.src}`), im.src);
+  }
+});

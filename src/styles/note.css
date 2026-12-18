@@ -121,6 +121,40 @@
   color: rgb(var(--ink-rgb) / 0.78);
 }
 
+/* ảnh của ghi chú: như tấm ảnh dán lên trang giấy — ảnh dọc giữ trọn khổ, ảnh ngang trải hết bề ngang */
+.note__figure {
+  width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: 12px auto 10px;
+  padding: 6px 6px 4px;
+  background: rgb(251 246 234);
+  box-shadow: var(--cut), var(--cast-sm);
+  border-radius: var(--radius);
+  transform: rotate(-0.6deg);
+}
+
+.note__figure img {
+  display: block;
+  max-width: 100%;
+  max-height: 320px;
+  width: auto;
+  height: auto;
+  margin: 0 auto;
+}
+
+.note__figure figcaption {
+  padding: 6px 4px 0;
+  font-size: 0.84rem;
+  font-style: italic;
+  line-height: 1.35;
+  color: rgb(var(--ink-rgb) / 0.82);
+}
+
+.note__credit a {
+  color: var(--son-deep);
+}
+
 .note__aka {
   margin: 6px 0 0;
   font-size: 0.92rem;

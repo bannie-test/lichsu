@@ -58,30 +58,31 @@ test.describe('Chim Lạc trên điện thoại', () => {
   });
 });
 
-// Bước 19 / 20 — nền tranh / ảnh tĩnh cho hai trang sử: Nam quốc sơn hà (tranh minh họa) và
+// Bước 19 – 21 — nền ảnh tĩnh cho hai trang sử: Nam quốc sơn hà (ảnh tượng Lý Thường Kiệt) và
 // Tuyên ngôn Độc lập (ảnh tư liệu thật của TTXVN, có ghi nguồn).
 test.describe('Nền cảnh theo trang sử', () => {
   const scene = (page) => page.evaluate(() => window.__lichsu.scenes.current);
 
-  test('mở Nam quốc sơn hà → tranh minh họa tĩnh sông Như Nguyệt, tờ thơ đủ 4 câu chữ Hán, có chú thích', async ({ page }) => {
+  test('mở Nam quốc sơn hà → ảnh tượng Thái úy Lý Thường Kiệt làm nền, có chú thích và nguồn ảnh', async ({ page }) => {
     await page.goto('/#/n/nam-quoc-son-ha');
     await ready(page);
     expect(await scene(page)).toBe('nam-quoc-son-ha');
     const art = page.locator('.scene__art[data-scene="nam-quoc-son-ha"]');
     await expect(art).toHaveClass(/is-on/);
-    expect(await art.locator('.sc-han').count()).toBe(28);
-    const poem = await art.locator('.sc-han').allTextContents();
-    expect(poem.join('')).toBe('南國山河南帝居截然定分在天書如何逆虜來侵犯汝等行看取敗虛');
+    const photo = art.locator('img.scene__photo');
+    await expect(photo).toHaveAttribute('src', 'images/ly-thuong-kiet-tuong.jpg');
+    await expect.poll(() => photo.evaluate((img) => img.complete && img.naturalWidth)).toBeGreaterThan(1000);
     const cap = page.locator('.scene__caption');
     await expect(cap).toBeVisible();
-    await expect(cap).toContainText('Tranh minh họa');
+    await expect(cap).toContainText('tượng Thái úy Lý Thường Kiệt');
     await expect(cap).toContainText('chưa thống nhất');
-    // tranh tĩnh: không phần tử nào chạy hoạt ảnh
+    await expect(cap).toContainText('Báo Dân trí');
+    // ảnh tĩnh: không phần tử nào chạy hoạt ảnh
     const moving = await art.evaluate((el) =>
       [...el.querySelectorAll('*')].filter((x) => getComputedStyle(x).animationName !== 'none').length,
     );
     expect(moving).toBe(0);
-    // tranh không chặn chuột: vẫn bấm được node trên đồ thị
+    // ảnh không chặn chuột: vẫn bấm được node trên đồ thị
     expect(await page.locator('.scene').evaluate((el) => getComputedStyle(el).pointerEvents)).toBe('none');
     expect(await page.locator('.scene').getAttribute('aria-hidden')).toBe('true');
   });
@@ -117,11 +118,11 @@ test.describe('Nền cảnh theo trang sử', () => {
 
 test.describe('Nền cảnh khi giảm chuyển động', () => {
   test.use({ reducedMotion: 'reduce' });
-  test('tranh vẫn hiện, chữ trên tờ thơ hiện đủ ngay', async ({ page }) => {
+  test('ảnh nền vẫn hiện', async ({ page }) => {
     await page.goto('/#/n/nam-quoc-son-ha');
     await ready(page);
     await expect(page.locator('.scene__art[data-scene="nam-quoc-son-ha"]')).toHaveClass(/is-on/);
-    expect(await page.locator('.sc-han').first().evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
+    await expect(page.locator('.scene__art[data-scene="nam-quoc-son-ha"] img')).toBeVisible();
   });
 });
 
@@ -130,5 +131,43 @@ test.describe('Nền cảnh trên điện thoại', () => {
     await page.goto('/#/n/tuyen-ngon-doc-lap');
     await ready(page);
     await expect(page.locator('.scene__art[data-scene="tuyen-ngon-doc-lap"]')).toHaveClass(/is-on/);
+  });
+});
+
+// Bước 21 — ảnh trong tấm ghi chú: tượng Lý Thường Kiệt, chân dung Chủ tịch Hồ Chí Minh
+test.describe('Ảnh trong ghi chú', () => {
+  for (const [id, src, text, credit] of [
+    ['ly-thuong-kiet', 'images/ly-thuong-kiet-tuong.jpg', 'Tượng Thái úy Lý Thường Kiệt', 'Báo Dân trí'],
+    ['ho-chi-minh', 'images/ho-chi-minh.jpg', 'Chân dung Chủ tịch Hồ Chí Minh', 'Tư liệu'],
+  ]) {
+    test(`${id}: ảnh hiện đủ, vừa tấm ghi chú, có mô tả và nguồn ảnh`, async ({ page }) => {
+      await page.goto(`/#/n/${id}`);
+      await ready(page);
+      const img = page.locator('#note .note__figure img');
+      await expect(img).toHaveAttribute('src', src);
+      await expect(img).toHaveAttribute('alt', /.{12,}/);
+      await img.scrollIntoViewIfNeeded();
+      await expect.poll(() => img.evaluate((el) => el.complete && el.naturalWidth)).toBeGreaterThan(500);
+      const cap = page.locator('#note .note__figure figcaption');
+      await expect(cap).toContainText(text);
+      await expect(cap).toContainText(`Ảnh: ${credit}`);
+      const fit = await img.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        const box = el.closest('.note__scroll').getBoundingClientRect();
+        return { inside: r.left >= box.left - 1 && r.right <= box.right + 1, h: el.offsetHeight }; // cỡ thật, không tính phần nghiêng
+      });
+      expect(fit.inside).toBe(true);
+      expect(fit.h).toBeGreaterThan(150);
+      expect(fit.h).toBeLessThanOrEqual(321);
+    });
+  }
+  test('@mobile chân dung Bác Hồ vừa bề ngang tấm ghi chú', async ({ page }) => {
+    await page.goto('/#/n/ho-chi-minh');
+    await ready(page);
+    const img = page.locator('#note .note__figure img');
+    await img.scrollIntoViewIfNeeded();
+    await expect.poll(() => img.evaluate((el) => el.complete && el.naturalWidth)).toBeGreaterThan(500);
+    const w = await img.evaluate((el) => [el.getBoundingClientRect().right, innerWidth]);
+    expect(w[0]).toBeLessThanOrEqual(w[1]);
   });
 });

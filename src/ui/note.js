@@ -177,6 +177,21 @@ export function mountNote(el, store, { onNavigate, onClose, onMap } = {}) {
     if (b) titleAll();
   }
 
+  // ảnh của ghi chú (chân dung, tượng đài…) kèm chú thích và nguồn ảnh
+  function figure(n) {
+    const im = n.image;
+    if (!im) return '';
+    const credit = im.href
+      ? `<a href="${escapeHtml(im.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(im.credit)}</a>`
+      : escapeHtml(im.credit);
+    return (
+      `<figure class="note__figure">` +
+      `<img src="${escapeHtml(im.src)}" alt="${escapeHtml(im.alt)}" loading="lazy" decoding="async">` +
+      `<figcaption>${im.caption ? `${escapeHtml(im.caption)}. ` : ''}<span class="note__credit">Ảnh: ${credit}</span></figcaption>` +
+      `</figure>`
+    );
+  }
+
   function render(n, b) {
     const t = TYPES[n.type];
     const crumbs = store.ancestors(n.id);
@@ -205,6 +220,7 @@ export function mountNote(el, store, { onNavigate, onClose, onMap } = {}) {
       `<p class="note__type label">${typeIcon(n.type)}<span>${escapeHtml(t.label)}</span></p>` +
       `<h2 class="note__title" id="note-title" tabindex="-1">${escapeHtml(n.title)}</h2>` +
       (meta.length ? `<p class="note__meta">${meta.map((m, i) => `<span class="${i === 0 && years(n) ? 'num' : ''}">${escapeHtml(m)}</span>`).join(' · ')}</p>` : '') +
+      figure(n) +
       (n.aliases?.length ? `<p class="note__aka"><span class="label">Còn gọi</span> ${n.aliases.map((a) => `<i>${escapeHtml(a)}</i>`).join(', ')}</p>` : '') +
       (n.where
         ? `<p class="note__where">${inkIcon('pin', 'icon note__pin')}<span class="label">${escapeHtml(whereLabel(n))}</span> <span>${escapeHtml(n.where)}</span></p>`

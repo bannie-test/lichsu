@@ -852,6 +852,28 @@ const SHOTS = {
     await page.evaluate(() => window.__lichsu.view.toggleFocus());
     await settle(page, 1400);
   },
+  'step-21-nam-quoc-son-ha-tuong': async (page) => {
+    await openNote(page, 'nam-quoc-son-ha');
+    await settle(page, 1500);
+  },
+  'step-21-ly-thuong-kiet': async (page) => {
+    await openNote(page, 'ly-thuong-kiet');
+    await page.locator('#note .note__figure img').evaluate((img) => img.decode());
+    await settle(page, 1200);
+  },
+  'step-21-ho-chi-minh': async (page) => {
+    await openNote(page, 'ho-chi-minh');
+    await page.locator('#note .note__figure img').evaluate((img) => img.decode());
+    await settle(page, 1200);
+  },
+  'step-21-ho-chi-minh-mobile': async (page) => {
+    await openNote(page, 'ho-chi-minh');
+    await page.evaluate(() => window.__lichsu.view.set({ head: true }));
+    const img = page.locator('#note .note__figure img');
+    await img.evaluate((el) => el.decode());
+    await img.scrollIntoViewIfNeeded();
+    await settle(page, 1200);
+  },
 };
 
 /** Cuộn tấm ghi chú tới tiêu đề mục có chứa `text`. */

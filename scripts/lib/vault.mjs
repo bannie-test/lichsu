@@ -7,6 +7,8 @@ import { Marked } from 'marked';
 import { slugify, stripWikilinks, escapeHtml, WIKILINK_RE } from '../../src/lib/text.js';
 import { TYPES, PARENT_RULES, MAX_YEAR } from '../../src/lib/types.js';
 
+const IMAGE_RE = /^images\/[a-z0-9-]+\.(jpe?g|png|webp)$/;
+
 // Ký tự Obsidian không cho phép trong tên tệp
 const FORBIDDEN = /[*"\\/<>:|?#^[\]]/;
 const marked = new Marked({ gfm: true, breaks: false });
@@ -263,6 +265,12 @@ export function buildGraph(notes) {
     const d = n.data;
     if (d.loc != null && !validLoc(d.loc)) errors.push(`${n.file}: loc phải là [vĩ độ, kinh độ], đang là ${JSON.stringify(d.loc)}`);
     if (d.loc != null && !d.where) errors.push(`${n.file}: có loc thì cần where (tên nơi chốn)`);
+    // ảnh trong ghi chú: tệp trong public/images/, bắt buộc có mô tả (alt) và nguồn ảnh (credit)
+    if (d.image != null) {
+      if (!IMAGE_RE.test(String(d.image))) errors.push(`${n.file}: image phải là images/<tên>.jpg|png|webp, đang là ${JSON.stringify(d.image)}`);
+      if (!d.image_alt) errors.push(`${n.file}: có image thì cần image_alt (mô tả ảnh)`);
+      if (!d.image_credit) errors.push(`${n.file}: có image thì cần image_credit (nguồn ảnh)`);
+    }
   }
 
   // —— 5. Cạnh: cha-con, kế tiếp (vua nối ngôi / thời kỳ nối nhau), tham chiếu
@@ -333,6 +341,14 @@ export function buildGraph(notes) {
     if (n.sources.length) node.sources = n.sources;
     if (d.where) node.where = String(d.where).normalize('NFC');
     if (d.where_label) node.whereLabel = String(d.where_label).normalize('NFC');
+    if (d.image && IMAGE_RE.test(String(d.image)))
+      node.image = {
+        src: String(d.image),
+        alt: String(d.image_alt || '').normalize('NFC'),
+        ...(d.image_caption ? { caption: String(d.image_caption).normalize('NFC') } : {}),
+        credit: String(d.image_credit || '').normalize('NFC'),
+        ...(d.image_href ? { href: String(d.image_href) } : {}),
+      };
     if (validLoc(d.loc)) node.loc = d.loc.map((x) => Math.round(x * 1000) / 1000);
     if (n.prev) node.prev = n.prev;
     if (n.next) node.next = n.next;

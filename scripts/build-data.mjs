@@ -6,6 +6,7 @@
  * Thất bại (exit 1) nếu vault có lỗi cấu trúc: liên kết hỏng, thiếu cha, kiểu sai...
  */
 import { mkdir, writeFile, rm } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import { readVault, buildGraph } from './lib/vault.mjs';
 import { buildBasemap } from './lib/basemap.mjs';
 import { TYPES, TYPE_ORDER, MAX_YEAR } from '../src/lib/types.js';
@@ -15,6 +16,8 @@ const quiet = args.has('--quiet');
 
 const notes = await readVault('vault');
 const { nodes, links, errors, warnings } = buildGraph(notes);
+
+for (const n of nodes) if (n.image && !existsSync(`public/${n.image.src}`)) errors.push(`${n.file}: không thấy tệp ảnh public/${n.image.src}`);
 
 if (errors.length) {
   console.error(`✗ Vault có ${errors.length} lỗi:\n  - ` + errors.join('\n  - '));

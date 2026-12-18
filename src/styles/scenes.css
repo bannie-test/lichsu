@@ -1,4 +1,4 @@
-/* ——— Nền tranh / ảnh tĩnh cho một số trang sử (Nam quốc sơn hà, Tuyên ngôn Độc lập) ——— */
+/* ——— Nền ảnh tĩnh cho một số trang sử (Nam quốc sơn hà, Tuyên ngôn Độc lập) ——— */
 .scene {
   position: absolute;
   inset: 14px;
@@ -24,13 +24,20 @@
   display: block;
 }
 
-/* ảnh tư liệu thật: phủ kín khung, đã chỉnh sang tông giấy nâu */
+/* ảnh phủ kín khung; mỗi ảnh tự chọn điểm giữ lại khi bị cắt (--pos) */
 .scene__photo {
   width: 100%;
   height: 100%;
   display: block;
   object-fit: cover;
-  object-position: 42% 30%;
+  object-position: var(--pos, 50% 30%);
+}
+
+/* điện thoại: tấm ghi chú che nửa dưới — giữ mép trên của ảnh (đầu tượng, lễ đài) */
+@media (max-width: 860px) {
+  .scene__photo {
+    object-position: 50% 0;
+  }
 }
 
 /* lớp giấy mờ phủ lên tranh để mảnh giấy và nhãn của đồ thị vẫn đọc rõ */
@@ -46,12 +53,6 @@
 
 .plate.has-scene .scene::after {
   opacity: 1;
-}
-
-/* cảnh đêm: phủ giấy dày hơn để nét mực của đồ thị vẫn nổi trên nền tối */
-.scene:has(.scene__art--night.is-on)::after {
-  background: var(--fibre), linear-gradient(rgb(239 226 198 / 0.4), rgb(239 226 198 / 0.48));
-  background-size: var(--fibre-size), auto;
 }
 
 .scene__caption {
@@ -80,46 +81,3 @@
 .atlas.has-note .scene__caption {
   max-width: min(460px, calc(56% - 150px));
 }
-
-/* —— đêm Như Nguyệt */
-.sc-night { fill: #34425e; }
-.sc-stars circle { fill: #efe2c6; }
-.sc-moon { fill: #efe2c6; }
-.sc-ridge-far { fill: #3a4762; }
-.sc-ridge { fill: #45526b; }
-.sc-roof { fill: #6e2a1f; stroke: #24160f; stroke-width: 2; }
-.sc-wall { fill: #8f3c2a; stroke: #24160f; stroke-width: 2; }
-.sc-door { fill: #4a2c20; }
-.sc-lamp { fill: #e0a93c; }
-.sc-bank-far { fill: #3b3f45; }
-.sc-river { fill: #34506f; }
-.sc-wave-line { fill: none; stroke: #7d97b2; stroke-width: 3; stroke-linecap: round; opacity: 0.6; }
-.sc-bank { fill: #4e3d2a; }
-.sc-spear, .sc-pole--dark { stroke: #24160f; stroke-width: 4; stroke-linecap: round; }
-.sc-tip { fill: #c9c0a8; stroke: #24160f; stroke-width: 1.5; }
-.sc-troop { fill: #3a2a1e; }
-.sc-banner { fill: #c48a2e; stroke: #24160f; stroke-width: 2; }
-.sc-flame { fill: #e0a93c; stroke: #a8432e; stroke-width: 3; }
-.sc-cape { fill: #6e2a1f; stroke: #24160f; stroke-width: 2; }
-.sc-robe { fill: #a8432e; stroke: #24160f; stroke-width: 2.5; stroke-linejoin: round; }
-.sc-armor { fill: #c48a2e; stroke: #24160f; stroke-width: 2; }
-.sc-trim { fill: #e0a93c; }
-.sc-boot, .sc-helmet { fill: #3a2a1e; }
-.sc-plume { fill: #a8432e; stroke: #24160f; stroke-width: 1.5; }
-.sc-face { fill: #d9a77e; stroke: #24160f; stroke-width: 2; }
-.sc-beard, .sc-hair { fill: #3a2a1e; }
-.sc-arm { fill: #a8432e; stroke: #24160f; stroke-width: 2; }
-.sc-paper { fill: #efe2c6; stroke: #4a2c20; stroke-width: 2; }
-.sc-rod { fill: #6e2a1f; }
-.sc-han {
-  font-family: 'Noto Serif CJK SC', 'Noto Serif CJK TC', 'Source Han Serif', 'Songti SC', 'SimSun', 'MingLiU', 'WenQuanYi Zen Hei', serif;
-  font-size: 17px;
-  font-weight: 700;
-  fill: #4a2c20;
-  text-anchor: middle;
-}
-.sc-voice path { fill: none; stroke: #e0a93c; stroke-width: 4; stroke-linecap: round; }
-
-/* tranh tĩnh: chữ trên tờ thơ và vệt tiếng đọc hiện sẵn */
-.sc-han { opacity: 1; }
-.sc-voice path { opacity: 0.7; }
